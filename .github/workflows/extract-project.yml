@@ -1,0 +1,48 @@
+name: Extract project
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract staging zip and sync tree
+        run: |
+          set -e
+          ls -lh neuroshield-ai-export.zip
+          rm -rf /tmp/extract
+          mkdir -p /tmp/extract
+          unzip -o neuroshield-ai-export.zip -d /tmp/extract
+          SRC=/tmp/extract
+          if [ "$(find "$SRC" -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 1 ] && [ "$(find "$SRC" -mindepth 1 -maxdepth 1 -type f | wc -l)" -eq 0 ]; then
+            SRC="$(find "$SRC" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          fi
+          echo "SRC=$SRC"
+          echo "--- top level ---"
+          ls -la "$SRC"
+          echo "--- archive file count ---"
+          find "$SRC" -type f | wc -l
+          echo "--- ci.yml from archive ---"
+          if [ -f "$SRC/.github/workflows/ci.yml" ]; then cat "$SRC/.github/workflows/ci.yml"; else echo "NO ci.yml in archive"; fi
+          echo "--- security.yml from archive (first 20 lines) ---"
+          if [ -f "$SRC/.github/workflows/security.yml" ]; then head -n 20 "$SRC/.github/workflows/security.yml"; else echo "NO security.yml in archive"; fi
+          rsync -a --delete --exclude='.git' --exclude='.github/workflows' --exclude='neuroshield-ai-export.zip' "$SRC"/ ./
+          rm -f neuroshield-ai-export.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          echo "--- git status ---"
+          git status --porcelain
+          echo "--- files on main after sync ---"
+          git ls-files | wc -l
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "CI fix: update project tree from neuroshield-ai-export.zip" -m "Sync extracted tree on top of main (32266f5), excluding .github/workflows (the workflow token cannot create workflow files) and removing the staging zip. The archive's updated ci.yml is applied separately via the web editor."
+            git push origin main
+          fi

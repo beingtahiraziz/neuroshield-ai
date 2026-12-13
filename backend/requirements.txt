@@ -14,10 +14,15 @@ bcrypt>=4.0
 # the sklearn MLP fallback (see ml/train.py / docs). Install
 # tensorflow>=2.15 separately on a machine that can fetch it to use the
 # Keras backend instead.
+# NOTE: CI runs Python 3.11, so every pin below must ship a cp311 wheel.
+# numpy 2.5.5 and scikit-learn 1.10.0 both require Python >=3.12 and have
+# no cp311 wheels, which broke the CI backend job at pip install
+# ("No matching distribution found for numpy==2.5.5"). The versions
+# below are the newest verified to have cp311 manylinux wheels.
 joblib==1.6.0
-numpy==2.5.5
+numpy==2.3.3
 pandas==3.1.2
-scikit-learn==1.10.0
+scikit-learn==1.7.2
 pytest>=8.0
 httpx>=0.27
 ruff>=0.3

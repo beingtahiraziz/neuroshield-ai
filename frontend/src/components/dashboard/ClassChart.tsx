@@ -29,13 +29,13 @@ export function ClassChart({ distribution }: { distribution: ClassCount[] }) {
     return <EmptyState message="No classified flows yet." />;
   }
   return (
-    <div style={{ width: "100%", height: 240 }}>
+    <div style={{ width: "100%", height: 260 }}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={distribution}
           margin={{ top: 8, right: 8, left: -16, bottom: 0 }}
         >
-          <CartesianGrid stroke="#2a2a2a" strokeDasharray="3 3" />
+          <CartesianGrid stroke="#232323" strokeDasharray="3 3" />
           <XAxis
             dataKey="predicted_class"
             stroke="#9a9a9a"

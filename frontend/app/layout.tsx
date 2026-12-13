@@ -2,8 +2,7 @@ import "../src/styles/tokens.css";
 import type { Metadata, Viewport } from "next";
 import { AuthProvider } from "@/store/auth";
 import { LiveFeedProvider } from "@/store/live";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
+import { AppChrome } from "@/components/layout/AppChrome";
 
 export const metadata: Metadata = {
   title: "NeuroShield AI — Neural-Net Intrusion Detection Sandbox",
@@ -27,9 +26,7 @@ export default function RootLayout({
       <body>
         <AuthProvider>
           <LiveFeedProvider>
-            <Header />
-            {children}
-            <Footer />
+            <AppChrome>{children}</AppChrome>
           </LiveFeedProvider>
         </AuthProvider>
       </body>

@@ -34,7 +34,7 @@ const TEAM = [
 export default function AboutPage() {
   return (
     <main className="page">
-      <div className="page-head">
+      <div className="page-head about-hero">
         <Reveal>
           <p className="section-eyebrow">About the project</p>
           <h1>About NeuroShield AI</h1>

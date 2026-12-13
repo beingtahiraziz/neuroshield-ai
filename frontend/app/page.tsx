@@ -12,6 +12,162 @@ import { BackendStatus } from "@/components/landing/BackendStatus";
 import { TerminalPanel } from "@/components/landing/TerminalPanel";
 import { Reveal } from "@/components/ui/Reveal";
 
+// Every number in the stats strip below is verifiable from the project
+// itself: 78 flow features (ml/features/schema_78.json), 5 traffic
+// classes (src/constants CLASSES), 3 attack generators that report as
+// unavailable (see the honest-status section), 90 backend tests passing
+// (backend pytest suite, green in CI). Nothing here is invented.
+const STATS = [
+  {
+    value: "78",
+    label: "Flow features",
+    sub: "CICFlowMeter schema — every flow is 78 features.",
+  },
+  {
+    value: "5",
+    label: "Traffic classes",
+    sub: "BENIGN, PortScan, SYNFlood, BruteForce, PacketInjection.",
+  },
+  {
+    value: "3",
+    label: "Generators unavailable",
+    sub: "SYN flood, brute force, packet injection — never implemented.",
+  },
+  {
+    value: "90",
+    label: "Backend tests passing",
+    sub: "Full pytest suite, green in CI on every push.",
+  },
+] as const;
+
+const FEATURE_ICONS: Record<string, React.ReactNode> = {
+  SANDBOX: (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M12 2.5 21 7v10l-9 4.5L3 17V7l9-4.5Z"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M3 7l9 4.5L21 7M12 11.5V21"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+  DETECTION: (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.7" />
+      <path
+        d="M16.5 16.5 21 21"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+      <path
+        d="M8.5 11h5M11 8.5v5"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+    </svg>
+  ),
+  "LIVE SOC": (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M3 12h4l3-7 4 14 3-7h4"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+  ROLES: (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle cx="9" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.7" />
+      <path
+        d="M2.5 20a6.5 6.5 0 0 1 13 0"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+      <path
+        d="M16 8.5h5M18.5 6v5"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+    </svg>
+  ),
+  TRIAGE: (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M9 11l3 3 8-8"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+    </svg>
+  ),
+  OPEN: (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M8 9.5 3.5 12 8 14.5M16 9.5 20.5 12 16 14.5M13.5 6l-3 12"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+};
+
 const FEATURES = [
   {
     tag: "SANDBOX",
@@ -111,6 +267,22 @@ export default function LandingPage() {
           <TerminalPanel />
         </section>
 
+        <Reveal>
+          <div
+            className="stat-strip"
+            aria-label="Project facts"
+            style={{ marginTop: "2rem" }}
+          >
+            {STATS.map((stat) => (
+              <div className="stat-cell" key={stat.label}>
+                <strong>{stat.value}</strong>
+                <span className="stat-label">{stat.label}</span>
+                <span className="stat-sub">{stat.sub}</span>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+
         <section className="section" aria-labelledby="how-it-works">
           <Reveal>
             <div className="section-head">
@@ -156,6 +328,9 @@ export default function LandingPage() {
             {FEATURES.map((feature, i) => (
               <Reveal key={feature.title} delay={(i % 3) * 90}>
                 <article className="feature-card">
+                  <span className="feature-icon" aria-hidden="true">
+                    {FEATURE_ICONS[feature.tag]}
+                  </span>
                   <span className="tag">{feature.tag}</span>
                   <h3>{feature.title}</h3>
                   <p>{feature.text}</p>

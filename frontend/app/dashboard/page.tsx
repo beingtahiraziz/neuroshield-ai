@@ -1,5 +1,6 @@
-// SOC dashboard — live metrics, charts, verdict feed, flows, alerts,
-// and attack controls, all from the real FastAPI backend.
+// SOC dashboard — modern app shell: left sidebar navigation, top bar with
+// live status and user chip, KPI cards, charts, flows + verdict feed,
+// alerts with triage, attack controls and sandbox status.
 //
 // Honesty rules enforced here:
 //  - Every metric is computed from flows actually fetched (see lib/stats).
@@ -20,6 +21,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   ApiError,
   getApiBaseUrl,
@@ -30,6 +32,7 @@ import {
   listFlows,
   listScenarios,
   startSandbox,
+  stopSandbox,
 } from "@/services/api";
 import type {
   Alert,
@@ -50,10 +53,12 @@ import {
 } from "@/lib/backendStatus";
 import { formatInt, pct } from "@/lib/format";
 import { useLiveFeed } from "@/store/live";
+import { useAuth } from "@/store/auth";
 import { MetricCard } from "@/components/dashboard/MetricCard";
 import { TrafficChart } from "@/components/dashboard/TrafficChart";
 import { ClassChart } from "@/components/dashboard/ClassChart";
 import { VerdictFeed } from "@/components/dashboard/VerdictFeed";
+import { Sidebar, type DashboardSection } from "@/components/dashboard/Sidebar";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -79,8 +84,83 @@ function errorMessage(err: unknown, fallback: string): string {
   return err instanceof ApiError ? err.message : fallback;
 }
 
+const KPI_ICONS = {
+  flows: (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M4 6h16M4 12h10M4 18h7"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+      <circle cx="19" cy="12" r="2" fill="currentColor" />
+    </svg>
+  ),
+  attacks: (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.7" />
+      <circle cx="12" cy="12" r="4.5" stroke="currentColor" strokeWidth="1.7" />
+      <circle cx="12" cy="12" r="1" fill="currentColor" />
+    </svg>
+  ),
+  benign: (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.7" />
+      <path
+        d="M8.5 12.5 11 15l4.5-5"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+  rate: (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M5 19a9 9 0 1 1 14 0"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+      <path
+        d="M12 13l4-4"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+      <circle cx="12" cy="13" r="1.4" fill="currentColor" />
+    </svg>
+  ),
+} as const;
+
 export default function DashboardPage() {
   const { status: liveStatus, verdicts: liveVerdicts } = useLiveFeed();
+  const { user, logout } = useAuth();
 
   const [flows, setFlows] = useState<Flow[]>([]);
   const [alerts, setAlerts] = useState<Alert[]>([]);
@@ -95,6 +175,9 @@ export default function DashboardPage() {
   const [sandboxError, setSandboxError] = useState<string | null>(null);
   const [sandboxBusy, setSandboxBusy] = useState(false);
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [activeSection, setActiveSection] =
+    useState<DashboardSection>("overview");
   const seenLiveIds = useRef(new Set<string>());
 
   const loadAll = useCallback(async () => {
@@ -234,6 +317,11 @@ export default function DashboardPage() {
     [loadAll],
   );
 
+  const navigate = useCallback((section: DashboardSection) => {
+    setActiveSection(section);
+    setSidebarOpen(false);
+  }, []);
+
   const startSandboxNow = async () => {
     setSandboxError(null);
     setSandboxBusy(true);
@@ -242,6 +330,20 @@ export default function DashboardPage() {
     } catch (err) {
       setSandboxError(
         err instanceof ApiError ? err.message : "Failed to start the sandbox.",
+      );
+    } finally {
+      setSandboxBusy(false);
+    }
+  };
+
+  const stopSandboxNow = async () => {
+    setSandboxError(null);
+    setSandboxBusy(true);
+    try {
+      setSandbox(await stopSandbox());
+    } catch (err) {
+      setSandboxError(
+        err instanceof ApiError ? err.message : "Failed to stop the sandbox.",
       );
     } finally {
       setSandboxBusy(false);
@@ -260,157 +362,280 @@ export default function DashboardPage() {
             : `Live feed: ${liveStatus}`;
 
   return (
-    <main className="page page-wide">
-      <div className="dash-head">
-        <div>
+    <div className={`app-shell${sidebarOpen ? " sidebar-open" : ""}`}>
+      <Sidebar active={activeSection} onNavigate={navigate} />
+      <div
+        className="app-backdrop"
+        aria-hidden="true"
+        onClick={() => setSidebarOpen(false)}
+      />
+      <div className="app-main">
+        <header className="app-topbar">
+          <button
+            type="button"
+            className="sidebar-toggle"
+            aria-expanded={sidebarOpen}
+            aria-controls="dashboard-sidebar"
+            aria-label={sidebarOpen ? "Close navigation" : "Open navigation"}
+            onClick={() => setSidebarOpen((open) => !open)}
+          >
+            <span className="bars" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </span>
+          </button>
           <h1>SOC Dashboard</h1>
-          <p className="live-line">
+          <span className="topbar-live">
             <span
               className={`status-dot ${liveStatus === "connected" ? "live" : "down"}`}
             />
             {liveLabel}
             {` · ${flows.length} flows loaded`}
             {updatedAt ? ` · updated ${updatedAt}` : ""}
+          </span>
+          <div className="topbar-actions">
+            <Button
+              variant="secondary"
+              size="small"
+              onClick={() => void loadAll()}
+              disabled={loading}
+            >
+              {loading ? "Refreshing…" : "Refresh"}
+            </Button>
+            {user ? (
+              <>
+                <span className="user-chip" title={user.email}>
+                  {user.email} <span className="role">{user.role}</span>
+                </span>
+                <Button variant="secondary" size="small" onClick={logout}>
+                  Sign out
+                </Button>
+              </>
+            ) : (
+              <Link href="/login" className="btn btn-secondary btn-small">
+                Sign in
+              </Link>
+            )}
+          </div>
+        </header>
+
+        <main className="app-content">
+          {backendOffline ? (
+            <div className="banner offline-banner" role="alert">
+              <strong>Backend offline</strong> —{" "}
+              {backendTargetDescription(getApiBaseUrl())} is not reachable, so
+              the backend is not hosted right now. Flows, alerts, scenarios and
+              the sandbox are all unavailable until it is — none of them is
+              individually missing, which is why there is only this one banner
+              instead of an error per section. Deploy the FastAPI backend, set{" "}
+              <code>NEXT_PUBLIC_API_URL</code> in the Vercel project settings
+              (see docs/vercel-deployment.md), then press Refresh.
+            </div>
+          ) : null}
+
+          {flowsError ? <ErrorBanner message={`Flows: ${flowsError}`} /> : null}
+          {alertsError ? (
+            <ErrorBanner message={`Alerts: ${alertsError}`} />
+          ) : null}
+          {scenariosError ? (
+            <ErrorBanner message={`Scenarios: ${scenariosError}`} />
+          ) : null}
+          {sandboxError ? (
+            <ErrorBanner message={`Sandbox: ${sandboxError}`} />
+          ) : null}
+
+          <section id="overview" aria-label="Overview">
+            <Reveal>
+              <div className="kpi-grid">
+                <MetricCard
+                  label="Total flows"
+                  value={loading ? "…" : formatInt(metrics.totalFlows)}
+                  sub="loaded from the API"
+                  icon={KPI_ICONS.flows}
+                  loading={loading}
+                  ratio={totalRatio}
+                />
+                <MetricCard
+                  label="Attacks detected"
+                  value={loading ? "…" : formatInt(metrics.attacks)}
+                  tone="danger"
+                  sub="verdict = attack"
+                  icon={KPI_ICONS.attacks}
+                  loading={loading}
+                  ratio={attacksRatio}
+                />
+                <MetricCard
+                  label="Benign"
+                  value={loading ? "…" : formatInt(metrics.benign)}
+                  tone="ok"
+                  sub="verdict = benign"
+                  icon={KPI_ICONS.benign}
+                  loading={loading}
+                  ratio={benignRatio}
+                />
+                <MetricCard
+                  label="Detection rate"
+                  value={
+                    metrics.detectionRate === null
+                      ? "—"
+                      : pct(metrics.detectionRate)
+                  }
+                  sub={
+                    metrics.detectionRate === null
+                      ? "no flows yet"
+                      : score?.detection_rate !== undefined
+                        ? `backend model score: ${pct(score.detection_rate)}`
+                        : "attacks ÷ total flows"
+                  }
+                  icon={KPI_ICONS.rate}
+                  loading={loading}
+                  ratio={metrics.detectionRate}
+                />
+              </div>
+            </Reveal>
+
+            {flows.length === 0 &&
+            !loading &&
+            !flowsError &&
+            !backendOffline ? (
+              <EmptyState message="No flows yet — the dashboard is live, but nothing has been captured. Start the sandbox and launch a scenario to generate traffic." />
+            ) : null}
+
+            <Reveal>
+              <div className="dash-charts" style={{ marginTop: "1rem" }}>
+                <Card
+                  title="Traffic over time"
+                  subtitle="Loaded flows, bucketed by time — benign vs attacks"
+                >
+                  <TrafficChart buckets={buckets} />
+                </Card>
+                <Card
+                  title="Class distribution"
+                  subtitle="Share of loaded flows by predicted class"
+                >
+                  <ClassChart distribution={distribution} />
+                </Card>
+              </div>
+            </Reveal>
+          </section>
+
+          <div className="dash-split" id="flows">
+            <Reveal>
+              <Card
+                title="Flows"
+                subtitle="Loaded flows only — search and export apply to these rows"
+                action={`${flows.length} loaded`}
+              >
+                <FlowTable flows={flows} loading={loading} />
+              </Card>
+            </Reveal>
+            <Reveal delay={80}>
+              <Card
+                title="Live verdict feed"
+                subtitle="Newest first, from the live WebSocket feed"
+              >
+                <VerdictFeed verdicts={liveVerdicts} />
+              </Card>
+            </Reveal>
+          </div>
+
+          <section id="alerts" aria-label="Alerts">
+            <Reveal>
+              <Card
+                title="Alerts"
+                subtitle="Triage only changes an alert after the API confirms it"
+                action={`${alerts.length} total`}
+              >
+                <AlertList
+                  alerts={alerts}
+                  loading={loading}
+                  onAlertUpdated={onAlertUpdated}
+                />
+              </Card>
+            </Reveal>
+          </section>
+
+          <div className="dash-stack">
+            <section id="scenarios" aria-label="Scenarios">
+              <Reveal>
+                <Card
+                  title="Attack control"
+                  subtitle="Scenarios run only inside the isolated sandbox"
+                  action={`${scenarios.length} scenarios`}
+                >
+                  <AttackPanel
+                    scenarios={scenarios}
+                    loading={loading}
+                    sandbox={sandbox}
+                    onSandboxChange={setSandbox}
+                    onRunStarted={onRunStarted}
+                  />
+                </Card>
+              </Reveal>
+            </section>
+
+            <section id="sandbox" aria-label="Sandbox">
+              <Reveal>
+                <Card
+                  title="Sandbox"
+                  subtitle="Docker-isolated attack range on its own internal network"
+                >
+                  <div className="sandbox-status">
+                    <span
+                      className={`status-dot ${sandbox?.status === "running" ? "live" : "down"}`}
+                    />
+                    <strong>
+                      {sandbox
+                        ? `Sandbox: ${sandbox.status}`
+                        : "Sandbox: unknown — backend not reached"}
+                    </strong>
+                    {sandbox?.detail ? (
+                      <span className="detail">{sandbox.detail}</span>
+                    ) : null}
+                  </div>
+                  <p className="muted">
+                    The sandbox hosts the vulnerable web server that attacks run
+                    against. It starts stopped; launching a scenario starts it,
+                    and stopping it halts any running attack.
+                  </p>
+                  <div className="panel-row">
+                    {sandbox?.status === "stopped" ? (
+                      <Button
+                        size="small"
+                        onClick={() => void startSandboxNow()}
+                        disabled={sandboxBusy}
+                      >
+                        {sandboxBusy ? "Starting…" : "Start sandbox"}
+                      </Button>
+                    ) : null}
+                    {sandbox?.status === "running" ? (
+                      <Button
+                        variant="danger"
+                        size="small"
+                        onClick={() => void stopSandboxNow()}
+                        disabled={sandboxBusy}
+                      >
+                        {sandboxBusy ? "Stopping…" : "Stop sandbox"}
+                      </Button>
+                    ) : null}
+                    {sandbox === null && !backendOffline ? (
+                      <span className="muted">
+                        Status appears once the backend answers.
+                      </span>
+                    ) : null}
+                  </div>
+                </Card>
+              </Reveal>
+            </section>
+          </div>
+
+          <p className="app-foot">
+            <span>NEUROSHIELD AI · PHASE 5</span>
+            <span>FREE &amp; OPEN-SOURCE · NO DEMO DATA</span>
           </p>
-        </div>
+        </main>
       </div>
-
-      {backendOffline ? (
-        <div className="banner offline-banner" role="alert">
-          <strong>Backend offline</strong> —{" "}
-          {backendTargetDescription(getApiBaseUrl())} is not reachable, so the
-          backend is not hosted right now. Flows, alerts, scenarios and the
-          sandbox are all unavailable until it is — none of them is individually
-          missing, which is why there is only this one banner instead of an
-          error per section. Deploy the FastAPI backend, set{" "}
-          <code>NEXT_PUBLIC_API_URL</code> in the Vercel project settings (see
-          docs/vercel-deployment.md), then press Refresh.
-        </div>
-      ) : null}
-
-      {flowsError ? <ErrorBanner message={`Flows: ${flowsError}`} /> : null}
-      {alertsError ? <ErrorBanner message={`Alerts: ${alertsError}`} /> : null}
-      {scenariosError ? (
-        <ErrorBanner message={`Scenarios: ${scenariosError}`} />
-      ) : null}
-      {sandboxError ? (
-        <ErrorBanner message={`Sandbox: ${sandboxError}`} />
-      ) : null}
-
-      <div className="dash-toolbar">
-        <Button
-          variant="secondary"
-          size="small"
-          onClick={() => void loadAll()}
-          disabled={loading}
-        >
-          {loading ? "Refreshing…" : "Refresh"}
-        </Button>
-        {sandbox?.status === "stopped" ? (
-          <Button
-            size="small"
-            onClick={() => void startSandboxNow()}
-            disabled={sandboxBusy}
-          >
-            {sandboxBusy ? "Starting…" : "Start sandbox"}
-          </Button>
-        ) : null}
-      </div>
-
-      <Reveal>
-        <div className="metric-grid">
-          <MetricCard
-            label="Total flows"
-            value={loading ? "…" : formatInt(metrics.totalFlows)}
-            sub="loaded from the API"
-            loading={loading}
-            ratio={totalRatio}
-          />
-          <MetricCard
-            label="Attacks detected"
-            value={loading ? "…" : formatInt(metrics.attacks)}
-            tone="danger"
-            sub="verdict = attack"
-            loading={loading}
-            ratio={attacksRatio}
-          />
-          <MetricCard
-            label="Benign"
-            value={loading ? "…" : formatInt(metrics.benign)}
-            tone="ok"
-            sub="verdict = benign"
-            loading={loading}
-            ratio={benignRatio}
-          />
-          <MetricCard
-            label="Detection rate"
-            value={
-              metrics.detectionRate === null ? "—" : pct(metrics.detectionRate)
-            }
-            sub={
-              metrics.detectionRate === null
-                ? "no flows yet"
-                : score?.detection_rate !== undefined
-                  ? `backend model score: ${pct(score.detection_rate)}`
-                  : "attacks ÷ total flows"
-            }
-            loading={loading}
-            ratio={metrics.detectionRate}
-          />
-        </div>
-      </Reveal>
-
-      {flows.length === 0 && !loading && !flowsError && !backendOffline ? (
-        <EmptyState message="No flows yet — the dashboard is live, but nothing has been captured. Start the sandbox and launch a scenario to generate traffic." />
-      ) : null}
-
-      <Reveal>
-        <div className="dashboard-grid">
-          <Card title="Traffic over time">
-            <TrafficChart buckets={buckets} />
-          </Card>
-          <Card title="Class distribution">
-            <ClassChart distribution={distribution} />
-          </Card>
-        </div>
-      </Reveal>
-
-      <Reveal delay={80}>
-        <div className="dashboard-grid">
-          <Card title="Live verdict feed">
-            <VerdictFeed verdicts={liveVerdicts} />
-          </Card>
-          <Card title="Attack control">
-            <AttackPanel
-              scenarios={scenarios}
-              loading={loading}
-              sandbox={sandbox}
-              onSandboxChange={setSandbox}
-              onRunStarted={onRunStarted}
-            />
-          </Card>
-        </div>
-      </Reveal>
-
-      <Reveal>
-        <div className="dashboard-grid">
-          <Card title="Flows">
-            <FlowTable flows={flows} loading={loading} />
-          </Card>
-        </div>
-      </Reveal>
-
-      <Reveal>
-        <div className="dashboard-grid">
-          <Card title="Alerts">
-            <AlertList
-              alerts={alerts}
-              loading={loading}
-              onAlertUpdated={onAlertUpdated}
-            />
-          </Card>
-        </div>
-      </Reveal>
-    </main>
+    </div>
   );
 }

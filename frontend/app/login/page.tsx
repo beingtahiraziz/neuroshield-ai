@@ -30,12 +30,12 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="page auth-page">
-      <div className="auth-brand">
+    <main className="page auth-split">
+      <div className="auth-side">
         <span className="brand-mark" aria-hidden="true">
           <svg
-            width="40"
-            height="40"
+            width="44"
+            height="44"
             viewBox="0 0 24 24"
             fill="none"
             aria-hidden="true"
@@ -56,8 +56,23 @@ export default function LoginPage() {
             />
           </svg>
         </span>
-        <h1>NEUROSHIELD AI</h1>
-        <p>Operator sign-in · Admin / Instructor / Trainee</p>
+        <p className="hero-eyebrow">NeuroShield AI · Operator sign-in</p>
+        <h1>
+          Sign in to run the
+          <br />
+          <span className="accent">live SOC dashboard.</span>
+        </h1>
+        <p className="lead">
+          Operators sign in with a role — Admin, Instructor or Trainee — to
+          launch scenarios, triage alerts and control the sandbox.
+        </p>
+        <ul className="auth-points">
+          <li>
+            Role-based access — attack launches are restricted to operators.
+          </li>
+          <li>Every launch is audit-logged on the backend.</li>
+          <li>Viewing the dashboard needs no sign-in; controlling it does.</li>
+        </ul>
       </div>
       <div className="auth-wrap">
         <div className="auth-card">

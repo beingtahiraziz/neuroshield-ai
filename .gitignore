@@ -23,7 +23,10 @@ ml/models/*.keras
 ml/models/*.h5
 ml/models/*.pkl
 ml/models/*.joblib
-ml/data/
+# Track ml/data/*.py source (CI runs python -m ml.data.generate_synthetic);
+# generated data files under ml/data/ stay ignored.
+ml/data/*
+!ml/data/*.py
 *.pcap
 *.pcapng
 *.csv.gz

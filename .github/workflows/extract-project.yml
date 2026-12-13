@@ -1,0 +1,40 @@
+name: Extract project update
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract uploaded zip and commit tree
+        run: |
+          set -euo pipefail
+          git config user.name "beingtahiraziz"
+          git config user.email "tahiraziz@users.noreply.github.com"
+          ls -la
+          test -f neuroshield-ai-export.zip
+          rm -rf /tmp/extracted
+          mkdir -p /tmp/extracted
+          unzip -o neuroshield-ai-export.zip -d /tmp/extracted
+          SRC=/tmp/extracted
+          if [ "$(find /tmp/extracted -mindepth 1 -maxdepth 1 | wc -l)" -eq 1 ] && [ -d "$(find /tmp/extracted -mindepth 1 -maxdepth 1)" ]; then
+            SRC="$(find /tmp/extracted -mindepth 1 -maxdepth 1)"
+          fi
+          echo "Source dir: $SRC"
+          find "$SRC" -maxdepth 2 | sort
+          rsync -a --delete --exclude='.git/' --exclude='.github/workflows/' --exclude='.gitignore' --exclude='neuroshield-ai-export.zip' "$SRC/" ./
+          rm -f neuroshield-ai-export.zip
+          git status --short
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "CI fix: update project tree from neuroshield-ai-export.zip" -m "Sync extracted tree on top of main (8b7021e), excluding .github/workflows and .gitignore (both are already correct on main — ci.yml with the train steps, .gitignore with the ml/data/*.py exception — and must not be overwritten) and removing the staging zip. Only backend/tests/unit/test_health.py differs: the health test no longer assumes Docker is absent."
+            git push origin HEAD:main
+          fi

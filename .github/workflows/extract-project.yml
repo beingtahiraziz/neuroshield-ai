@@ -5,7 +5,6 @@ on:
 
 permissions:
   contents: write
-  workflows: write
 
 jobs:
   extract:
@@ -35,18 +34,27 @@ jobs:
           fi
           cp -a "$SRC"/. .
           rm -f neuroshield-ai-export.zip
-          rm -f .github/workflows/extract-project.yml
           echo '--- repo top level after extract ---'
           ls -la
           echo '--- repo file count after extract ---'
           find . -path ./.git -prune -o -type f -print | wc -l
+          echo '--- project workflow files (added separately via web UI) ---'
+          find .github/workflows -type f | sort
+          for f in $(find .github/workflows -type f | sort); do
+            if [ "$f" != '.github/workflows/extract-project.yml' ]; then
+              echo "===== BEGIN $f ====="
+              cat "$f"
+              echo "===== END $f ====="
+            fi
+          done
       - name: Commit the extracted project files
         run: |
           set -euo pipefail
           git config user.name 'beingtahiraziz'
           git config user.email 'beingtahiraziz@users.noreply.github.com'
           git add -A
-          git status --short | head -n 50
+          git reset -q -- .github/workflows || true
+          git status --short | head -n 100
           if git diff --cached --quiet; then
             echo 'Nothing to commit.'
           else

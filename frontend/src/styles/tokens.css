@@ -132,6 +132,7 @@ a {
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
+  flex-wrap: wrap;
 }
 .header .brand {
   font-weight: 700;
@@ -143,6 +144,7 @@ a {
   display: flex;
   gap: 1rem;
   align-items: center;
+  flex-wrap: wrap;
 }
 .header nav a {
   color: var(--muted);

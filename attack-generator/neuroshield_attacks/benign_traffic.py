@@ -28,7 +28,13 @@ import socket
 import struct
 import time
 
-from ._util import finish_record, log_event, new_run_record, start_record, validate_run_params
+from ._util import (
+    finish_record,
+    log_event,
+    new_run_record,
+    start_record,
+    validate_run_params,
+)
 from .safety import assert_sandbox_target
 
 HTTP_PORT = 80

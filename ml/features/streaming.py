@@ -22,7 +22,6 @@ dict of the 78 schema keys in canonical order.
 """
 from __future__ import annotations
 
-import math
 import statistics
 from dataclasses import dataclass, field
 

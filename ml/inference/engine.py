@@ -20,13 +20,7 @@ import joblib
 import numpy as np
 
 from ..model_utils import (
-    DNN_METRICS,
-    DNN_MODEL_KERAS,
-    DNN_MODEL_PKL,
     MODELS_DIR,
-    RF_METRICS,
-    RF_MODEL_PKL,
-    SCALER_PATH,
 )
 from ..preprocessing import (
     CLASSES,
@@ -76,7 +70,7 @@ class DetectionEngine:
             "Run `python -m ml.train` (and `python -m ml.baseline_random_forest` "
             "for the RF model) first. No verdict can be produced without a model.")
 
-    def load(self, model: str = "dnn") -> "DetectionEngine":
+    def load(self, model: str = "dnn") -> DetectionEngine:
         """Load model + scaler. Raises FileNotFoundError if artefacts are missing."""
         artefact, metrics_path = self._artefact_paths(model)
         scaler_path = self.model_dir / "scaler.joblib"
@@ -105,7 +99,7 @@ class DetectionEngine:
                     model, artefact.name, self.backend, self.version, self.data_source)
         return self
 
-    def ensure_loaded(self, model: str = "dnn") -> "DetectionEngine":
+    def ensure_loaded(self, model: str = "dnn") -> DetectionEngine:
         if not self._loaded:
             self.load(model=model)
         return self

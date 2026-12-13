@@ -19,6 +19,7 @@ All policy constants are module-level so tests and operators can see and
 tune them; nothing about backpressure is silent (drops are counted and
 exposed via :meth:`Broadcaster.stats`).
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -85,7 +86,10 @@ class Broadcaster:
                 message = await client.queue.get()
                 await client.websocket.send_json(message)
                 client.sent += 1
-        except (asyncio.CancelledError, Exception):
+        except (
+            asyncio.CancelledError,
+            Exception,  # noqa: BLE001 - sender must end on any send failure
+        ):
             await self.disconnect(client.websocket)
 
     async def broadcast(self, message: dict[str, Any]) -> dict[str, Any]:
@@ -116,15 +120,20 @@ class Broadcaster:
             if client.dropped >= MAX_DROPS_BEFORE_DISCONNECT:
                 disconnected.append(client.websocket)
         for ws in disconnected:
-            logger.warning("disconnecting slow ws client after %d dropped messages",
-                           MAX_DROPS_BEFORE_DISCONNECT)
+            logger.warning(
+                "disconnecting slow ws client after %d dropped messages",
+                MAX_DROPS_BEFORE_DISCONNECT,
+            )
             try:
                 await ws.close(code=1013)
-            except Exception:
-                pass
+            except Exception:  # noqa: BLE001 - closing a dead socket is best-effort
+                logger.debug("slow ws client already gone; close skipped")
             await self.disconnect(ws)
-        return {"delivered": delivered, "dropped": dropped,
-                "disconnected_slow": len(disconnected)}
+        return {
+            "delivered": delivered,
+            "dropped": dropped,
+            "disconnected_slow": len(disconnected),
+        }
 
 
 # Process-wide singleton used by the live endpoint and the flows API.

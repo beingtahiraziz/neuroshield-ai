@@ -7,3 +7,11 @@ version="0.1.0"
 description="Attack generator for the NeuroShield AI sandbox (training only)"
 requires-python=">=3.11"
 dependencies=["scapy>=2.5"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Make `neuroshield_attacks` importable when pytest runs from the repo
+# root, not just from attack-generator/ (same import fragility as the
+# backend suite had — tests failed at collection with
+# ModuleNotFoundError: neuroshield_attacks).
+pythonpath = ["."]

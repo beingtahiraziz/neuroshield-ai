@@ -15,7 +15,9 @@ export default function AboutPage() {
         </li>
         <li>
           Extracts flow features with CICFlowMeter and classifies them with a
-          neural network trained on CICIDS2017.
+          neural network. The current model trains on labelled synthetic flows
+          (the sklearn MLP fallback — TensorFlow could not be installed in the
+          build VM); retraining on CICIDS2017 is planned.
         </li>
         <li>
           Streams verdicts, alerts, and detection metrics to the SOC dashboard
@@ -39,10 +41,22 @@ export default function AboutPage() {
       </p>
       <h2>Status</h2>
       <p className="muted">
-        Phase 5 — the SOC dashboard frontend is implemented against the FastAPI
-        backend. Backend endpoints are being implemented module by module; the
-        dashboard shows honest loading, empty, and error states for any endpoint
-        that is not live yet.
+        Phase 5 integration is complete: JWT auth with roles, flow scoring with
+        per-flow explanations, alerts with triage, the scenario library, sandbox
+        control, the live WebSocket feed and this dashboard are all implemented
+        against the real FastAPI backend. The dashboard shows honest loading,
+        empty, and error states — including a “Backend offline” banner — for
+        anything that is not live. Outstanding: Docker verification on a machine
+        with Docker, TensorFlow retraining, CICIDS2017 retraining, and the three
+        blocked attack generators (SYN flood, brute force, packet injection),
+        which report as unavailable and never generate traffic.
+      </p>
+      <h2>Deployment</h2>
+      <p className="muted">
+        This frontend is deployed on Vercel (see docs/vercel-deployment.md).
+        Vercel hosts only the frontend: the FastAPI backend, the Docker sandbox
+        and the ML engine run elsewhere, and the dashboard says so — with a
+        “Backend offline” banner — whenever the API is unreachable.
       </p>
     </main>
   );

@@ -40,7 +40,7 @@ REGISTRY_PATH = MODELS_DIR / "registry.json"
 def detect_backend() -> str:
     """Return 'tensorflow' if TF imports, else 'sklearn'. Logs the outcome."""
     try:
-        import tensorflow  # noqa: F401
+        import tensorflow
         logger.info("ML backend: tensorflow %s", tensorflow.__version__)
         return "tensorflow"
     except Exception as exc:  # noqa: BLE001 - any import failure means fallback
@@ -58,7 +58,8 @@ def compute_metrics(y_true: np.ndarray, y_pred: np.ndarray,
     y_true = np.asarray(y_true)
     y_pred = np.asarray(y_pred)
     precision, recall, f1, support = precision_recall_fscore_support(
-        y_true, y_pred, labels=list(range(len(classes))), zero_division=0
+        y_true, y_pred, labels=list(range(len(classes))), average=None,
+        zero_division=0
     )
     per_class = {
         cls: {
@@ -84,7 +85,7 @@ def compute_metrics(y_true: np.ndarray, y_pred: np.ndarray,
         "confusion_matrix": confusion_matrix(
             y_true, y_pred, labels=list(range(len(classes)))).tolist(),
         "confusion_matrix_labels": classes,
-        "n_samples": int(len(y_true)),
+        "n_samples": len(y_true),
         "classification_report": report,
     }
 

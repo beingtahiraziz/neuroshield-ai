@@ -64,6 +64,9 @@ export function AttackPanel({
       const run = await runScenario(selected.id, {
         intensity,
         duration_seconds: duration,
+        // Sent only from the explicit second-click confirm: this string is
+        // the operator confirmation the backend safety gate requires.
+        confirmation: "I OWN THIS SANDBOX",
       });
       setLastRun(run);
       setConfirming(false);
@@ -153,6 +156,7 @@ export function AttackPanel({
             {scenarios.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name} — {s.attack_type}
+                {s.available === false ? " (unavailable — blocked)" : ""}
               </option>
             ))}
           </select>

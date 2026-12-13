@@ -5,7 +5,10 @@ Docker are never required. DATABASE_URL / SECRET_KEY are forced here
 BEFORE ``app`` is imported so the app engine never touches a real DB.
 """
 
+import csv
+import io
 import os
+from pathlib import Path
 
 os.environ["DATABASE_URL"] = "sqlite://"
 os.environ["SECRET_KEY"] = "phase5-test-secret-key-not-a-real-secret"
@@ -21,6 +24,11 @@ from app.db.base import Base
 from app.dependencies import get_db
 from app.main import app
 from app.models.user import Role, User
+from app.services import detection_service
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+SYNTHETIC_CSV = REPO_ROOT / "ml" / "data" / "synthetic_flows.csv"
+MODELS_DIR = REPO_ROOT / "ml" / "models"
 
 TEST_ENGINE = create_engine(
     "sqlite://",
@@ -63,6 +71,17 @@ def client(db):
     app.dependency_overrides.clear()
 
 
+@pytest.fixture(autouse=True)
+def _reset_rate_limits():
+    """Rate-limit counters never leak across tests (all TestClient calls
+    share the client IP ``testclient``)."""
+    from app.core.rate_limit import reset_all
+
+    reset_all()
+    yield
+    reset_all()
+
+
 @pytest.fixture()
 def admin_user(db):
     return make_user(db, "admin@example.com", Role.ADMIN)
@@ -83,3 +102,52 @@ def login(client, email: str, password: str = "Password123") -> str:
 
 def auth_headers(token: str) -> dict:
     return {"Authorization": f"Bearer {token}"}
+
+
+# --- Detection fixtures (shared by unit + integration tests) --------
+# These used to live in tests/unit/conftest.py, which meant integration
+# tests could not use score_row / model_available. They belong here so
+# every backend test can score synthetic flows.
+
+
+@pytest.fixture(scope="session")
+def synthetic_rows():
+    text = SYNTHETIC_CSV.read_text(encoding="utf-8").split("\n", 1)[1]
+    rows = list(csv.DictReader(io.StringIO(text)))
+    keys = [k for k in rows[0] if k not in ("label", "data_source")]
+    return rows, keys
+
+
+@pytest.fixture()
+def score_row(synthetic_rows):
+    """Return a callable: label -> 78-float feature list (schema order)."""
+    rows, keys = synthetic_rows
+
+    def _row(label: str) -> list[float]:
+        row = next(r for r in rows if r["label"] == label)
+        return [float(row[k]) for k in keys]
+
+    return _row
+
+
+@pytest.fixture(scope="session")
+def model_available():
+    has_dnn = (MODELS_DIR / "neuroshield_dnn.pkl").exists() or (
+        MODELS_DIR / "neuroshield_dnn.keras"
+    ).exists()
+    if not has_dnn:
+        pytest.skip(
+            "no trained DNN artefacts in ml/models — run `python -m ml.train` first"
+        )
+
+
+@pytest.fixture()
+def clean_detection_state():
+    """Isolate each test from scored flows / alerts of other tests."""
+    detection_service.reset_engine()
+    detection_service._recent_flows.clear()
+    detection_service._alerts.clear()
+    yield
+    detection_service.reset_engine()
+    detection_service._recent_flows.clear()
+    detection_service._alerts.clear()

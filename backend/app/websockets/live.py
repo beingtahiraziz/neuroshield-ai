@@ -5,12 +5,11 @@ is scored (see ``POST /api/v1/flows/score``). The endpoint itself only
 holds the connection open and echoes client pings; all fan-out and
 backpressure live in :mod:`app.websockets.broadcaster`.
 
-Mounting note: the app's ``main.py`` is owned by another agent in this
-phase, so this router is wired in from ``app/api/v1/flows.py`` (which
-appends these routes to its own router). The app therefore serves the feed
-at ``/api/v1/ws/live``; moving this one router into ``main.py`` serves it
-at the canonical ``/ws/live``. Both paths serve the same handler.
+Mounting note: the app's ``main.py`` mounts this router at the root,
+so the feed is served at the canonical ``/ws/live`` (not
+``/api/v1/ws/live``).
 """
+
 from __future__ import annotations
 
 import json

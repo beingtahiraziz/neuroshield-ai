@@ -1,9 +1,8 @@
 """Tests for the inference engine — real model, real scores, no fakes."""
-import numpy as np
-import pandas as pd
-import pytest
 from pathlib import Path
 
+import pandas as pd
+import pytest
 from ml.inference.engine import DetectionEngine, ModelNotLoadedError
 from ml.preprocessing import CLASSES, feature_keys
 

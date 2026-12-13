@@ -12,14 +12,12 @@ import logging
 from pathlib import Path
 
 import joblib
-import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 
 from .model_utils import (
     DEFAULT_CSV,
     MODELS_DIR,
-    RF_METRICS,
     compute_metrics,
     save_metrics,
     update_registry,

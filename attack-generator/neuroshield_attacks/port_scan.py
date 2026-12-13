@@ -20,7 +20,13 @@ from __future__ import annotations
 import re
 import subprocess
 
-from ._util import finish_record, log_event, new_run_record, start_record, validate_run_params
+from ._util import (
+    finish_record,
+    log_event,
+    new_run_record,
+    start_record,
+    validate_run_params,
+)
 from .safety import assert_sandbox_target
 
 # 100 common ports used for training scans. Intensity N scans the first 10*N.

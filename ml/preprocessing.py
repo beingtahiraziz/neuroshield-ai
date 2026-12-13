@@ -127,7 +127,7 @@ def clean_features(df: pd.DataFrame, keys: list[str] | None = None) -> pd.DataFr
     for col in frame.columns:
         frame[col] = pd.to_numeric(frame[col], errors="coerce")
     report = {
-        "rows": int(len(frame)),
+        "rows": len(frame),
         "inf_values_replaced": int(np.isinf(frame.to_numpy(dtype=float)).sum()),
         "nan_values_filled": int(frame.isna().sum().sum()),
         "missing_columns_added": missing,
@@ -172,7 +172,7 @@ class FeaturePreprocessor:
         self.keys = feature_keys()
         self.fitted = False
 
-    def fit(self, X: pd.DataFrame | np.ndarray) -> "FeaturePreprocessor":
+    def fit(self, X: pd.DataFrame | np.ndarray) -> FeaturePreprocessor:
         arr = self._to_array(X)
         self.scaler.fit(arr)
         self.fitted = True
@@ -202,7 +202,7 @@ class FeaturePreprocessor:
         return path
 
     @classmethod
-    def load(cls, path: Path | str) -> "FeaturePreprocessor":
+    def load(cls, path: Path | str) -> FeaturePreprocessor:
         payload = joblib.load(path)
         pre = cls(scaler=payload["scaler"])
         pre.keys = payload.get("keys", feature_keys())

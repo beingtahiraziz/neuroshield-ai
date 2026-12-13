@@ -14,10 +14,14 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 # Re-exported so routers can write ``Depends(get_db)``.
 get_db = get_session
 
+# Module-level dependency singletons. B008 forbids Depends() calls in
+# parameter defaults; these are the exact objects FastAPI expects,
+# created once at import and reused as defaults below.
+_Token = Depends(oauth2_scheme)
+_Db = Depends(get_db)
 
-def get_current_user(
-    token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)
-) -> User:
+
+def get_current_user(token: str = _Token, db: Session = _Db) -> User:
     """Validate the bearer JWT and load the user it belongs to."""
     credentials_exc = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,

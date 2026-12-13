@@ -19,7 +19,7 @@ from __future__ import annotations
 import json
 import logging
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 MAX_INTENSITY = 10
 MIN_INTENSITY = 1
@@ -31,7 +31,7 @@ logger = logging.getLogger("neuroshield_attacks")
 
 def utcnow_iso() -> str:
     """Current UTC time as an ISO-8601 string."""
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def log_event(event: str, **fields) -> None:
@@ -114,8 +114,8 @@ def require_scapy():
     just because Scapy is not installed or the user is not root.
     """
     try:
-        from scapy.all import IP, TCP, UDP, Raw, send  # noqa: F401
         import scapy.all as scapy_all
+        from scapy.all import IP, TCP, UDP, Raw, send  # noqa: F401
     except ImportError as exc:
         raise RuntimeError(
             "Scapy is required for this generator but is not installed. "

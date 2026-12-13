@@ -10,6 +10,8 @@ SQLite needs ``check_same_thread=False`` because FastAPI serves requests
 from a thread pool; PostgreSQL connections use the default pool.
 """
 
+from collections.abc import Iterator
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -40,7 +42,7 @@ SessionLocal = sessionmaker(
 )
 
 
-def get_session() -> Session:
+def get_session() -> Iterator[Session]:
     """Yield a DB session and close it afterwards (FastAPI dependency)."""
     db = SessionLocal()
     try:

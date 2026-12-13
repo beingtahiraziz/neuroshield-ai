@@ -9,6 +9,7 @@ and raises :class:`DockerUnavailableError` (mapped to HTTP 503 by the API)
 instead of faking success. No container state is ever invented — status
 comes only from ``docker compose ps`` output.
 """
+
 from __future__ import annotations
 
 import json
@@ -38,7 +39,9 @@ def compose_file_path() -> Path:
     env_path = os.environ.get("SANDBOX_COMPOSE_FILE")
     if env_path:
         return Path(env_path)
-    return Path(__file__).resolve().parents[3] / "sandbox" / "docker-compose.sandbox.yml"
+    return (
+        Path(__file__).resolve().parents[3] / "sandbox" / "docker-compose.sandbox.yml"
+    )
 
 
 def is_docker_available() -> bool:
@@ -60,17 +63,25 @@ def _compose_base() -> list[str]:
     return ["docker", "compose", "-f", str(compose_file_path())]
 
 
-def _run_compose(args: list[str], timeout_s: int = DEFAULT_TIMEOUT_S) -> subprocess.CompletedProcess:
+def _run_compose(
+    args: list[str], timeout_s: int = DEFAULT_TIMEOUT_S
+) -> subprocess.CompletedProcess:
     """Run one ``docker compose`` command; raise SandboxError on failure."""
     cmd = _compose_base() + args
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_s)
+        # No check=True: non-zero exits are mapped to SandboxError below
+        # with the command's own stderr, not a CalledProcessError.
+        proc = subprocess.run(  # noqa: PLW1510 - non-zero exits map to SandboxError
+            cmd, capture_output=True, text=True, timeout=timeout_s
+        )
     except FileNotFoundError as exc:  # docker vanished between check and run
         raise DockerUnavailableError(
             "Docker binary disappeared while running the sandbox command."
         ) from exc
     except subprocess.TimeoutExpired as exc:
-        raise SandboxError(f"docker compose {' '.join(args)} timed out after {timeout_s}s") from exc
+        raise SandboxError(
+            f"docker compose {' '.join(args)} timed out after {timeout_s}s"
+        ) from exc
     if proc.returncode != 0:
         detail = (proc.stderr or proc.stdout or "").strip()[:500]
         raise SandboxError(

@@ -20,7 +20,7 @@ import logging
 import numpy as np
 
 from .inference.engine import DetectionEngine, ModelNotLoadedError
-from .preprocessing import CLASSES, feature_keys, feature_names
+from .preprocessing import feature_keys, feature_names
 
 logger = logging.getLogger(__name__)
 

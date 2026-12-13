@@ -11,12 +11,15 @@ export default function LandingPage() {
       <ul>
         <li>
           <strong>Sandbox:</strong> a Docker-isolated vulnerable web server;
-          attacks (port scans, brute force, SYN floods) run only inside it.
+          attacks run only inside it — port scan is available now, while SYN
+          flood, brute force and packet injection are blocked (the generators
+          were never implemented) and report as unavailable.
         </li>
         <li>
           <strong>Detection:</strong> CICFlowMeter extracts flow features and a
-          neural network trained on CICIDS2017 classifies each flow as benign or
-          attack.
+          neural network classifies each flow as benign or attack. The current
+          model trains on labelled synthetic flows; retraining on CICIDS2017 is
+          planned.
         </li>
         <li>
           <strong>SOC dashboard:</strong> FastAPI + WebSocket streams live

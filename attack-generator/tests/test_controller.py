@@ -1,6 +1,5 @@
 """Controller dispatch tests — Phase 5 Module B part A."""
 import pytest
-
 from neuroshield_attacks import controller
 from neuroshield_attacks.safety import UnsafeTargetError
 

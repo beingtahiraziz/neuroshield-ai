@@ -69,7 +69,9 @@ export function AlertList({ alerts, loading, onAlertUpdated }: AlertListProps) {
             </div>
             <div className="muted">Status: {alert.status}</div>
           </div>
-          {alert.status !== "triaged" && alert.status !== "resolved" ? (
+          {alert.status !== "triaged" &&
+          alert.status !== "resolved" &&
+          alert.status !== "false_positive" ? (
             <Button
               variant="secondary"
               size="small"
@@ -79,7 +81,7 @@ export function AlertList({ alerts, loading, onAlertUpdated }: AlertListProps) {
               {busyId === alert.id ? "Saving…" : "Acknowledge"}
             </Button>
           ) : null}
-          {alert.status !== "resolved" ? (
+          {alert.status !== "resolved" && alert.status !== "false_positive" ? (
             <Button
               size="small"
               disabled={busyId === alert.id}

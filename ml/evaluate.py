@@ -22,14 +22,11 @@ from sklearn.model_selection import train_test_split
 
 from .model_utils import (
     DEFAULT_CSV,
-    DNN_METRICS,
     MODELS_DIR,
-    RF_METRICS,
     compute_metrics,
-    load_metrics,
     save_metrics,
 )
-from .preprocessing import CLASSES, FeaturePreprocessor, load_csv
+from .preprocessing import CLASSES, load_csv
 from .train import RANDOM_STATE, TEST_SIZE
 
 logger = logging.getLogger(__name__)
@@ -56,7 +53,7 @@ def evaluate(csv_path: Path = DEFAULT_CSV, model: str = "dnn",
         "model_version": engine.version,
         "data_source": "synthetic" if "synthetic" in csv_path.name.lower() else "cicids2017 (unverified)",
         "eval_csv": str(csv_path),
-        "n_test": int(len(y_test)),
+        "n_test": len(y_test),
     })
     if out_path is not None:
         save_metrics(out_path, metrics)

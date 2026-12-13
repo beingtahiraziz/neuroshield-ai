@@ -4,9 +4,8 @@ Trains a tiny sklearn-MLP model on a small synthetic subset once per
 test session, into a temp dir — tests never depend on committed artefacts
 (which are gitignored) and never touch the real registry.
 """
-import pytest
-
 import ml.model_utils as mu
+import pytest
 from ml.data.generate_synthetic import generate
 from ml.inference.engine import DetectionEngine
 from ml.train import train

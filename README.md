@@ -1,11 +1,13 @@
 # NeuroShield AI — Neural-Net Intrusion Detection Sandbox for Cyber Warfare Training
 
-> **Status: Phase 4 — Repository Setup (skeleton).**
-> The repository structure, configuration, documentation, and minimal runnable
-> scaffolding are in place. Full implementation of the sandbox, attack generator,
-> ML detection engine, and SOC dashboard follows in **Phase 5**.
-> Nothing in this repo pretends that detection, attack generation, or model
-> evaluation is already complete.
+> **Status: Phase 5 integration complete.**
+> Auth, flow scoring with explanations, alerts, the scenario library,
+> sandbox control, the live WebSocket feed and the SOC dashboard are
+> implemented against the real FastAPI backend and tested (148 Python
+> tests + 41 frontend tests, 0 failures — see `docs/testing.md`).
+> The frontend is Vercel-ready (see `docs/vercel-deployment.md`).
+> Known limits are stated honestly below — Docker, TensorFlow and
+> CICIDS2017 verification are outstanding for a machine that has them.
 
 ## What this is
 
@@ -21,22 +23,35 @@ and the verdict appears live on a Security Operations Center (SOC) dashboard.
 - **Product name:** NeuroShield AI
 - **Cost rule:** 100% free / open-source tools only. No paid services.
 
-## Features (planned — Phase 5)
+## Features (implemented — Phase 5)
 
 - Isolated Docker sandbox (`172.30.0.0/24`, internal only): DVWA + FTP/SSH targets
-- Attack generator: port scan, SYN flood, brute force, packet injection, benign traffic, PCAP replay
+  (Docker not installed in the build VM — sandbox endpoints return an honest 503 there)
+- Attack generator: port scan (Nmap), benign traffic, PCAP replay — plus a
+  seeded scenario library. **SYN flood, brute force and packet injection are
+  blocked**: the generators were never implemented and report `unavailable`
+  instead of generating traffic.
 - CICFlowMeter feature extraction, exact 78-feature CICIDS2017 schema (`ml/features/schema_78.json`)
-- TensorFlow/Keras DNN: 78 → 256 → 128 → 64 → 5 classes, with a Random Forest baseline
-- FastAPI backend: REST API v1 + WebSocket live verdicts, JWT auth, RBAC, audit log
-- Next.js + React SOC dashboard in the red/black design system (`frontend/src/styles/tokens.css`)
+- DNN: 78 → 256 → 128 → 64 → 5 classes, with a Random Forest baseline.
+  Currently the **sklearn MLP fallback** (TensorFlow could not be installed
+  in the build VM); the Keras backend is used automatically when TensorFlow
+  imports. Per-flow explanations (top contributing features) are included
+  in every score response.
+- FastAPI backend: REST API v1 + WebSocket live verdicts (`/ws/live`), JWT
+  auth, RBAC (admin/instructor/trainee), audit log, rate limiting, CORS
+- Next.js + React SOC dashboard in the red/black design system
+  (`#080808` / `#141414` / `#E50914` / `#8B0000`), with honest loading,
+  empty, error and “Backend offline” states — never demo data
 - PostgreSQL persistence for flows, alerts, scenarios, users, and audit events
+  (Alembic migration `0001`; SQLite dev fallback)
 
 ## Honest note on results
 
 The FYP report claims 99.23% accuracy and a 0.992 macro F1-score on a balanced
 3,000-flow test set. **That is a claim to reproduce, not a verified result.**
-Phase 5 will retrain and re-evaluate from scratch; Phase 7 will report only
-the metrics actually measured, even if they differ.
+The current models score 1.0 on the held-out split of **labelled synthetic
+flows** (1,000 rows, trivially separable) — that must never be quoted as real
+detection performance. Retraining on CICIDS2017 is outstanding (Phase 6).
 
 ## Technology stack
 
@@ -44,9 +59,9 @@ the metrics actually measured, even if they differ.
 |---|---|
 | Sandbox | Docker, Docker Compose, DVWA, FTP/SSH, tcpdump |
 | Attacks | Python 3.11+, Nmap, Scapy, hping3, tcpreplay |
-| ML | TensorFlow/Keras, Scikit-Learn, CICFlowMeter, Google Colab (optional, training only) |
+| ML | TensorFlow/Keras (when available), Scikit-Learn, CICFlowMeter, Google Colab (optional, training only) |
 | Backend | FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic, PostgreSQL 16 |
-| Frontend | Next.js 14, React, TypeScript, Recharts |
+| Frontend | Next.js 14, React, TypeScript, Recharts (Vercel-hosted) |
 | Quality | Ruff, Black, mypy, pytest, ESLint, Prettier, GitHub Actions, Gitleaks |
 
 ## Architecture
@@ -60,10 +75,11 @@ CICFlowMeter / streaming extractor ──► 78 features ──► DNN inference
                 └──────────► FastAPI (REST + WebSocket) ──► PostgreSQL
                                         │
                                         ▼
-                              Next.js SOC dashboard
+                              Next.js SOC dashboard (Vercel)
 ```
 
 Full detail: `docs/architecture.md`. API: `docs/api.md`. Database: `docs/database.md`.
+Vercel: `docs/vercel-deployment.md`.
 
 ## Repository structure
 
@@ -75,7 +91,7 @@ neuroshield-ai/
   backend/            FastAPI app (app/), Alembic, tests
   frontend/           Next.js 14 app, src/ features + components
   database/           migrations, seeds, ERD
-  docs/               architecture, API, DB, deployment, testing
+  docs/               architecture, API, DB, deployment, testing, Vercel
   infrastructure/     Dockerfiles, deployment examples
   scripts/            setup / run / reset / train / export helpers
   .github/workflows/  CI + secret scanning
@@ -90,7 +106,7 @@ neuroshield-ai/
 ## Installation
 
 ```bash
-git clone <your-repo-url> neuroshield-ai   # GitHub not connected yet — see below
+git clone https://github.com/beingtahiraziz/neuroshield-ai.git
 cd neuroshield-ai
 cp .env.example .env        # then edit placeholders; never commit .env
 ./scripts/setup.sh
@@ -102,7 +118,12 @@ Copy `.env.example` to `.env`. All values are placeholders. Generate a real
 `SECRET_KEY` locally, e.g. `python -c "import secrets; print(secrets.token_hex(32))"`.
 Never put a real key, password, or token in the repo, in chat, or in `.env.example`.
 
-## Run (Phase 4 skeleton)
+Frontend URLs come only from the environment (`NEXT_PUBLIC_API_URL` /
+`NEXT_PUBLIC_WS_URL` — see `frontend/.env.example`); no host is hardcoded
+in the frontend. The backend allow-lists dashboard origins via `FRONTEND_URL`
+(CORS).
+
+## Run
 
 ```bash
 make run        # backend only: FastAPI on http://localhost:8000
@@ -110,45 +131,36 @@ make run        # backend only: FastAPI on http://localhost:8000
 #        curl http://localhost:8000/api/v1/health
 ```
 
-Full stack (`docker compose up`) is wired in `docker-compose.yml` but the
-frontend/backend/sandbox services are skeletons in Phase 4; the complete
-runbook lands in Phase 5/6 — see `docs/deployment.md`.
+Full stack (`docker compose up`) is wired in `docker-compose.yml` — see
+`docs/deployment.md`. The frontend deploys to Vercel — see
+`docs/vercel-deployment.md` (Root Directory `frontend`, team `tahir-1da1`).
 
 ## Database setup
 
 PostgreSQL 16 via Compose (`db` service). Migrations live in
-`backend/alembic/` and `database/migrations/`; the first real migration is
-created in Phase 5 when the models are finalised. Do not hand-edit the schema.
+`backend/alembic/`; the first migration (`0001_create_all_tables.py`)
+creates all 7 tables. Do not hand-edit the schema.
 
 ## Testing
 
 ```bash
-make test-backend   # pytest (skeleton tests in Phase 4)
+make test-backend   # backend pytest (90 tests)
 make lint           # Ruff + Black check (backend), ESLint (frontend)
+# Full numbers: backend 90, ML 29, attack-generator 29, frontend 41 — see docs/testing.md
 ```
-
-No test results are claimed yet. Phase 7 will run the full suite and record
-actual results.
 
 ## Deployment
 
-See `docs/deployment.md`. Local Docker Compose only in Phase 4/5.
-No production deployment, no public hosting, and no exposure of DVWA
-outside the internal sandbox network — ever.
+Frontend: Vercel — `docs/vercel-deployment.md`. Backend/sandbox: local /
+lab only — `docs/deployment.md`. No exposure of DVWA outside the internal
+sandbox network — ever.
 
 ## GitHub
 
-GitHub is **not connected** in this environment. This repo was initialised
-locally only. To publish, create a repo (private recommended until the FYP
-is submitted), then:
-
-```bash
-git remote add origin https://github.com/<you>/neuroshield-ai.git
-git push -u origin main
-```
-
-Do not push until you have checked `git status` for `.env`, model files,
-PCAPs, or datasets — all are gitignored, but verify anyway.
+https://github.com/beingtahiraziz/neuroshield-ai (branch `main`).
+Pushes go through the browser route (MCP/API push returns 403 in this
+environment). Do not push until you have checked `git status` for `.env`,
+model files, PCAPs, or datasets — all are gitignored, but verify anyway.
 
 ## License
 

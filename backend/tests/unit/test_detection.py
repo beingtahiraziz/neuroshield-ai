@@ -5,17 +5,16 @@ The model under test is the real one trained on SYNTHETIC data
 actual outputs, not fixtures. Alert-threshold tests use a monkeypatched
 threshold so they do not depend on one row's measured confidence.
 """
-import pytest
 
-from app.services import detection_service
-from conftest import row_features
 from ml.inference.engine import DetectionEngine
 
+from app.models.alert import Alert
+from app.models.flow import Flow
+from app.services import detection_service
 
-def test_score_benign_flow(client, synthetic_rows, clean_detection_state, model_available):
-    rows, keys = synthetic_rows
-    r = client.post("/api/v1/flows/score",
-                    json={"features": row_features(rows, keys, "BENIGN")})
+
+def test_score_benign_flow(client, score_row, clean_detection_state, model_available):
+    r = client.post("/api/v1/flows/score", json={"features": score_row("BENIGN")})
     assert r.status_code == 200
     body = r.json()
     assert body["predicted_class"] == "BENIGN"
@@ -27,11 +26,10 @@ def test_score_benign_flow(client, synthetic_rows, clean_detection_state, model_
 
 
 def test_score_attack_flow_creates_alert_above_threshold(
-        client, synthetic_rows, clean_detection_state, model_available, monkeypatch):
+    client, score_row, clean_detection_state, model_available, monkeypatch
+):
     monkeypatch.setattr(detection_service, "ALERT_CONFIDENCE_THRESHOLD", 0.5)
-    rows, keys = synthetic_rows
-    r = client.post("/api/v1/flows/score",
-                    json={"features": row_features(rows, keys, "SYNFlood")})
+    r = client.post("/api/v1/flows/score", json={"features": score_row("SYNFlood")})
     assert r.status_code == 200
     body = r.json()
     assert body["verdict"] == "ATTACK"
@@ -39,7 +37,7 @@ def test_score_attack_flow_creates_alert_above_threshold(
     alert = body["alert"]
     assert alert is not None
     assert alert["predicted_class"] == body["predicted_class"]
-    assert alert["status"] == "open"
+    assert alert["status"] == "new"
     assert alert["severity"] in ("critical", "high", "medium")
 
     listed = client.get("/api/v1/alerts").json()
@@ -51,11 +49,10 @@ def test_score_attack_flow_creates_alert_above_threshold(
 
 
 def test_no_alert_when_confidence_below_threshold(
-        client, synthetic_rows, clean_detection_state, model_available, monkeypatch):
+    client, score_row, clean_detection_state, model_available, monkeypatch
+):
     monkeypatch.setattr(detection_service, "ALERT_CONFIDENCE_THRESHOLD", 0.99)
-    rows, keys = synthetic_rows
-    r = client.post("/api/v1/flows/score",
-                    json={"features": row_features(rows, keys, "SYNFlood")})
+    r = client.post("/api/v1/flows/score", json={"features": score_row("SYNFlood")})
     assert r.status_code == 200
     assert r.json()["alert"] is None
     assert client.get("/api/v1/alerts").json()["count"] == 0
@@ -72,20 +69,27 @@ def test_score_rejects_wrong_feature_count(client, clean_detection_state):
     assert r.status_code == 422
 
 
-def test_score_returns_503_when_no_model(client, clean_detection_state, tmp_path, monkeypatch):
+def test_score_returns_503_when_no_model(
+    client, clean_detection_state, tmp_path, monkeypatch
+):
     """Missing model -> 503 with a clear error, never a fake verdict."""
-    monkeypatch.setattr(detection_service, "DetectionEngine",
-                        lambda *a, **k: DetectionEngine(model_dir=tmp_path))
+    monkeypatch.setattr(
+        detection_service,
+        "DetectionEngine",
+        lambda *a, **k: DetectionEngine(model_dir=tmp_path),
+    )
     r = client.post("/api/v1/flows/score", json={"features": [0.0] * 78})
     assert r.status_code == 503
     assert "model unavailable" in r.json()["detail"]
 
 
-def test_list_and_get_scored_flows(client, synthetic_rows, clean_detection_state, model_available):
-    rows, keys = synthetic_rows
-    posted = client.post("/api/v1/flows/score",
-                         json={"features": row_features(rows, keys, "PortScan"),
-                               "flow_id": "test-flow-1"})
+def test_list_and_get_scored_flows(
+    client, score_row, clean_detection_state, model_available
+):
+    posted = client.post(
+        "/api/v1/flows/score",
+        json={"features": score_row("PortScan"), "flow_id": "test-flow-1"},
+    )
     assert posted.status_code == 200
     listed = client.get("/api/v1/flows").json()
     assert listed["count"] == 1
@@ -96,19 +100,87 @@ def test_list_and_get_scored_flows(client, synthetic_rows, clean_detection_state
     assert client.get("/api/v1/flows/no-such-flow").status_code == 404
 
 
-def test_triage_alert(client, synthetic_rows, clean_detection_state, model_available, monkeypatch):
+def test_score_persists_flow_and_alert_to_db(
+    client, db, score_row, clean_detection_state, model_available, monkeypatch
+):
+    """Scored flows and alerts land in the DB (in-memory SQLite in tests)."""
     monkeypatch.setattr(detection_service, "ALERT_CONFIDENCE_THRESHOLD", 0.5)
-    rows, keys = synthetic_rows
-    body = client.post("/api/v1/flows/score",
-                       json={"features": row_features(rows, keys, "BruteForce")}).json()
+    body = client.post(
+        "/api/v1/flows/score",
+        json={
+            "features": score_row("SYNFlood"),
+            "src_ip": "10.0.0.1",
+            "dst_ip": "10.0.0.2",
+            "dst_port": 80,
+        },
+    ).json()
+    assert body["persisted"] is True
+    assert body["db_flow_id"] is not None
+    flows = db.query(Flow).all()
+    assert len(flows) == 1
+    assert flows[0].predicted_class == "SYNFlood"
+    assert flows[0].src_ip == "10.0.0.1"
+    assert flows[0].dst_port == 80
+    assert flows[0].raw_features is not None
+    assert len(flows[0].raw_features) == 78
+    alerts = db.query(Alert).all()
+    assert len(alerts) == 1
+    assert alerts[0].flow_id == flows[0].id
+    assert alerts[0].severity.value == "critical"
+    assert alerts[0].status.value == "new"
+
+
+def test_score_still_succeeds_when_db_persist_fails(
+    client, score_row, clean_detection_state, model_available, monkeypatch
+):
+    """A dead DB must not lose the verdict: 200 + in-memory record."""
+
+    class BrokenSession:
+        def add(self, *a, **k):
+            raise RuntimeError("boom")
+
+        def commit(self, *a, **k):
+            raise RuntimeError("boom")
+
+        def rollback(self, *a, **k):
+            pass
+
+        def refresh(self, *a, **k):
+            pass
+
+    from app.dependencies import get_db
+    from app.main import app
+
+    app.dependency_overrides[get_db] = lambda: BrokenSession()
+    try:
+        r = client.post("/api/v1/flows/score", json={"features": score_row("BENIGN")})
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+    assert r.status_code == 200
+    assert r.json()["persisted"] is False
+    assert r.json()["predicted_class"] == "BENIGN"
+
+
+def test_triage_alert(
+    client, score_row, clean_detection_state, model_available, monkeypatch
+):
+    monkeypatch.setattr(detection_service, "ALERT_CONFIDENCE_THRESHOLD", 0.5)
+    body = client.post(
+        "/api/v1/flows/score", json={"features": score_row("BruteForce")}
+    ).json()
     alert_id = body["alert"]["alert_id"]
-    triaged = client.post(f"/api/v1/alerts/{alert_id}/triage",
-                          json={"status": "investigating", "notes": "looking into it",
-                                "triaged_by": "tester"})
+    triaged = client.post(
+        f"/api/v1/alerts/{alert_id}/triage",
+        json={"status": "triaged", "notes": "looking into it", "triaged_by": "tester"},
+    )
     assert triaged.status_code == 200
-    assert triaged.json()["status"] == "investigating"
+    assert triaged.json()["status"] == "triaged"
     assert triaged.json()["notes"] == "looking into it"
     bad = client.post(f"/api/v1/alerts/{alert_id}/triage", json={"status": "nope"})
     assert bad.status_code == 422
-    assert client.post("/api/v1/alerts/no-such-id/triage",
-                       json={"status": "resolved"}).status_code == 404
+    assert (
+        client.post(
+            "/api/v1/alerts/no-such-id/triage", json={"status": "resolved"}
+        ).status_code
+        == 404
+    )

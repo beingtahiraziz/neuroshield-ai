@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.core.audit import log_audit
+from app.core.rate_limit import rate_limit
 from app.core.rbac import require_role
 from app.core.security import create_access_token, hash_password, verify_password
 from app.dependencies import get_current_user, get_db
@@ -21,9 +22,19 @@ from app.schemas.auth import LoginRequest, TokenResponse, UserCreate, UserRead
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
+# Module-level dependency singletons (B008: Depends() / require_role()
+# calls must not sit in parameter defaults).
+_Db = Depends(get_db)
+_RequireAdmin = Depends(require_role("admin"))
+_CurrentUser = Depends(get_current_user)
 
-@router.post("/login", response_model=TokenResponse)
-def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse:
+
+@router.post(
+    "/login",
+    response_model=TokenResponse,
+    dependencies=[Depends(rate_limit("auth_login"))],
+)
+def login(payload: LoginRequest, db: Session = _Db) -> TokenResponse:
     """Authenticate with email + password; return a JWT access token."""
     user = db.query(User).filter(User.email == payload.email).first()
     if user is None or not verify_password(payload.password, user.password_hash):
@@ -44,8 +55,8 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse
 @router.post("/register", response_model=UserRead, status_code=status.HTTP_201_CREATED)
 def register(
     payload: UserCreate,
-    db: Session = Depends(get_db),
-    admin: User = Depends(require_role("admin")),
+    db: Session = _Db,
+    admin: User = _RequireAdmin,
 ) -> User:
     """Create a user. Admin only — trainees/instructors get 403."""
     existing = db.query(User).filter(User.email == payload.email).first()
@@ -68,6 +79,6 @@ def register(
 
 
 @router.get("/me", response_model=UserRead)
-def me(user: User = Depends(get_current_user)) -> User:
+def me(user: User = _CurrentUser) -> User:
     """Return the authenticated user's profile."""
     return user

@@ -7,7 +7,6 @@ exercised for real (they must fail gracefully, never fake a replay).
 import subprocess
 
 import pytest
-
 from neuroshield_attacks import replay
 from neuroshield_attacks.safety import UnsafeTargetError
 

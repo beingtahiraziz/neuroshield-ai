@@ -1,9 +1,6 @@
 """Tests for synthetic data generation — labelled SYNTHETIC, never real."""
-import csv
-import io
 
 import pandas as pd
-
 from ml.data.generate_synthetic import generate
 from ml.preprocessing import CLASSES, feature_keys
 

@@ -85,7 +85,7 @@ export interface FlowFilters {
 }
 
 export type AlertSeverity = "low" | "medium" | "high" | "critical";
-export type AlertStatus = "new" | "triaged" | "resolved";
+export type AlertStatus = "new" | "triaged" | "resolved" | "false_positive";
 
 export interface Alert {
   id: string;
@@ -109,6 +109,10 @@ export interface Scenario {
   intensity: number;
   created_by?: string | null;
   created_at?: string;
+  /** False for the blocked attack types (SYNFlood / BruteForce /
+   *  PacketInjection) — those never generate traffic. */
+  available?: boolean;
+  availability_note?: string;
 }
 
 export interface ScenarioRun {
@@ -118,12 +122,22 @@ export interface ScenarioRun {
   started_at: string;
   ended_at?: string | null;
   status: "running" | "completed" | "stopped" | "failed";
+  /** The attack controller's run record (status "unavailable" for the
+   *  blocked attack types — no traffic was generated). */
+  dispatch?: Record<string, unknown>;
+  available?: boolean;
 }
 
 export interface ScenarioRunRequest {
   intensity?: number;
   /** Attack duration in seconds. */
   duration_seconds?: number;
+  /** Sandbox target (default 172.30.0.10). Must be inside 172.30.0.0/24. */
+  target?: string;
+  /** Operator confirmation — must be exactly "I OWN THIS SANDBOX".
+   *  The dashboard sends it only when the user clicks the second,
+   *  explicit confirm button. */
+  confirmation?: string;
 }
 
 export type SandboxState = "running" | "stopped" | "starting" | "error";
@@ -143,9 +157,21 @@ export interface ModelScore {
   latency_ms?: number;
 }
 
-/** Messages broadcast on WS /ws/live. */
+/** Messages broadcast on WS /ws/live. The verdict message carries the
+ *  scored flow twice: as a `flow` object (dashboard Flow shape) and as
+ *  flat fields (flow_id / scored_at / predicted_class / confidence /
+ *  verdict, backend shape) — clients accept either. */
 export type LiveMessage =
   | { type: "verdict"; flow: Flow }
+  | {
+      type: "verdict";
+      flow_id: string;
+      scored_at: string;
+      predicted_class: TrafficClass;
+      confidence: number;
+      verdict: string;
+      [key: string]: unknown;
+    }
   | { type: "heartbeat"; at: string }
   | { type: string; [key: string]: unknown };
 

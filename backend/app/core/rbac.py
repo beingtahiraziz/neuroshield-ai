@@ -28,6 +28,10 @@ from app.models.user import Role, User
 
 ROLES = ("admin", "instructor", "trainee")
 
+# Module-level singleton for the current-user dependency (B008:
+# Depends() calls must not sit in parameter defaults).
+_CurrentUser = Depends(get_current_user)
+
 # Convenience sets for the common gates.
 ADMIN_ONLY = ("admin",)
 STAFF = ("admin", "instructor")  # can manage scenarios / runs / alerts
@@ -43,7 +47,7 @@ def require_role(*roles: str):
     """
     allowed = {Role(r) for r in roles}
 
-    def _check(user: User = Depends(get_current_user)) -> User:
+    def _check(user: User = _CurrentUser) -> User:
         if user.role not in allowed:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,

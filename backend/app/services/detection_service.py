@@ -9,13 +9,13 @@ Hard rules:
   into HTTP 503). A verdict is NEVER invented when the model is missing.
 * Alerts are created only from a real scored verdict (attack class with
   confidence >= ``ALERT_CONFIDENCE_THRESHOLD``, default 0.8).
-* Persistence: the DB models (``backend/app/models/``) are Phase 5
-  skeletons owned by another agent, so DB writes are best-effort and
-  guarded — if the model/session is unavailable the flow/alert is kept
-  in the process-local stores below and the request still succeeds.
-  Nothing is silently dropped: the in-memory stores are the source of
-  truth until the DB layer lands.
+* Persistence: when the caller supplies a DB session, the scored flow
+  (``app.models.flow.Flow``) and any alert (``app.models.alert.Alert``)
+  are persisted. Any DB failure is caught, rolled back, logged, and the
+  verdict is still returned from the process-local stores — a dead
+  database must never lose a verdict or fake one.
 """
+
 from __future__ import annotations
 
 import logging
@@ -23,7 +23,7 @@ import os
 import sys
 import uuid
 from collections import deque
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -35,8 +35,12 @@ _REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from ml.inference.engine import DetectionEngine, ModelNotLoadedError  # noqa: E402
-from ml.preprocessing import CLASSES  # noqa: E402
+from ml.inference.engine import DetectionEngine, ModelNotLoadedError
+
+try:
+    from ml.explain import explain_flow as _explain_flow
+except Exception:  # noqa: BLE001 - explainability is best-effort, never fatal
+    _explain_flow = None  # type: ignore[assignment]
 
 ALERT_CONFIDENCE_THRESHOLD = float(os.environ.get("ALERT_CONFIDENCE_THRESHOLD", "0.8"))
 
@@ -80,6 +84,33 @@ def reset_engine() -> None:
     _engine = None
 
 
+def explain_scored_flow(features, engine: DetectionEngine) -> dict[str, Any]:
+    """Top contributing features for a scored flow (ml/explain.py).
+
+    Returns ``{"method": ..., "top_features": [...]}``. When no
+    explanation can be computed (no model, unsupported model type, any
+    error), returns an honest empty explanation — never invented
+    features. Callers must not treat an empty ``top_features`` as "no
+    feature mattered"; it means "no explanation available".
+    """
+    empty: dict[str, Any] = {
+        "method": None,
+        "top_features": [],
+        "note": "no explanation available for this flow",
+    }
+    if _explain_flow is None or engine is None or not engine.loaded:
+        return dict(empty)
+    try:
+        explained = _explain_flow(features, engine=engine, top_k=5)
+        return {
+            "method": explained.get("explanation_method"),
+            "top_features": explained.get("top_features", []),
+        }
+    except Exception as exc:  # noqa: BLE001 - explanation must never fail scoring
+        logger.warning("explainability failed for a scored flow (%s)", exc)
+        return dict(empty)
+
+
 def list_recent_flows(limit: int = 100) -> list[dict[str, Any]]:
     return list(_recent_flows)[-limit:]
 
@@ -96,27 +127,90 @@ def get_alert(alert_id: str) -> dict[str, Any] | None:
     return next((a for a in _alerts if a["alert_id"] == alert_id), None)
 
 
-def _persist_flow_db(record: dict[str, Any]) -> None:
-    """Best-effort DB persist. No-op while the Flow model is a skeleton."""
+def _persist_flow_db(
+    record: dict[str, Any], features, db, flow_meta: dict | None
+) -> int | None:
+    """Persist one scored flow. Returns the DB id, or None on any failure.
+
+    Any DB problem (unreachable DB, missing tables, bad session) is caught
+    here: the caller keeps the in-memory record and the request still
+    succeeds. A failed persist is a warning, never a failed verdict.
+    """
+    if db is None:
+        return None
     try:
-        from app.models.flow import Flow  # type: ignore
-    except Exception:
-        return
-    if not isinstance(Flow, type):  # skeleton module has no real class yet
-        return
-    # Real persistence lands with the DB layer; kept explicit, not faked.
-    logger.debug("DB Flow model present but session wiring is out of scope here")
+        from app.models.flow import Flow, Verdict
+    except Exception as exc:  # noqa: BLE001 - any import failure skips DB persist
+        logger.warning("DB persist skipped: Flow model unavailable (%s)", exc)
+        return None
+    try:
+        meta = flow_meta or {}
+        raw = None
+        if isinstance(features, dict):
+            from ml.preprocessing import feature_keys
+
+            raw = {k: float(features.get(k, 0.0)) for k in feature_keys()}
+        elif isinstance(features, (list, tuple)):
+            from ml.preprocessing import feature_keys
+
+            raw = {k: float(v) for k, v in zip(feature_keys(), features)}
+        flow = Flow(
+            captured_at=datetime.now(UTC),
+            src_ip=str(meta.get("src_ip") or "0.0.0.0"),
+            dst_ip=str(meta.get("dst_ip") or "0.0.0.0"),
+            dst_port=int(meta.get("dst_port") or 0),
+            predicted_class=str(record["predicted_class"]),
+            confidence=float(record["confidence"]),
+            verdict=Verdict(record["verdict"].lower()),
+            raw_features=raw,
+        )
+        db.add(flow)
+        db.commit()
+        db.refresh(flow)
+        return int(flow.id)
+    except Exception as exc:  # noqa: BLE001 - a dead DB must never lose a verdict
+        try:
+            db.rollback()
+        except Exception:  # noqa: BLE001, S110 - rollback is best-effort
+            pass
+        logger.warning(
+            "DB persist of flow %s failed (%s); kept in memory only",
+            record.get("flow_id"),
+            exc,
+        )
+        return None
 
 
-def _persist_alert_db(alert: dict[str, Any]) -> None:
-    """Best-effort DB persist. No-op while the Alert model is a skeleton."""
+def _persist_alert_db(alert: dict[str, Any], db_flow_id: int | None, db) -> int | None:
+    """Persist one alert linked to the persisted flow. None on any failure."""
+    if db is None or db_flow_id is None:
+        return None
     try:
-        from app.models.alert import Alert  # type: ignore
-    except Exception:
-        return
-    if not isinstance(Alert, type):
-        return
-    logger.debug("DB Alert model present but session wiring is out of scope here")
+        from app.models.alert import Alert, AlertStatus, Severity
+    except Exception as exc:  # noqa: BLE001 - any import failure skips DB persist
+        logger.warning("DB persist skipped: Alert model unavailable (%s)", exc)
+        return None
+    try:
+        row = Alert(
+            flow_id=db_flow_id,
+            severity=Severity(str(alert["severity"]).lower()),
+            status=AlertStatus.NEW,
+        )
+        db.add(row)
+        db.commit()
+        db.refresh(row)
+        return int(row.id)
+    except Exception as exc:  # noqa: BLE001 - a dead DB must never lose a verdict
+        try:
+            db.rollback()
+        except Exception:  # noqa: BLE001, S110 - rollback is best-effort
+            pass
+        logger.warning(
+            "DB persist of alert %s failed (%s); kept in memory only",
+            alert.get("alert_id"),
+            exc,
+        )
+        return None
 
 
 def maybe_create_alert(result: dict[str, Any], flow_id: str) -> dict[str, Any] | None:
@@ -137,24 +231,37 @@ def maybe_create_alert(result: dict[str, Any], flow_id: str) -> dict[str, Any] |
         "predicted_class": predicted,
         "confidence": confidence,
         "severity": SEVERITY_BY_CLASS.get(predicted, "high"),
-        "status": "open",
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "status": "new",  # matches app.models.alert.AlertStatus.NEW
+        "created_at": datetime.now(UTC).isoformat(),
         "model_version": result.get("model_version"),
         "data_source": result.get("data_source"),
     }
     _alerts.append(alert)
     if len(_alerts) > MAX_ALERTS:
         _alerts.pop(0)
-    _persist_alert_db(alert)
-    logger.warning("alert %s: %s (confidence %.2f) on flow %s",
-                   alert["alert_id"], predicted, confidence, flow_id)
+    logger.warning(
+        "alert %s: %s (confidence %.2f) on flow %s",
+        alert["alert_id"],
+        predicted,
+        confidence,
+        flow_id,
+    )
     return alert
 
 
-def score_flow(features: list[float] | dict[str, float],
-               flow_id: str | None = None,
-               source: str = "api") -> dict[str, Any]:
+def score_flow(
+    features: list[float] | dict[str, float],
+    flow_id: str | None = None,
+    source: str = "api",
+    db=None,
+    flow_meta: dict | None = None,
+) -> dict[str, Any]:
     """Score one 78-feature flow row and return the verdict.
+
+    ``db`` is an optional SQLAlchemy session: when supplied, the scored
+    flow (and any alert) is persisted; any DB failure is caught inside the
+    persist helpers and the verdict is still returned from the in-memory
+    record. Pass ``db=None`` for a pure in-memory score.
 
     Raises:
         ModelNotAvailableError: no trained model exists (HTTP 503 upstream).
@@ -166,9 +273,10 @@ def score_flow(features: list[float] | dict[str, float],
     except ModelNotLoadedError as exc:
         raise ModelNotAvailableError(str(exc)) from exc
     flow_id = flow_id or str(uuid.uuid4())
+    meta = flow_meta or {}
     record = {
         "flow_id": flow_id,
-        "scored_at": datetime.now(timezone.utc).isoformat(),
+        "scored_at": datetime.now(UTC).isoformat(),
         "source": source,
         "predicted_class": result["predicted_class"],
         "confidence": result["confidence"],
@@ -178,8 +286,21 @@ def score_flow(features: list[float] | dict[str, float],
         "backend": result["backend"],
         "model_version": result["model_version"],
         "data_source": result["data_source"],
+        "src_ip": meta.get("src_ip"),
+        "dst_ip": meta.get("dst_ip"),
+        "dst_port": meta.get("dst_port"),
+        "protocol": meta.get("protocol"),
+        "explanation": explain_scored_flow(features, engine),
     }
     _recent_flows.append(record)
-    _persist_flow_db(record)
+    db_flow_id = _persist_flow_db(record, features, db, flow_meta)
     alert = maybe_create_alert(result, flow_id)
-    return {**record, "alert": alert}
+    db_alert_id = _persist_alert_db(alert, db_flow_id, db) if alert else None
+    if alert is not None:
+        alert["db_alert_id"] = db_alert_id
+    return {
+        **record,
+        "alert": alert,
+        "persisted": db_flow_id is not None,
+        "db_flow_id": db_flow_id,
+    }

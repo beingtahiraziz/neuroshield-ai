@@ -26,11 +26,7 @@ from sklearn.model_selection import train_test_split
 
 from .model_utils import (
     DEFAULT_CSV,
-    DNN_METRICS,
-    DNN_MODEL_KERAS,
-    DNN_MODEL_PKL,
     MODELS_DIR,
-    SCALER_PATH,
     compute_metrics,
     detect_backend,
     save_metrics,

@@ -10,3 +10,8 @@ strict = false
 ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Make `app` (backend/) and `ml` (repo root) importable no matter where
+# pytest is invoked from or which --import-mode is used. Without this,
+# running a single test file (e.g. tests/unit/test_detection.py) from
+# the repo root failed at conftest import time with ModuleNotFoundError.
+pythonpath = [".", ".."]

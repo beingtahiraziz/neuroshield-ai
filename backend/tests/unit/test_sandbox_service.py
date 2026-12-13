@@ -3,6 +3,7 @@
 Docker is not installed in this VM, so the Docker-missing path is
 exercised for real; the success paths use a mocked subprocess.
 """
+
 import subprocess
 
 import pytest
@@ -12,7 +13,9 @@ from app.services.sandbox_service import DockerUnavailableError, SandboxError
 
 
 def _completed(stdout="", returncode=0, stderr=""):
-    return subprocess.CompletedProcess(["docker", "compose"], returncode, stdout, stderr)
+    return subprocess.CompletedProcess(
+        ["docker", "compose"], returncode, stdout, stderr
+    )
 
 
 def test_docker_missing_raises_503_error(monkeypatch):
@@ -96,8 +99,8 @@ def test_reset_runs_down_then_up(monkeypatch):
     assert result["action"] == "reset"
     assert [c for c in seen if "down" in c]
     assert [c for c in seen if "up" in c]
-    assert seen.index([c for c in seen if "down" in c][0]) < seen.index(
-        [c for c in seen if "up" in c][0]
+    assert seen.index(next(c for c in seen if "down" in c)) < seen.index(
+        next(c for c in seen if "up" in c)
     )
 
 

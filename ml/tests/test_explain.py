@@ -1,8 +1,8 @@
 """Tests for ml/explain.py — explanations come from a real loaded model."""
-import pandas as pd
-import pytest
 from pathlib import Path
 
+import pandas as pd
+import pytest
 from ml.explain import explain_flow
 from ml.inference.engine import ModelNotLoadedError
 from ml.preprocessing import feature_keys

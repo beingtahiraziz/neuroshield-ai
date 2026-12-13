@@ -16,6 +16,11 @@ class Settings(BaseSettings):
     database_url: str | None = None
     backend_host: str = "0.0.0.0"
     backend_port: int = 8000
+    # CORS allow-list for the browser dashboard (comma-separated origins).
+    # Local dev default is the Next.js dev server; a Vercel deployment
+    # sets this to its deployment URL, e.g.
+    # FRONTEND_URL=https://neuroshield-ai.vercel.app
+    frontend_url: str = "http://localhost:3000"
     model_path: str = "ml/models/neuroshield_dnn.keras"
 
     # JWT

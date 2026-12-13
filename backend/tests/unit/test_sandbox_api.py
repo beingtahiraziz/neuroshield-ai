@@ -10,6 +10,7 @@ which pydantic EmailStr (via email-validator) rejects as a reserved
 special-use domain, so login returns 422 for them. That is a conftest
 issue owned by the auth work, not by this module.
 """
+
 import pytest
 
 from app.models.user import Role
@@ -21,20 +22,39 @@ from tests.conftest import auth_headers, login, make_user
 @pytest.fixture(autouse=True)
 def _mock_service(monkeypatch):
     monkeypatch.setattr(
-        sandbox_service, "get_status",
+        sandbox_service,
+        "get_status",
         lambda: {"docker_available": True, "running": True, "containers": []},
     )
     monkeypatch.setattr(
-        sandbox_service, "start",
-        lambda: {"docker_available": True, "running": True, "containers": [], "action": "started"},
+        sandbox_service,
+        "start",
+        lambda: {
+            "docker_available": True,
+            "running": True,
+            "containers": [],
+            "action": "started",
+        },
     )
     monkeypatch.setattr(
-        sandbox_service, "stop",
-        lambda: {"docker_available": True, "running": False, "containers": [], "action": "stopped"},
+        sandbox_service,
+        "stop",
+        lambda: {
+            "docker_available": True,
+            "running": False,
+            "containers": [],
+            "action": "stopped",
+        },
     )
     monkeypatch.setattr(
-        sandbox_service, "reset",
-        lambda: {"docker_available": True, "running": True, "containers": [], "action": "reset"},
+        sandbox_service,
+        "reset",
+        lambda: {
+            "docker_available": True,
+            "running": True,
+            "containers": [],
+            "action": "reset",
+        },
     )
 
 
@@ -66,9 +86,18 @@ def test_status_requires_auth(client):
 
 
 def test_start_stop_reset_ok_as_admin(client, admin_headers):
-    assert client.post("/api/v1/sandbox/start", headers=admin_headers).json()["action"] == "started"
-    assert client.post("/api/v1/sandbox/stop", headers=admin_headers).json()["action"] == "stopped"
-    assert client.post("/api/v1/sandbox/reset", headers=admin_headers).json()["action"] == "reset"
+    assert (
+        client.post("/api/v1/sandbox/start", headers=admin_headers).json()["action"]
+        == "started"
+    )
+    assert (
+        client.post("/api/v1/sandbox/stop", headers=admin_headers).json()["action"]
+        == "stopped"
+    )
+    assert (
+        client.post("/api/v1/sandbox/reset", headers=admin_headers).json()["action"]
+        == "reset"
+    )
 
 
 def test_start_forbidden_for_trainee(client, trainee_headers):
@@ -86,17 +115,24 @@ def test_docker_missing_returns_503(client, admin_headers, monkeypatch):
 
     for name in ("get_status", "start", "stop", "reset"):
         monkeypatch.setattr(sandbox_service, name, _missing)
-    assert client.get("/api/v1/sandbox/status", headers=admin_headers).status_code == 503
-    assert client.post("/api/v1/sandbox/start", headers=admin_headers).status_code == 503
+    assert (
+        client.get("/api/v1/sandbox/status", headers=admin_headers).status_code == 503
+    )
+    assert (
+        client.post("/api/v1/sandbox/start", headers=admin_headers).status_code == 503
+    )
     assert client.post("/api/v1/sandbox/stop", headers=admin_headers).status_code == 503
-    assert client.post("/api/v1/sandbox/reset", headers=admin_headers).status_code == 503
+    assert (
+        client.post("/api/v1/sandbox/reset", headers=admin_headers).status_code == 503
+    )
     r = client.get("/api/v1/sandbox/status", headers=admin_headers)
     assert "Docker unavailable" in r.json()["detail"]
 
 
 def test_compose_failure_returns_502(client, admin_headers, monkeypatch):
     monkeypatch.setattr(
-        sandbox_service, "get_status",
+        sandbox_service,
+        "get_status",
         lambda: (_ for _ in ()).throw(SandboxError("compose failed")),
     )
     r = client.get("/api/v1/sandbox/status", headers=admin_headers)

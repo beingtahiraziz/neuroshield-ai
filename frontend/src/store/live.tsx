@@ -17,6 +17,7 @@ import {
   type ReactNode,
 } from "react";
 import { LiveFeedClient } from "@/services/ws";
+import { normalizeFlow } from "@/services/api";
 import type { Flow, LiveConnectionStatus, LiveMessage } from "@/types";
 import { useAuth } from "@/store/auth";
 
@@ -43,10 +44,16 @@ export function LiveFeedProvider({ children }: { children: ReactNode }) {
     clientRef.current = client;
     client.connect({
       onMessage: (message: LiveMessage) => {
-        if (message.type === "verdict" && "flow" in message && message.flow) {
-          const flow = message.flow as Flow;
+        if (message.type !== "verdict") return;
+        // The backend broadcasts both a `flow` object and the flat
+        // verdict fields (flow_id / scored_at / verdict); accept either.
+        const raw =
+          "flow" in message && message.flow
+            ? (message.flow as Record<string, unknown>)
+            : (message as unknown as Record<string, unknown>);
+        const flow = normalizeFlow(raw);
+        if (flow.id)
           setVerdicts((prev) => [flow, ...prev].slice(0, MAX_VERDICTS));
-        }
       },
       onStatus: setStatus,
     });

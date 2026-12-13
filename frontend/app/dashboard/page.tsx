@@ -17,6 +17,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ApiError,
+  getApiBaseUrl,
   getSandboxStatus,
   getScore,
   listAlerts,
@@ -76,6 +77,7 @@ export default function DashboardPage() {
   const [sandbox, setSandbox] = useState<SandboxStatus | null>(null);
   const [score, setScore] = useState<ModelScore | null>(null);
   const [loading, setLoading] = useState(true);
+  const [backendOffline, setBackendOffline] = useState(false);
   const [flowsError, setFlowsError] = useState<string | null>(null);
   const [alertsError, setAlertsError] = useState<string | null>(null);
   const [scenariosError, setScenariosError] = useState<string | null>(null);
@@ -94,8 +96,16 @@ export default function DashboardPage() {
     if (!flowsResult.ok) {
       setFlowsError(errorMessage(flowsResult.error, "Failed to load flows."));
       setFlows([]);
+      // The flows call is the canary: when the API itself is unreachable
+      // (network error, not an HTTP error) the whole backend is offline
+      // and every section below will fail the same way.
+      setBackendOffline(
+        flowsResult.error instanceof ApiError &&
+          flowsResult.error.isUnreachable,
+      );
     } else {
       setFlows(flowsResult.value.items);
+      setBackendOffline(false);
     }
 
     const alertsResult = await settled(listAlerts());
@@ -198,6 +208,18 @@ export default function DashboardPage() {
         {liveLabel}
         {` · ${flows.length} flows loaded`}
       </p>
+
+      {backendOffline ? (
+        <div className="banner" role="alert">
+          <strong>Backend offline</strong> — the API
+          {getApiBaseUrl()
+            ? ` at ${getApiBaseUrl()}`
+            : " (NEXT_PUBLIC_API_URL is not set, so same-origin requests are used)"}{" "}
+          is unreachable. Nothing below is live data: flows, alerts, scenarios
+          and the sandbox all show empty until the backend responds. Start the
+          FastAPI server (see docs/vercel-deployment.md) and press Refresh.
+        </div>
+      ) : null}
 
       {flowsError ? <ErrorBanner message={`Flows: ${flowsError}`} /> : null}
       {alertsError ? <ErrorBanner message={`Alerts: ${alertsError}`} /> : null}

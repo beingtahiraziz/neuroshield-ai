@@ -1,14 +1,21 @@
 // Typed API client for the NeuroShield AI FastAPI backend.
 //
-// Base URL: NEXT_PUBLIC_API_URL, default http://localhost:8000.
+// Backend URLs come ONLY from the environment — no host is hardcoded
+// here, so the same build runs locally and on Vercel:
+//  - NEXT_PUBLIC_API_URL — REST base, e.g. https://api.example.com
+//    (unset → same-origin relative requests, e.g. "/api/v1/flows").
+//  - NEXT_PUBLIC_WS_URL — WebSocket base, e.g. wss://api.example.com
+//    (unset → derived from NEXT_PUBLIC_API_URL, else the page origin).
+// Local development sets both in frontend/.env.local; Vercel sets them
+// in the project settings (see docs/vercel-deployment.md).
 // Auth: JWT Bearer token stored in localStorage under TOKEN_KEY.
 // No secrets or tokens are hardcoded here.
 //
 // Error model: every failure throws ApiError, which carries the HTTP status
-// and a human-readable message. The Phase 4 backend returns HTTP 501
-// (`{"status": "not_implemented", "phase": "Phase 5", ...}`) for every
-// Phase 5 endpoint, so callers can distinguish "not implemented yet" from
-// "backend unreachable" (a failed fetch) and say so honestly in the UI.
+// and a human-readable message. A 501 means an endpoint is genuinely not
+// implemented; the Phase 5 backend implements auth, flows, alerts,
+// scenarios, sandbox and the /ws/live feed, so a 501 now means a real gap,
+// not a phase placeholder.
 
 import type {
   Alert,
@@ -26,14 +33,17 @@ import type {
   TokenResponse,
   User,
 } from "@/types";
+import { downloadCsv } from "@/lib/csv";
 
 export const TOKEN_KEY = "neuroshield_token";
 
-/** Resolve the API base URL. Exported for tests; trims a trailing slash
- *  and falls back to the local default when the env var is empty. */
+/** Resolve the API base URL. Exported for tests; trims a trailing slash.
+ *  An unset/blank env var means same-origin relative requests ("") —
+ *  there is no hardcoded host. Set NEXT_PUBLIC_API_URL for local dev
+ *  and in the Vercel project settings. */
 export function resolveApiBaseUrl(envValue?: string): string {
   const raw = (envValue ?? "").trim();
-  if (raw.length === 0) return "http://localhost:8000";
+  if (raw.length === 0) return "";
   return raw.replace(/\/+$/, "");
 }
 
@@ -42,8 +52,17 @@ export function getApiBaseUrl(): string {
 }
 
 export function getWsBaseUrl(): string {
+  const explicit = (process.env.NEXT_PUBLIC_WS_URL ?? "").trim();
+  if (explicit.length > 0) return explicit.replace(/\/+$/, "");
   const api = getApiBaseUrl();
-  return api.replace(/^http:/, "ws:").replace(/^https:/, "wss:");
+  if (api.length > 0) {
+    return api.replace(/^http:/, "ws:").replace(/^https:/, "wss:");
+  }
+  if (typeof window !== "undefined" && window.location) {
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    return `${protocol}//${window.location.host}`;
+  }
+  return "";
 }
 
 /** Error thrown by every API call. `status` is the HTTP status, or 0 when
@@ -60,6 +79,124 @@ export class ApiError extends Error {
     this.isNotImplemented = status === 501;
     this.isUnreachable = status === 0;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Backend wire-format normalization.
+//
+// The FastAPI backend returns snake_case records with its own field names
+// (flow_id / scored_at / "ATTACK" / "BENIGN", alert_id, numeric ids),
+// while the dashboard components use the frontend types (id /
+// captured_at / "attack" / "benign", string ids). Every list/detail call
+// below runs its payload through these normalizers so a real backend
+// response renders correctly instead of showing `undefined` cells and
+// zero attack counts. Unknown/missing fields fall back to safe empties.
+// ---------------------------------------------------------------------------
+
+type RawRecord = Record<string, unknown>;
+
+function asString(value: unknown, fallback = ""): string {
+  if (typeof value === "string") return value;
+  if (typeof value === "number") return String(value);
+  return fallback;
+}
+
+function asNumber(value: unknown, fallback = 0): number {
+  const n = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+/** Normalize one backend flow (or flat WS verdict) to the Flow type. */
+export function normalizeFlow(raw: RawRecord): Flow {
+  const verdictRaw = asString(raw.verdict).toLowerCase();
+  return {
+    id: asString(raw.id ?? raw.flow_id),
+    captured_at: asString(raw.captured_at ?? raw.scored_at),
+    src_ip: typeof raw.src_ip === "string" ? raw.src_ip : null,
+    dst_ip: typeof raw.dst_ip === "string" ? raw.dst_ip : null,
+    dst_port: asNumber(raw.dst_port, 0),
+    predicted_class: asString(
+      raw.predicted_class,
+      "BENIGN",
+    ) as Flow["predicted_class"],
+    confidence: asNumber(raw.confidence, 0),
+    verdict: verdictRaw === "attack" ? "attack" : "benign",
+    model_version_id:
+      raw.model_version_id !== undefined && raw.model_version_id !== null
+        ? asString(raw.model_version_id)
+        : raw.model_version !== undefined && raw.model_version !== null
+          ? asString(raw.model_version)
+          : null,
+  };
+}
+
+/** Normalize one backend alert (alert_id → id). */
+export function normalizeAlert(raw: RawRecord): Alert {
+  const statusRaw = asString(raw.status, "new");
+  return {
+    id: asString(raw.id ?? raw.alert_id),
+    flow_id: asString(raw.flow_id),
+    severity: (["low", "medium", "high", "critical"].includes(
+      asString(raw.severity).toLowerCase(),
+    )
+      ? asString(raw.severity).toLowerCase()
+      : "medium") as Alert["severity"],
+    status: (["new", "triaged", "resolved", "false_positive"].includes(
+      statusRaw,
+    )
+      ? statusRaw
+      : "new") as Alert["status"],
+    triaged_by: typeof raw.triaged_by === "string" ? raw.triaged_by : null,
+    notes: typeof raw.notes === "string" ? raw.notes : null,
+    created_at: asString(raw.created_at),
+  };
+}
+
+/** Normalize one backend scenario (numeric id → string id). */
+export function normalizeScenario(raw: RawRecord): Scenario {
+  return {
+    id: asString(raw.id),
+    name: asString(raw.name),
+    attack_type: asString(
+      raw.attack_type,
+      "PortScan",
+    ) as Scenario["attack_type"],
+    intensity: asNumber(raw.intensity, 1),
+    created_by:
+      raw.created_by !== undefined && raw.created_by !== null
+        ? asString(raw.created_by)
+        : null,
+    created_at: asString(raw.created_at),
+    available: typeof raw.available === "boolean" ? raw.available : undefined,
+    availability_note:
+      typeof raw.availability_note === "string"
+        ? raw.availability_note
+        : undefined,
+  };
+}
+
+/** Normalize one backend scenario run (numeric ids → string ids). */
+export function normalizeScenarioRun(raw: RawRecord): ScenarioRun {
+  return {
+    id: asString(raw.id),
+    scenario_id: asString(raw.scenario_id),
+    started_by:
+      raw.started_by !== undefined && raw.started_by !== null
+        ? asString(raw.started_by)
+        : null,
+    started_at: asString(raw.started_at),
+    ended_at: typeof raw.ended_at === "string" ? raw.ended_at : null,
+    status: (["running", "completed", "stopped", "failed"].includes(
+      asString(raw.status),
+    )
+      ? asString(raw.status)
+      : "failed") as ScenarioRun["status"],
+    dispatch:
+      raw.dispatch !== undefined && typeof raw.dispatch === "object"
+        ? (raw.dispatch as Record<string, unknown>)
+        : undefined,
+    available: typeof raw.available === "boolean" ? raw.available : undefined,
+  };
 }
 
 function friendlyMessage(status: number, detail: unknown): string {
@@ -218,37 +355,95 @@ function buildFlowQuery(filters: FlowFilters = {}): string {
   return query.length > 0 ? `?${query}` : "";
 }
 
-/** GET /api/v1/flows — accepts both the paginated envelope and a bare array. */
+/** GET /api/v1/flows — accepts the paginated envelope ({items,total}),
+ *  the backend's {flows,count} envelope, and a bare array. Every flow is
+ *  normalized to the frontend Flow type (see normalizeFlow). */
 export async function listFlows(
   filters: FlowFilters = {},
 ): Promise<FlowListResponse> {
-  const data = await apiGet<FlowListResponse | Flow[]>(
-    `/api/v1/flows${buildFlowQuery(filters)}`,
+  const data = await apiGet<
+    FlowListResponse | Flow[] | { flows: unknown[]; count?: number }
+  >(`/api/v1/flows${buildFlowQuery(filters)}`);
+  if (Array.isArray(data)) {
+    const items = (data as unknown[]).map((f) => normalizeFlow(f as RawRecord));
+    return { items, total: items.length };
+  }
+  if ("flows" in data && Array.isArray((data as { flows?: unknown }).flows)) {
+    const flows = (data as unknown as { flows: RawRecord[]; count?: number })
+      .flows;
+    const items = flows.map((f) => normalizeFlow(f));
+    return { items, total: (data as { count?: number }).count ?? items.length };
+  }
+  const items = ((data as FlowListResponse).items ?? []).map((f) =>
+    normalizeFlow(f as unknown as RawRecord),
   );
-  if (Array.isArray(data)) return { items: data, total: data.length };
-  return data;
+  return { items, total: (data as FlowListResponse).total ?? items.length };
+}
+
+/** GET /api/v1/flows/export — download the full filtered flow set as CSV
+ *  from the backend (unlike the dashboard's client-side export, which
+ *  covers only the flows already loaded in the browser). */
+export async function exportFlowsCsv(filters: FlowFilters = {}): Promise<void> {
+  const csv = await apiGet<string>(
+    `/api/v1/flows/export${buildFlowQuery(filters)}`,
+  );
+  downloadCsv("neuroshield-flows.csv", csv);
+}
+
+/** GET /api/v1/alerts/export — download the full filtered alert set as CSV. */
+export async function exportAlertsCsv(status?: string): Promise<void> {
+  const query = status ? `?status=${encodeURIComponent(status)}` : "";
+  const csv = await apiGet<string>(`/api/v1/alerts/export${query}`);
+  downloadCsv("neuroshield-alerts.csv", csv);
 }
 
 /** GET /api/v1/flows/{id} — one flow plus model evidence. */
 export async function getFlow(id: string): Promise<FlowDetail> {
-  return apiGet<FlowDetail>(`/api/v1/flows/${encodeURIComponent(id)}`);
+  const raw = await apiGet<RawRecord>(
+    `/api/v1/flows/${encodeURIComponent(id)}`,
+  );
+  const flow = normalizeFlow(raw);
+  const detail: FlowDetail = { ...flow };
+  if (raw.explanation !== undefined && typeof raw.explanation === "object") {
+    const top = (raw.explanation as RawRecord).top_features;
+    if (Array.isArray(top)) {
+      const contributions: Record<string, number> = {};
+      for (const feat of top as RawRecord[]) {
+        const key = asString(feat.key);
+        if (key) contributions[key] = asNumber(feat.contribution, 0);
+      }
+      detail.contributions = contributions;
+    }
+  }
+  return detail;
 }
 
-/** GET /api/v1/alerts — list alerts (optionally filtered by status). */
+/** GET /api/v1/alerts — list alerts (optionally filtered by status).
+ *  Accepts a bare array, {items}, or the backend's {alerts,count}
+ *  envelope. Every alert is normalized (alert_id → id). */
 export async function listAlerts(status?: string): Promise<Alert[]> {
   const query = status ? `?status=${encodeURIComponent(status)}` : "";
-  const data = await apiGet<Alert[] | { items: Alert[] }>(
-    `/api/v1/alerts${query}`,
-  );
-  return Array.isArray(data) ? data : data.items;
+  const data = await apiGet<
+    Alert[] | { items: unknown[] } | { alerts: unknown[] }
+  >(`/api/v1/alerts${query}`);
+  const raw: unknown[] = Array.isArray(data)
+    ? data
+    : "alerts" in data
+      ? data.alerts
+      : data.items;
+  return raw.map((a) => normalizeAlert(a as RawRecord));
 }
 
-/** PATCH /api/v1/alerts/{id} — triage: acknowledge (triaged) or resolve. */
+/** POST /api/v1/alerts/{id}/triage — acknowledge (triaged) or resolve. */
 export async function triageAlert(
   id: string,
   triage: AlertTriageRequest,
 ): Promise<Alert> {
-  return apiPatch<Alert>(`/api/v1/alerts/${encodeURIComponent(id)}`, triage);
+  const raw = await apiPost<RawRecord>(
+    `/api/v1/alerts/${encodeURIComponent(id)}/triage`,
+    triage,
+  );
+  return normalizeAlert(raw);
 }
 
 // ---------------------------------------------------------------------------
@@ -256,12 +451,18 @@ export async function triageAlert(
 // ---------------------------------------------------------------------------
 
 /** GET /api/v1/scenarios — list training scenarios.
- *  (Assumed list endpoint; docs/api.md documents only the run endpoint.) */
+ *  Accepts a bare array, {items}, or the backend's {scenarios,count}
+ *  envelope. Every scenario is normalized (numeric id → string id). */
 export async function listScenarios(): Promise<Scenario[]> {
-  const data = await apiGet<Scenario[] | { items: Scenario[] }>(
-    "/api/v1/scenarios",
-  );
-  return Array.isArray(data) ? data : data.items;
+  const data = await apiGet<
+    Scenario[] | { items: unknown[] } | { scenarios: unknown[] }
+  >("/api/v1/scenarios");
+  const raw: unknown[] = Array.isArray(data)
+    ? data
+    : "scenarios" in data
+      ? data.scenarios
+      : data.items;
+  return raw.map((s) => normalizeScenario(s as RawRecord));
 }
 
 /** POST /api/v1/scenarios/{id}/run — launch a scenario (auth + RBAC + safety gate). */
@@ -269,10 +470,11 @@ export async function runScenario(
   scenarioId: string,
   run: ScenarioRunRequest,
 ): Promise<ScenarioRun> {
-  return apiPost<ScenarioRun>(
+  const raw = await apiPost<RawRecord>(
     `/api/v1/scenarios/${encodeURIComponent(scenarioId)}/run`,
     run,
   );
+  return normalizeScenarioRun(raw);
 }
 
 /** GET /api/v1/sandbox/status — sandbox state.

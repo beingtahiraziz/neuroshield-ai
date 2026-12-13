@@ -1,6 +1,11 @@
 """Safety-gate tests — these run in Phase 4 CI and must pass."""
 import pytest
-from neuroshield_attacks.safety import UnsafeTargetError, assert_sandbox_target, confirm_operator
+from neuroshield_attacks.safety import (
+    UnsafeTargetError,
+    assert_sandbox_target,
+    confirm_operator,
+)
+
 
 def test_sandbox_target_allowed():
     assert str(assert_sandbox_target("172.30.0.10")) == "172.30.0.10"

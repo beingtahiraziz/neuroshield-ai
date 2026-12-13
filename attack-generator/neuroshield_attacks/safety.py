@@ -3,7 +3,9 @@
 This is implemented in Phase 4 because it is a safety control, not a feature.
 """
 import ipaddress
+
 from .config import SANDBOX_NETWORK
+
 
 class UnsafeTargetError(ValueError):
     """Raised when a target is outside the sandbox."""

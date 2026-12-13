@@ -4,7 +4,6 @@ Network calls are mocked: these tests prove validation, the safety gate
 and honest counting, without needing a live sandbox.
 """
 import pytest
-
 from neuroshield_attacks import benign_traffic
 from neuroshield_attacks.safety import UnsafeTargetError
 

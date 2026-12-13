@@ -18,7 +18,13 @@ and returns a run record built by ``_util.new_run_record``.
 from __future__ import annotations
 
 from . import benign_traffic, port_scan, replay
-from ._util import finish_record, log_event, new_run_record, start_record, validate_run_params
+from ._util import (
+    finish_record,
+    log_event,
+    new_run_record,
+    start_record,
+    validate_run_params,
+)
 from .safety import assert_sandbox_target, confirm_operator
 
 IMPLEMENTED_ATTACKS = ("port_scan", "benign_traffic", "replay")

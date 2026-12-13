@@ -7,23 +7,25 @@ POST /api/v1/sandbox/reset    docker compose down + up -d
 
 Auth/RBAC: wired to the real Phase 5 auth — ``require_role`` from
 ``app.core.rbac`` (JWT via ``app.dependencies.get_current_user``).
-Sandbox control (start/stop/reset) is staff-only (admin, instructor);
-status is readable by any authenticated role. The import is defensive:
-if the auth module ever disappears, the router falls back to the
-clearly-marked ``_placeholder_sandbox_auth`` (NO check) and sets
-``AUTH_PLACEHOLDER_ACTIVE = True`` instead of failing to import — but
-that fallback must never be relied on in a deployed environment.
+There is NO placeholder fallback: if the RBAC module cannot be
+imported, this module fails loudly at import time instead of serving
+unauthenticated sandbox control. Sandbox control (start/stop/reset) is
+staff-only (admin, instructor) and rate-limited (10/min per client);
+status is readable by any authenticated role.
 
 Docker: Docker is NOT installed in this VM. When Docker is missing the
 service raises DockerUnavailableError and every endpoint below returns
 HTTP 503 with a clear error — never a faked "started"/"running" answer.
 """
+
 from __future__ import annotations
 
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException
 
+from app.core.rate_limit import rate_limit
+from app.core.rbac import require_role
 from app.services import sandbox_service
 from app.services.sandbox_service import DockerUnavailableError, SandboxError
 
@@ -31,38 +33,8 @@ logger = logging.getLogger("neuroshield_ai.sandbox")
 
 router = APIRouter(prefix="/sandbox", tags=["sandbox"])
 
-# --- Auth dependency: real Phase 5 RBAC, defensive import ---
-try:
-    from app.core.rbac import require_role as _real_require_role
-except ImportError:  # auth module missing — placeholder, never for production
-    _real_require_role = None
-
-
-def _placeholder_sandbox_auth() -> None:
-    """PLACEHOLDER auth — performs NO authentication or role check.
-
-    Used only when the real RBAC module cannot be imported. See the
-    module docstring: do not treat this as real access control.
-    """
-    logger.warning(
-        "sandbox endpoint called without real auth "
-        "(placeholder dependency — restore app.core.rbac)"
-    )
-    return None
-
-
-def _placeholder_require_role(*roles: str):  # type: ignore[no-untyped-def]
-    def _check() -> None:
-        return _placeholder_sandbox_auth()
-    return _check
-
-
-if _real_require_role is not None:
-    require_role = _real_require_role
-    AUTH_PLACEHOLDER_ACTIVE = False
-else:  # pragma: no cover - fallback path, only when auth is absent
-    require_role = _placeholder_require_role  # type: ignore[assignment]
-    AUTH_PLACEHOLDER_ACTIVE = True
+# Real Phase 5 RBAC — no placeholder fallback (see module docstring).
+AUTH_PLACEHOLDER_ACTIVE = False
 
 # Sandbox control is an operator action: staff only. Status is readable
 # by any authenticated role (trainees are read-only participants).
@@ -85,7 +57,10 @@ def sandbox_status() -> dict:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
-@router.post("/start", dependencies=[Depends(REQUIRE_STAFF)])
+@router.post(
+    "/start",
+    dependencies=[Depends(REQUIRE_STAFF), Depends(rate_limit("attack_control"))],
+)
 def sandbox_start() -> dict:
     """Start the sandbox (docker compose up -d). 503 when Docker is missing."""
     try:
@@ -96,7 +71,10 @@ def sandbox_start() -> dict:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
-@router.post("/stop", dependencies=[Depends(REQUIRE_STAFF)])
+@router.post(
+    "/stop",
+    dependencies=[Depends(REQUIRE_STAFF), Depends(rate_limit("attack_control"))],
+)
 def sandbox_stop() -> dict:
     """Stop the sandbox (docker compose down). 503 when Docker is missing."""
     try:
@@ -107,7 +85,10 @@ def sandbox_stop() -> dict:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
-@router.post("/reset", dependencies=[Depends(REQUIRE_STAFF)])
+@router.post(
+    "/reset",
+    dependencies=[Depends(REQUIRE_STAFF), Depends(rate_limit("attack_control"))],
+)
 def sandbox_reset() -> dict:
     """Recreate the sandbox (docker compose down, then up -d)."""
     try:

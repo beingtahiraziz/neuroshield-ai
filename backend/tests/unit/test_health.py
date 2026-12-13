@@ -18,8 +18,10 @@ def test_health_root_reports_subsystems():
     assert body["model"]["artefacts_present"] is True
     assert body["model"]["backend"] == "sklearn"
     assert body["model"]["data_source"] == "synthetic"
-    # Docker is not installed in this VM — reported honestly.
-    assert body["sandbox"]["docker_available"] is False
+    # Docker availability depends on the machine: False in this VM, True
+    # on GitHub runners. What matters is honesty — it must be a boolean,
+    # and no sandbox may report as running when none was started.
+    assert isinstance(body["sandbox"]["docker_available"], bool)
     assert body["sandbox"]["running"] is False
     assert body["uptime_seconds"] >= 0
 

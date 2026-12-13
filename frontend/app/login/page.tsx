@@ -1,6 +1,7 @@
 // Sign-in — wired to POST /api/v1/auth/login via the auth store.
-// Failures (wrong credentials, 501 not-implemented backend, unreachable
-// backend) are shown as an error state on this page; nothing is faked.
+// The backend implements JWT auth (Phase 5); failures here are wrong
+// credentials or an unreachable backend, shown as an error state on this
+// page — nothing is faked.
 
 "use client";
 
@@ -30,50 +31,58 @@ export default function LoginPage() {
 
   return (
     <main className="page">
-      <h1>Sign in</h1>
-      <p className="muted">
-        Sign in with your NeuroShield account (Admin, Instructor, or Trainee).
-      </p>
-      {error ? (
-        <div className="banner" role="alert">
-          {error}
+      <div className="auth-wrap">
+        <div className="auth-card">
+          <h1>Sign in</h1>
+          <p className="muted">
+            Sign in with your NeuroShield account (Admin, Instructor, or
+            Trainee).
+          </p>
+          {error ? (
+            <div className="banner" role="alert">
+              {error}
+            </div>
+          ) : null}
+          <form className="form" onSubmit={(e) => void submit(e)}>
+            <label>
+              Email
+              <input
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  clearError();
+                }}
+              />
+            </label>
+            <label>
+              Password
+              <input
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  clearError();
+                }}
+              />
+            </label>
+            <Button type="submit" disabled={submitting || loading}>
+              {submitting ? "Signing in…" : "Sign in"}
+            </Button>
+          </form>
+          <p className="muted">
+            Sign-in works only when the FastAPI backend is hosted and reachable
+            — the JWT auth endpoint is implemented in the backend. Right now the
+            backend is not hosted, so sign-in will fail with a connection error,
+            not because the endpoint is missing. No account is created here;
+            accounts are created by an admin on the backend.
+          </p>
         </div>
-      ) : null}
-      <form className="form" onSubmit={(e) => void submit(e)}>
-        <label>
-          Email
-          <input
-            type="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              clearError();
-            }}
-          />
-        </label>
-        <label>
-          Password
-          <input
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => {
-              setPassword(e.target.value);
-              clearError();
-            }}
-          />
-        </label>
-        <Button type="submit" disabled={submitting || loading}>
-          {submitting ? "Signing in…" : "Sign in"}
-        </Button>
-      </form>
-      <p className="muted">
-        If sign-in fails with “endpoint not implemented yet”, the backend auth
-        endpoint is still pending — no account can sign in until it lands.
-      </p>
+      </div>
     </main>
   );
 }

@@ -204,7 +204,7 @@ function friendlyMessage(status: number, detail: unknown): string {
     return "Backend unavailable — start the API server.";
   }
   if (status === 501) {
-    return "Endpoint not implemented yet — the backend returns 501 (Phase 5 backend pending).";
+    return "Endpoint not implemented — the backend returned 501 for this endpoint.";
   }
   if (status === 401) {
     return "Not signed in — please log in and try again.";
@@ -263,6 +263,15 @@ export async function apiRequest<T>(
   }
 
   if (!res.ok) {
+    // A 404 with no API base configured is not a missing resource: the
+    // request went same-origin to the frontend host (e.g. Vercel), which
+    // serves no API at all. Say that plainly instead of "not found".
+    if (res.status === 404 && getApiBaseUrl().length === 0) {
+      throw new ApiError(
+        404,
+        "Backend not hosted — NEXT_PUBLIC_API_URL is not set, so this request went to the frontend itself and found no API. Set the backend URL in the Vercel environment variables.",
+      );
+    }
     throw new ApiError(
       res.status,
       friendlyMessage(res.status, extractDetail(body)),

@@ -4,8 +4,13 @@
 // Honesty rules enforced here:
 //  - Every metric is computed from flows actually fetched (see lib/stats).
 //    Zero flows → empty states, never invented numbers.
-//  - A failed fetch shows a banner naming the cause (backend unreachable
-//    vs. endpoint not implemented yet, HTTP 501) and the section stays empty.
+//  - When the backend is unreachable or not hosted, the dashboard shows
+//    ONE consolidated "Backend offline" banner naming the API target, and
+//    NO per-section error banners: four "Not found" banners for flows,
+//    alerts, scenarios and sandbox would be misleading — the resources
+//    are not missing, the backend itself is absent (see lib/backendStatus).
+//    Per-section errors appear only when the backend IS reachable and a
+//    specific call really fails.
 //  - Live verdicts from WS /ws/live are merged into the flow list as they
 //    arrive; nothing is simulated.
 //  - The dashboard itself does not require sign-in to view. Attack launches
@@ -18,6 +23,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ApiError,
   getApiBaseUrl,
+  getHealth,
   getSandboxStatus,
   getScore,
   listAlerts,
@@ -38,6 +44,10 @@ import {
   classDistribution,
   computeDashboardMetrics,
 } from "@/lib/stats";
+import {
+  backendTargetDescription,
+  isBackendOfflineError,
+} from "@/lib/backendStatus";
 import { formatInt, pct } from "@/lib/format";
 import { useLiveFeed } from "@/store/live";
 import { MetricCard } from "@/components/dashboard/MetricCard";
@@ -83,6 +93,7 @@ export default function DashboardPage() {
   const [scenariosError, setScenariosError] = useState<string | null>(null);
   const [sandboxError, setSandboxError] = useState<string | null>(null);
   const [sandboxBusy, setSandboxBusy] = useState(false);
+  const [updatedAt, setUpdatedAt] = useState<string | null>(null);
   const seenLiveIds = useRef(new Set<string>());
 
   const loadAll = useCallback(async () => {
@@ -92,56 +103,96 @@ export default function DashboardPage() {
     setScenariosError(null);
     setSandboxError(null);
 
+    // Reachability probe first (GET /health). When the backend is absent
+    // — unreachable host, or no API URL configured so requests hit this
+    // frontend itself — every section call would fail the same way, so
+    // stop here: one banner, no per-section errors, no misleading 404s.
+    const apiBase = getApiBaseUrl();
+    const healthResult = await settled(getHealth());
+    if (
+      !healthResult.ok &&
+      isBackendOfflineError(healthResult.error, apiBase)
+    ) {
+      setFlows([]);
+      setAlerts([]);
+      setScenarios([]);
+      setSandbox(null);
+      setScore(null);
+      setBackendOffline(true);
+      setUpdatedAt(new Date().toLocaleTimeString());
+      setLoading(false);
+      return;
+    }
+
+    let offline = false;
+
     const flowsResult = await settled(listFlows({ limit: FLOW_LIMIT }));
     if (!flowsResult.ok) {
-      setFlowsError(errorMessage(flowsResult.error, "Failed to load flows."));
       setFlows([]);
       // The flows call is the canary: when the API itself is unreachable
       // (network error, not an HTTP error) the whole backend is offline
       // and every section below will fail the same way.
-      setBackendOffline(
+      offline =
         flowsResult.error instanceof ApiError &&
-          flowsResult.error.isUnreachable,
-      );
+        flowsResult.error.isUnreachable;
+      if (!offline) {
+        setFlowsError(errorMessage(flowsResult.error, "Failed to load flows."));
+      }
     } else {
       setFlows(flowsResult.value.items);
-      setBackendOffline(false);
     }
 
     const alertsResult = await settled(listAlerts());
     if (!alertsResult.ok) {
-      setAlertsError(
-        errorMessage(alertsResult.error, "Failed to load alerts."),
-      );
       setAlerts([]);
+      if (!offline) {
+        setAlertsError(
+          errorMessage(alertsResult.error, "Failed to load alerts."),
+        );
+      }
     } else {
       setAlerts(alertsResult.value);
     }
 
     const scenariosResult = await settled(listScenarios());
     if (!scenariosResult.ok) {
-      setScenariosError(
-        errorMessage(scenariosResult.error, "Failed to load scenarios."),
-      );
       setScenarios([]);
+      if (!offline) {
+        setScenariosError(
+          errorMessage(scenariosResult.error, "Failed to load scenarios."),
+        );
+      }
     } else {
       setScenarios(scenariosResult.value);
     }
 
     const sandboxResult = await settled(getSandboxStatus());
     if (!sandboxResult.ok) {
-      setSandboxError(
-        errorMessage(sandboxResult.error, "Failed to load sandbox status."),
-      );
       setSandbox(null);
+      if (!offline) {
+        setSandboxError(
+          errorMessage(sandboxResult.error, "Failed to load sandbox status."),
+        );
+      }
     } else {
       setSandbox(sandboxResult.value);
     }
+
+    // When the backend went offline mid-load, the single banner below is
+    // the only error shown — clear any per-section error set above.
+    if (offline) {
+      setFlowsError(null);
+      setAlertsError(null);
+      setScenariosError(null);
+      setSandboxError(null);
+    }
+    setBackendOffline(offline);
 
     // Best-effort only: the dashboard never depends on the score endpoint
     // (it is not in docs/api.md). Metrics below come from real flows.
     const scoreResult = await getScore().catch(() => null);
     setScore(scoreResult);
+    setUpdatedAt(new Date().toLocaleTimeString());
     setLoading(false);
   }, []);
 
@@ -200,24 +251,30 @@ export default function DashboardPage() {
 
   return (
     <main className="page page-wide">
-      <h1>SOC Dashboard</h1>
-      <p className="muted">
-        <span
-          className={`status-dot ${liveStatus === "connected" ? "live" : "down"}`}
-        />
-        {liveLabel}
-        {` · ${flows.length} flows loaded`}
-      </p>
+      <div className="page-head">
+        <div>
+          <h1>SOC Dashboard</h1>
+          <p className="muted">
+            <span
+              className={`status-dot ${liveStatus === "connected" ? "live" : "down"}`}
+            />
+            {liveLabel}
+            {` · ${flows.length} flows loaded`}
+            {updatedAt ? ` · updated ${updatedAt}` : ""}
+          </p>
+        </div>
+      </div>
 
       {backendOffline ? (
         <div className="banner" role="alert">
-          <strong>Backend offline</strong> — the API
-          {getApiBaseUrl()
-            ? ` at ${getApiBaseUrl()}`
-            : " (NEXT_PUBLIC_API_URL is not set, so same-origin requests are used)"}{" "}
-          is unreachable. Nothing below is live data: flows, alerts, scenarios
-          and the sandbox all show empty until the backend responds. Start the
-          FastAPI server (see docs/vercel-deployment.md) and press Refresh.
+          <strong>Backend offline</strong> —{" "}
+          {backendTargetDescription(getApiBaseUrl())} is not reachable, so the
+          backend is not hosted right now. Flows, alerts, scenarios and the
+          sandbox are all unavailable until it is — none of them is individually
+          missing, which is why there is only this one banner instead of an
+          error per section. Deploy the FastAPI backend, set{" "}
+          <code>NEXT_PUBLIC_API_URL</code> in the Vercel project settings (see
+          docs/vercel-deployment.md), then press Refresh.
         </div>
       ) : null}
 
@@ -283,7 +340,7 @@ export default function DashboardPage() {
         />
       </div>
 
-      {flows.length === 0 && !loading && !flowsError ? (
+      {flows.length === 0 && !loading && !flowsError && !backendOffline ? (
         <EmptyState message="No flows yet — the dashboard is live, but nothing has been captured. Start the sandbox and launch a scenario to generate traffic." />
       ) : null}
 

@@ -52,7 +52,7 @@ describe("ApiError", () => {
     const apiErr = err as ApiError;
     expect(apiErr.status).toBe(501);
     expect(apiErr.isNotImplemented).toBe(true);
-    expect(apiErr.message).toMatch(/not implemented yet/i);
+    expect(apiErr.message).toMatch(/not implemented/i);
   });
 
   it("flags a network failure as unreachable (status 0)", async () => {

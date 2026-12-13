@@ -112,6 +112,7 @@ a {
   padding: 0.75rem 1rem;
   border-radius: 8px;
   margin: 1rem 0;
+  overflow-wrap: anywhere;
 }
 .banner-muted {
   border-color: var(--border);
@@ -275,6 +276,7 @@ table.data th.mono {
   display: flex;
   gap: 0.75rem;
   align-items: baseline;
+  flex-wrap: wrap;
   border-bottom: 1px solid var(--border);
   padding-bottom: 0.4rem;
 }
@@ -310,4 +312,317 @@ table.data th.mono {
 .alert-row .grow {
   flex: 1;
   min-width: 160px;
+}
+
+/* --- Layout: sticky header + footer ------------------------------------ */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.header .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.header .brand svg {
+  flex: none;
+}
+.footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  margin-top: 3rem;
+  padding: 2rem 1rem;
+}
+.footer-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  justify-content: space-between;
+}
+.footer h3 {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  margin: 0 0 0.5rem;
+}
+.footer p {
+  margin: 0.25rem 0;
+  font-size: 0.9rem;
+}
+.footer nav {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.footer nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+.footer nav a:hover {
+  color: var(--text);
+}
+
+/* --- Page headers ------------------------------------------------------- */
+.page-head h1 {
+  margin-bottom: 0.25rem;
+}
+.page-head p {
+  margin-top: 0;
+}
+.section {
+  margin: 3rem 0;
+}
+.section > h2 {
+  font-size: 1.25rem;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.25rem;
+}
+.section > p {
+  margin-top: 0;
+}
+.lead {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+/* --- Hero ---------------------------------------------------------------- */
+.hero {
+  padding: 3.5rem 0 2.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.hero-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 1rem;
+}
+.hero h1 {
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  margin: 0 0 1rem;
+}
+.hero h1 .accent {
+  color: var(--accent);
+}
+.hero .lead {
+  max-width: 640px;
+}
+.hero-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 1.5rem 0 1rem;
+}
+.hero-actions a {
+  text-decoration: none;
+}
+.hero-note {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+/* --- Status pill ---------------------------------------------------------- */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  margin: 0.5rem 0;
+  max-width: 100%;
+}
+.status-pill.is-down {
+  border-color: var(--accent);
+  background: #1c0505;
+}
+.status-pill .detail {
+  color: var(--muted);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+/* --- Pipeline diagram (CSS, no images) ----------------------------------- */
+.pipeline {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  gap: 0.75rem;
+  align-items: stretch;
+  margin-top: 1.5rem;
+}
+.pipeline-step {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+}
+.pipeline-step .step-num {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+}
+.pipeline-step h3 {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  margin: 0.4rem 0 0.5rem;
+}
+.pipeline-step p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.pipeline-arrow {
+  display: flex;
+  align-items: center;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+}
+
+/* --- Features grid -------------------------------------------------------- */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.feature-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.25rem;
+}
+.feature-card h3 {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  margin: 0 0 0.5rem;
+}
+.feature-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.feature-card .tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+
+/* --- Honesty / status lists ---------------------------------------------- */
+.status-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.status-list li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.status-list .mark {
+  font-family: var(--font-mono);
+  flex: none;
+}
+.status-list .mark.ok {
+  color: var(--ok);
+}
+.status-list .mark.no {
+  color: var(--accent);
+}
+.status-list .mark.soon {
+  color: var(--warn);
+}
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* --- Auth card ------------------------------------------------------------ */
+.auth-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 0;
+}
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.75rem;
+}
+.auth-card h1 {
+  margin-top: 0;
+  font-size: 1.4rem;
+}
+.auth-card .form {
+  max-width: none;
+}
+
+/* --- Focus + motion -------------------------------------------------------- */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* --- Responsive ------------------------------------------------------------ */
+@media (max-width: 720px) {
+  .page {
+    padding: 1.25rem 1rem;
+  }
+  .hero {
+    padding: 2rem 0 1.5rem;
+  }
+  .pipeline {
+    grid-template-columns: 1fr;
+  }
+  .pipeline-arrow {
+    justify-content: center;
+    transform: rotate(90deg);
+  }
+  .header {
+    gap: 0.75rem;
+    padding: 0.6rem 0.75rem;
+  }
+  .header nav {
+    gap: 0.75rem;
+  }
+  .header .who {
+    display: none;
+  }
+  .auth-card {
+    padding: 1.25rem;
+  }
+  .footer-inner {
+    flex-direction: column;
+    gap: 1rem;
+  }
 }

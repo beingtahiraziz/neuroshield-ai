@@ -21,18 +21,22 @@ Backend API base URL: `NEXT_PUBLIC_API_URL` (default `http://localhost:8000`).
   loaded flows, alert triage (state changes only after the API confirms),
   and an attack control panel (scenario + intensity + duration, two-step
   confirm, stop via sandbox stop).
-- **No demo data**: zero flows shows empty states; a down backend shows
-  “Backend unavailable — start the API server.”; a 501 shows the endpoint
-  is not implemented yet.
+- **No demo data**: zero flows shows empty states; an unreachable or
+  unhosted backend shows ONE “Backend offline” banner at the top of the
+  dashboard naming the API target, and no per-section error banners — a
+  404 with no API URL configured means “no backend is hosted”, not “this
+  resource is missing” (see `src/lib/backendStatus.ts`). A 501 means the
+  backend really does not implement that endpoint.
 
-## Backend status (as of this module)
+## Backend status (as of Phase 5)
 
-The Phase 4 backend returns HTTP 501 for every Phase 5 endpoint
-(`auth`, `flows`, `alerts`, `scenarios`, `sandbox`); only `/health` is live.
-The frontend calls the endpoints documented in `docs/api.md` and handles
-501 honestly. Endpoint assumptions (snake_case wire format, login token
-shape, paginated flows envelope, `GET /api/v1/scenarios`, `GET
-/api/v1/sandbox/status`, `GET /api/v1/score`) are documented in
+The Phase 5 backend implements auth (JWT + roles), flows, alerts,
+scenarios, sandbox and the `/ws/live` feed; only `/health` was live in
+Phase 4. The frontend calls the endpoints documented in `docs/api.md`
+and handles failures honestly. Endpoint assumptions (snake_case wire
+format, login token shape, paginated flows envelope, `GET
+/api/v1/scenarios`, `GET /api/v1/sandbox/status`, `GET /api/v1/score`)
+are documented in
 `src/types/index.ts` and `src/services/api.ts`.
 
 ## Tests

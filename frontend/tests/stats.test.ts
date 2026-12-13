@@ -8,8 +8,11 @@ import {
   classDistribution,
   computeDashboardMetrics,
   filterFlows,
+  recentActivity,
+  severityDistribution,
+  topThreats,
 } from "@/lib/stats";
-import type { Flow } from "@/types";
+import type { Alert, Flow } from "@/types";
 
 function flow(partial: Partial<Flow> & { id: string }): Flow {
   return {
@@ -129,5 +132,98 @@ describe("filterFlows", () => {
     expect(filterFlows(flows, { verdict: "attack", text: "22" })).toHaveLength(
       1,
     );
+  });
+});
+
+describe("severityDistribution", () => {
+  function alert(partial: Partial<Alert> & { id: string }): Alert {
+    return {
+      flow_id: "f-1",
+      severity: "low",
+      status: "new",
+      ...partial,
+    };
+  }
+
+  it("returns [] for zero alerts", () => {
+    expect(severityDistribution([])).toEqual([]);
+  });
+
+  it("counts every severity in critical-first order, zeros included", () => {
+    const alerts = [
+      alert({ id: "1", severity: "critical" }),
+      alert({ id: "2", severity: "critical" }),
+      alert({ id: "3", severity: "high" }),
+      alert({ id: "4", severity: "low" }),
+    ];
+    expect(severityDistribution(alerts)).toEqual([
+      { severity: "critical", count: 2 },
+      { severity: "high", count: 1 },
+      { severity: "medium", count: 0 },
+      { severity: "low", count: 1 },
+    ]);
+  });
+});
+
+describe("topThreats", () => {
+  it("returns [] when there are no attack flows", () => {
+    expect(topThreats([])).toEqual([]);
+    expect(topThreats([flow({ id: "1", verdict: "benign" })])).toEqual([]);
+  });
+
+  it("aggregates attacks by class with share, last seen and top port", () => {
+    const flows = [
+      flow({
+        id: "1",
+        verdict: "attack",
+        predicted_class: "PortScan",
+        dst_port: 22,
+        captured_at: "2026-12-13T10:00:00Z",
+      }),
+      flow({
+        id: "2",
+        verdict: "attack",
+        predicted_class: "PortScan",
+        dst_port: 22,
+        captured_at: "2026-12-13T10:05:00Z",
+      }),
+      flow({
+        id: "3",
+        verdict: "attack",
+        predicted_class: "SYNFlood",
+        dst_port: 80,
+        captured_at: "2026-12-13T10:02:00Z",
+      }),
+      flow({ id: "4", verdict: "benign" }),
+    ];
+    const rows = topThreats(flows);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toEqual({
+      predicted_class: "PortScan",
+      count: 2,
+      share: 2 / 3,
+      lastSeen: "2026-12-13T10:05:00.000Z",
+      topPort: 22,
+    });
+    expect(rows[1].predicted_class).toBe("SYNFlood");
+    expect(rows[1].share).toBeCloseTo(1 / 3);
+  });
+});
+
+describe("recentActivity", () => {
+  it("returns newest first, capped at the limit, bad dates last", () => {
+    const flows = [
+      flow({ id: "old", captured_at: "2026-12-13T09:00:00Z" }),
+      flow({ id: "new", captured_at: "2026-12-13T11:00:00Z" }),
+      flow({ id: "mid", captured_at: "2026-12-13T10:00:00Z" }),
+      flow({ id: "bad", captured_at: "not-a-date" }),
+    ];
+    expect(recentActivity(flows, 2).map((f) => f.id)).toEqual(["new", "mid"]);
+    expect(recentActivity(flows).map((f) => f.id)).toEqual([
+      "new",
+      "mid",
+      "old",
+      "bad",
+    ]);
   });
 });

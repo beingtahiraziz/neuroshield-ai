@@ -341,11 +341,28 @@ export async function getMe(): Promise<User> {
 // Health / flows / alerts
 // ---------------------------------------------------------------------------
 
-export async function getHealth(): Promise<{
+export async function getHealth(): Promise<HealthDoc> {
+  return apiGet<HealthDoc>("/health");
+}
+
+/** Full /health document (backend/app/api/v1/health.py). Every field
+ *  except `status` is optional: older or partial backends may omit
+ *  sections, and the dashboard renders what is present. */
+export interface HealthDoc {
   status: string;
   service?: string;
-}> {
-  return apiGet<{ status: string; service?: string }>("/health");
+  db?: { status?: string; scheme?: string };
+  model?: {
+    artefacts_present?: boolean;
+    backend?: string;
+    data_source?: string;
+  };
+  sandbox?: {
+    docker_available?: boolean;
+    running?: boolean;
+    error?: string;
+  };
+  uptime_seconds?: number;
 }
 
 function buildFlowQuery(filters: FlowFilters = {}): string {

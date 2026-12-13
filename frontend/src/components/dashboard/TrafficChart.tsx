@@ -7,6 +7,7 @@ import {
   Area,
   AreaChart,
   CartesianGrid,
+  Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -22,37 +23,47 @@ export function TrafficChart({ buckets }: { buckets: TimeBucket[] }) {
     );
   }
   return (
-    <div style={{ width: "100%", height: 260 }}>
+    <div style={{ width: "100%", height: 280 }}>
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart
           data={buckets}
           margin={{ top: 8, right: 8, left: -16, bottom: 0 }}
         >
-          <CartesianGrid stroke="#232323" strokeDasharray="3 3" />
+          <CartesianGrid stroke="#292b34" strokeDasharray="3 3" />
           <XAxis
             dataKey="label"
-            stroke="#9a9a9a"
+            stroke="#71717a"
             tick={{ fontFamily: "JetBrains Mono, monospace", fontSize: 11 }}
           />
           <YAxis
-            stroke="#9a9a9a"
+            stroke="#71717a"
             allowDecimals={false}
             tick={{ fontFamily: "JetBrains Mono, monospace", fontSize: 11 }}
           />
           <Tooltip
+            cursor={{ fill: "rgba(255, 255, 255, 0.03)" }}
             contentStyle={{
-              background: "#141414",
-              border: "1px solid #2a2a2a",
+              background: "#15171d",
+              border: "1px solid #292b34",
+              borderRadius: "8px",
               color: "#fff",
               fontFamily: "JetBrains Mono, monospace",
+              fontSize: "12px",
+            }}
+          />
+          <Legend
+            iconType="plainline"
+            wrapperStyle={{
+              fontFamily: "JetBrains Mono, monospace",
+              fontSize: 11,
             }}
           />
           <Area
             type="monotone"
             dataKey="benign"
             stackId="1"
-            stroke="#2fbf71"
-            fill="#2fbf71"
+            stroke="#22c55e"
+            fill="#22c55e"
             fillOpacity={0.25}
             name="Benign"
           />
@@ -60,8 +71,8 @@ export function TrafficChart({ buckets }: { buckets: TimeBucket[] }) {
             type="monotone"
             dataKey="attacks"
             stackId="1"
-            stroke="#E50914"
-            fill="#E50914"
+            stroke="#ff263f"
+            fill="#ff263f"
             fillOpacity={0.45}
             name="Attacks"
           />

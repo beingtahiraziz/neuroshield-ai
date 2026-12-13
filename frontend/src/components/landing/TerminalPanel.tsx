@@ -28,6 +28,8 @@ export function TerminalPanel() {
         <span className="dot" />
         <span className="dot" />
         <span className="dot" />
+        <span className="terminal-tab active">live-feed</span>
+        <span className="terminal-tab">alerts</span>
         <span className="title">soc — live feed</span>
       </div>
       <div className="terminal-body" aria-hidden="true">
@@ -49,7 +51,11 @@ export function TerminalPanel() {
             />
           </div>
         ))}
-        <span className="term-caret">▊</span>
+        <div className="term-prompt">
+          <span className="prompt-sign">$</span>
+          <span>neuroshield watch --live</span>
+          <span className="term-caret">▊</span>
+        </div>
       </div>
       <p className="terminal-caption">
         Illustration — abstract traffic shapes, not live data.

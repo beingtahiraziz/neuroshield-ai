@@ -17,11 +17,11 @@ import type { ClassCount } from "@/lib/stats";
 import { EmptyState } from "@/components/ui/EmptyState";
 
 const CLASS_COLORS: Record<string, string> = {
-  BENIGN: "#2fbf71",
-  PortScan: "#E50914",
-  SYNFlood: "#8B0000",
-  BruteForce: "#e0a100",
-  PacketInjection: "#9a9a9a",
+  BENIGN: "#22c55e",
+  PortScan: "#ff263f",
+  SYNFlood: "#e50924",
+  BruteForce: "#f59e0b",
+  PacketInjection: "#71717a",
 };
 
 export function ClassChart({ distribution }: { distribution: ClassCount[] }) {
@@ -29,32 +29,40 @@ export function ClassChart({ distribution }: { distribution: ClassCount[] }) {
     return <EmptyState message="No classified flows yet." />;
   }
   return (
-    <div style={{ width: "100%", height: 260 }}>
+    <div style={{ width: "100%", height: 280 }}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={distribution}
           margin={{ top: 8, right: 8, left: -16, bottom: 0 }}
         >
-          <CartesianGrid stroke="#232323" strokeDasharray="3 3" />
+          <CartesianGrid stroke="#292b34" strokeDasharray="3 3" />
           <XAxis
             dataKey="predicted_class"
-            stroke="#9a9a9a"
+            stroke="#71717a"
             tick={{ fontFamily: "JetBrains Mono, monospace", fontSize: 11 }}
           />
           <YAxis
-            stroke="#9a9a9a"
+            stroke="#71717a"
             allowDecimals={false}
             tick={{ fontFamily: "JetBrains Mono, monospace", fontSize: 11 }}
           />
           <Tooltip
+            cursor={{ fill: "rgba(255, 255, 255, 0.03)" }}
             contentStyle={{
-              background: "#141414",
-              border: "1px solid #2a2a2a",
+              background: "#15171d",
+              border: "1px solid #292b34",
+              borderRadius: "8px",
               color: "#fff",
               fontFamily: "JetBrains Mono, monospace",
+              fontSize: "12px",
             }}
           />
-          <Bar dataKey="count" name="Flows">
+          <Bar
+            dataKey="count"
+            name="Flows"
+            maxBarSize={36}
+            radius={[6, 6, 0, 0]}
+          >
             {distribution.map((entry) => (
               <Cell
                 key={entry.predicted_class}

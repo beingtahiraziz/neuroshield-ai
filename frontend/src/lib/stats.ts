@@ -2,7 +2,13 @@
 // from real flows only; zero flows means zero counts and null rates, never
 // invented numbers. Covered by tests/stats.test.ts.
 
-import type { Flow, TrafficClass, Verdict } from "@/types";
+import type {
+  Alert,
+  AlertSeverity,
+  Flow,
+  TrafficClass,
+  Verdict,
+} from "@/types";
 
 export interface DashboardMetrics {
   totalFlows: number;
@@ -95,6 +101,98 @@ export function classDistribution(flows: Flow[]): ClassCount[] {
   return Array.from(counts.entries())
     .map(([predicted_class, count]) => ({ predicted_class, count }))
     .sort((a, b) => b.count - a.count);
+}
+
+export interface SeverityCount {
+  severity: AlertSeverity;
+  count: number;
+}
+
+const SEVERITY_ORDER: AlertSeverity[] = ["critical", "high", "medium", "low"];
+
+/** Count alerts per severity, always in critical → low order and always
+ *  with all four severities present (zero counts included) so the donut
+ *  legend never implies a severity does not exist. [] only means no
+ *  alerts at all — callers render an empty state then. */
+export function severityDistribution(alerts: Alert[]): SeverityCount[] {
+  if (alerts.length === 0) return [];
+  const counts = new Map<AlertSeverity, number>();
+  for (const alert of alerts) {
+    counts.set(alert.severity, (counts.get(alert.severity) ?? 0) + 1);
+  }
+  return SEVERITY_ORDER.map((severity) => ({
+    severity,
+    count: counts.get(severity) ?? 0,
+  }));
+}
+
+export interface ThreatRow {
+  predicted_class: TrafficClass;
+  /** Attack flows of this class. */
+  count: number;
+  /** Share of all attack flows, 0..1. */
+  share: number;
+  /** ISO timestamp of the most recent flow of this class, or null. */
+  lastSeen: string | null;
+  /** Most common destination port of this class, or null. */
+  topPort: number | null;
+}
+
+/** Aggregate attack flows by predicted class — the "top active threats"
+ *  table. Most common class first. Empty input returns [] (empty state),
+ *  never invented rows. */
+export function topThreats(flows: Flow[]): ThreatRow[] {
+  const attacks = flows.filter((f) => f.verdict === "attack");
+  if (attacks.length === 0) return [];
+  const byClass = new Map<
+    TrafficClass,
+    { count: number; lastSeen: number; ports: Map<number, number> }
+  >();
+  for (const flow of attacks) {
+    let entry = byClass.get(flow.predicted_class);
+    if (!entry) {
+      entry = { count: 0, lastSeen: 0, ports: new Map() };
+      byClass.set(flow.predicted_class, entry);
+    }
+    entry.count += 1;
+    const t = new Date(flow.captured_at).getTime();
+    if (Number.isFinite(t) && t > entry.lastSeen) entry.lastSeen = t;
+    entry.ports.set(flow.dst_port, (entry.ports.get(flow.dst_port) ?? 0) + 1);
+  }
+  return Array.from(byClass.entries())
+    .map(([predicted_class, entry]) => {
+      let topPort: number | null = null;
+      let topPortCount = 0;
+      entry.ports.forEach((count, port) => {
+        if (count > topPortCount) {
+          topPort = port;
+          topPortCount = count;
+        }
+      });
+      return {
+        predicted_class,
+        count: entry.count,
+        share: entry.count / attacks.length,
+        lastSeen:
+          entry.lastSeen > 0 ? new Date(entry.lastSeen).toISOString() : null,
+        topPort,
+      };
+    })
+    .sort((a, b) => b.count - a.count);
+}
+
+/** Newest flows first (by captured_at), capped at `limit`. Flows with an
+ *  unparseable timestamp sort last. Used for the recent-activity table. */
+export function recentActivity(flows: Flow[], limit = 8): Flow[] {
+  return [...flows]
+    .sort((a, b) => {
+      const ta = new Date(a.captured_at).getTime();
+      const tb = new Date(b.captured_at).getTime();
+      const na = Number.isFinite(ta) ? ta : -Infinity;
+      const nb = Number.isFinite(tb) ? tb : -Infinity;
+      return nb - na;
+    })
+    .slice(0, limit);
 }
 
 export interface FlowSearch {

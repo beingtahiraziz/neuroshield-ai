@@ -42,12 +42,12 @@ export function MetricCard({
       ) : (
         <strong>{value}</strong>
       )}
-      {sub ? <span className="kpi-sub">{sub}</span> : null}
       {!loading && ratio !== null ? (
         <span className="metric-bar" aria-hidden="true">
           <span style={{ width: `${Math.round(ratio * 100)}%` }} />
         </span>
       ) : null}
+      {sub ? <span className="kpi-sub">{sub}</span> : null}
     </div>
   );
 }

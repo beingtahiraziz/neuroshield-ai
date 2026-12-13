@@ -171,31 +171,37 @@ const FEATURE_ICONS: Record<string, React.ReactNode> = {
 const FEATURES = [
   {
     tag: "SANDBOX",
+    tone: "red",
     title: "Isolated attack range",
     text: "A Docker-isolated vulnerable web server on its own internal network. Attacks run only inside it — never against real systems — behind a safety gate that requires the operator to confirm they own the sandbox.",
   },
   {
     tag: "DETECTION",
+    tone: "neutral",
     title: "Neural-network classification",
     text: "Traffic is turned into 78 CICFlowMeter flow features and classified as BENIGN, PortScan, SYNFlood, BruteForce or PacketInjection. Every verdict ships with a per-flow explanation of the features behind it.",
   },
   {
     tag: "LIVE SOC",
+    tone: "ok",
     title: "Live verdicts, not replays",
     text: "FastAPI and WebSocket stream verdicts, alerts and metrics to the SOC dashboard as traffic is classified. When the backend is down, the dashboard says so — it never shows invented numbers.",
   },
   {
     tag: "ROLES",
+    tone: "neutral",
     title: "Admin, Instructor, Trainee",
     text: "JWT authentication with role-based access control. Attack launches and alert triage are restricted; trainees watch and learn, instructors run the scenarios.",
   },
   {
     tag: "TRIAGE",
+    tone: "warn",
     title: "Alert triage built in",
     text: "Alerts can be acknowledged and resolved with notes, searched and filtered, and exported as CSV — the workflow a real SOC analyst expects.",
   },
   {
     tag: "OPEN",
+    tone: "ok",
     title: "Free and open-source only",
     text: "Docker, FastAPI, PostgreSQL, Scikit-Learn, Next.js — the whole stack is free and open-source. No paid service is required to run it.",
   },
@@ -328,7 +334,14 @@ export default function LandingPage() {
             {FEATURES.map((feature, i) => (
               <Reveal key={feature.title} delay={(i % 3) * 90}>
                 <article className="feature-card">
-                  <span className="feature-icon" aria-hidden="true">
+                  <span
+                    className={
+                      feature.tone === "red"
+                        ? "feature-icon"
+                        : `feature-icon tone-${feature.tone}`
+                    }
+                    aria-hidden="true"
+                  >
                     {FEATURE_ICONS[feature.tag]}
                   </span>
                   <span className="tag">{feature.tag}</span>

@@ -150,9 +150,13 @@ const SECTIONS: { id: DashboardSection; label: string; href: string }[] = [
 export function Sidebar({
   active,
   onNavigate,
+  backendOffline,
 }: {
   active: DashboardSection;
   onNavigate: (section: DashboardSection) => void;
+  /** Real backend state from the dashboard's /health probe. When the
+   *  dashboard has not probed yet the block is omitted entirely. */
+  backendOffline?: boolean;
 }) {
   return (
     <aside
@@ -276,10 +280,21 @@ export function Sidebar({
         </div>
       </nav>
       <div className="side-foot">
+        {backendOffline !== undefined ? (
+          <div className="side-status">
+            <span
+              className={`status-dot ${backendOffline ? "down" : "live"}`}
+              aria-hidden="true"
+            />
+            <span>
+              <span className="side-status-label">Backend</span>
+              <span className="side-status-value">
+                {backendOffline ? "Offline" : "Live"}
+              </span>
+            </span>
+          </div>
+        ) : null}
         <span className="who">Phase 5 · Free &amp; open-source</span>
-        <span className="who">
-          No demo data — the dashboard says when the backend is down.
-        </span>
       </div>
     </aside>
   );

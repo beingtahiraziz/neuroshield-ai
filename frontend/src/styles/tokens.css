@@ -1,15 +1,56 @@
+/* Elite design system — BLACK + DEEP RED + WHITE (master prompt).
+ * Background #08090C, card #15171D, elevated #1C1E26, red #E50924 /
+ * bright #FF263F, border #292B34, text #F5F5F7, secondary #A1A1AA,
+ * muted #71717A, success #22C55E, warning #F59E0B, critical #FF263F.
+ * Red is used strategically (threats, active nav, primary actions,
+ * alerts) — never as a whole-surface fill. */
 :root {
-  --bg: #080808;
-  --surface: #141414;
-  --accent: #e50914;
+  --bg: #08090c;
+  --surface: #15171d;
+  --surface-2: #1c1e26;
+  --surface-3: #232833;
+  --accent: #e50924;
+  --accent-bright: #ff263f;
   --accent-dark: #8b0000;
-  --text: #ffffff;
-  --muted: #9a9a9a;
-  --border: #2a2a2a;
-  --ok: #2fbf71;
-  --warn: #e0a100;
-  --font-mono: "JetBrains Mono", "IBM Plex Mono", "Share Tech Mono", monospace;
-  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text: #f5f5f7;
+  --text-2: #a1a1aa;
+  --muted: #a1a1aa;
+  --text-3: #71717a;
+  --border: #292b34;
+  --ok: #22c55e;
+  --warn: #f59e0b;
+  --critical: #ff263f;
+  /* Loaded via next/font/google in app/layout.tsx; each var falls back
+   * to the named webfont and then to system stacks, so the build and
+   * the page both survive a font fetch failure. */
+  --font-display: var(
+    --font-display-next,
+    "Space Grotesk",
+    system-ui,
+    -apple-system,
+    sans-serif
+  );
+  --font-sans: var(
+    --font-sans-next,
+    "Inter",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif
+  );
+  --font-mono: var(
+    --font-mono-next,
+    "JetBrains Mono",
+    "IBM Plex Mono",
+    "Share Tech Mono",
+    monospace
+  );
+  --font-terminal: var(
+    --font-terminal-next,
+    "IBM Plex Mono",
+    "JetBrains Mono",
+    monospace
+  );
 }
 * {
   box-sizing: border-box;
@@ -20,11 +61,17 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
 }
+/* Headings: Space Grotesk. Interface: Inter. Buttons use the interface
+ * font at semibold weight — monospace is reserved for technical labels,
+ * status, metrics, logs and terminal output. */
 h1,
 h2,
-.header,
+h3 {
+  font-family: var(--font-display);
+}
 .btn {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-weight: 600;
 }
 .page {
   max-width: 1080px;
@@ -108,7 +155,7 @@ a {
 }
 .banner {
   border: 1px solid var(--accent);
-  background: #1c0505;
+  background: rgba(255, 38, 63, 0.08);
   padding: 0.75rem 1rem;
   border-radius: 8px;
   margin: 1rem 0;
@@ -446,7 +493,7 @@ table.data th.mono {
 }
 .status-pill.is-down {
   border-color: var(--accent);
-  background: #1c0505;
+  background: rgba(255, 38, 63, 0.08);
 }
 .status-pill .detail {
   color: var(--muted);
@@ -666,19 +713,19 @@ select:focus-visible {
 @keyframes pulse-dot {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(47, 191, 113, 0.55);
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55);
   }
   50% {
-    box-shadow: 0 0 0 6px rgba(47, 191, 113, 0);
+    box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
   }
 }
 @keyframes pulse-dot-red {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(229, 9, 20, 0.55);
+    box-shadow: 0 0 0 0 rgba(229, 9, 36, 0.55);
   }
   50% {
-    box-shadow: 0 0 0 6px rgba(229, 9, 20, 0);
+    box-shadow: 0 0 0 6px rgba(229, 9, 36, 0);
   }
 }
 @keyframes shimmer {
@@ -786,7 +833,7 @@ html.anim-on .reveal.is-visible {
 }
 .btn:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(229, 9, 20, 0.35);
+  box-shadow: 0 6px 18px rgba(229, 9, 36, 0.35);
 }
 .btn-secondary:hover:not(:disabled) {
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
@@ -933,7 +980,7 @@ html.anim-on .reveal.is-visible {
 
 /* --- Terminal illustration panel (design illustration, NOT live data) ----- */
 .terminal {
-  background: #0d0d0d;
+  background: #0b0c10;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
@@ -1006,10 +1053,10 @@ html.anim-on .reveal.is-visible {
   background: linear-gradient(90deg, var(--accent-dark), var(--accent));
 }
 .term-row .term-bar.fill-ok {
-  background: linear-gradient(90deg, #1d7a48, var(--ok));
+  background: linear-gradient(90deg, #14532d, var(--ok));
 }
 .term-row .term-bar.fill-warn {
-  background: linear-gradient(90deg, #8a6400, var(--warn));
+  background: linear-gradient(90deg, #7c4a03, var(--warn));
 }
 .term-caret {
   font-family: var(--font-mono);
@@ -1217,7 +1264,7 @@ html.anim-on .reveal.is-visible {
   border: 1px solid var(--border);
   border-left: 3px solid var(--accent);
   border-radius: var(--radius-lg);
-  background: linear-gradient(120deg, rgba(229, 9, 20, 0.12), transparent 55%),
+  background: linear-gradient(120deg, rgba(229, 9, 36, 0.12), transparent 55%),
     var(--surface);
   display: flex;
   flex-wrap: wrap;
@@ -1381,7 +1428,7 @@ html.anim-on .reveal.is-visible {
 }
 .auth-card .form input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.18);
+  box-shadow: 0 0 0 3px rgba(229, 9, 36, 0.18);
 }
 
 /* --- Footer ------------------------------------------------------------------ */
@@ -1589,8 +1636,8 @@ html.anim-on .reveal.is-visible {
   --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.55);
   --sidebar-w: 248px;
   --topbar-h: 60px;
-  --text-2: #d6d6d6;
-  --text-3: #6f6f6f;
+  --text-2: #a1a1aa;
+  --text-3: #71717a;
 }
 
 html {
@@ -1653,7 +1700,7 @@ h2 {
   border-radius: 9px;
   font-size: 0.9rem;
   letter-spacing: 0.02em;
-  box-shadow: 0 2px 10px rgba(229, 9, 20, 0.25);
+  box-shadow: 0 2px 10px rgba(229, 9, 36, 0.25);
 }
 .btn-secondary {
   box-shadow: none;
@@ -1678,7 +1725,7 @@ h2 {
 .filters input:focus,
 .filters select:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.18);
+  box-shadow: 0 0 0 3px rgba(229, 9, 36, 0.18);
   outline: none;
 }
 .badge {
@@ -1712,12 +1759,12 @@ input[type="range"] {
   gap: 3rem;
   background: radial-gradient(
       640px 320px at 85% -10%,
-      rgba(229, 9, 20, 0.09),
+      rgba(229, 9, 36, 0.09),
       transparent 70%
     ),
     radial-gradient(
       480px 260px at -5% 110%,
-      rgba(229, 9, 20, 0.05),
+      rgba(229, 9, 36, 0.05),
       transparent 70%
     );
 }
@@ -1799,8 +1846,8 @@ input[type="range"] {
   width: 44px;
   height: 44px;
   border-radius: 11px;
-  background: rgba(229, 9, 20, 0.12);
-  border: 1px solid rgba(229, 9, 20, 0.35);
+  background: rgba(229, 9, 36, 0.12);
+  border: 1px solid rgba(229, 9, 36, 0.35);
   color: var(--accent);
   margin-bottom: 0.9rem;
 }
@@ -1832,7 +1879,7 @@ input[type="range"] {
   margin-bottom: 0.5rem;
   background: radial-gradient(
     560px 260px at 90% -20%,
-    rgba(229, 9, 20, 0.08),
+    rgba(229, 9, 36, 0.08),
     transparent 70%
   );
 }
@@ -1920,7 +1967,7 @@ input[type="range"] {
   top: 0;
   height: 100vh;
   overflow-y: auto;
-  background: #0d0d0d;
+  background: #0b0c10;
   border-right: 1px solid var(--border);
   padding: 1.25rem 0.9rem;
   display: flex;
@@ -2168,13 +2215,13 @@ input[type="range"] {
   color: var(--muted);
 }
 .kpi-card.tone-danger .kpi-icon {
-  background: rgba(229, 9, 20, 0.12);
-  border-color: rgba(229, 9, 20, 0.4);
+  background: rgba(229, 9, 36, 0.12);
+  border-color: rgba(229, 9, 36, 0.4);
   color: var(--accent);
 }
 .kpi-card.tone-ok .kpi-icon {
-  background: rgba(47, 191, 113, 0.1);
-  border-color: rgba(47, 191, 113, 0.35);
+  background: rgba(34, 197, 94, 0.1);
+  border-color: rgba(34, 197, 94, 0.35);
   color: var(--ok);
 }
 .kpi-card strong {
@@ -2325,6 +2372,632 @@ input[type="range"] {
     scroll-behavior: auto;
   }
   .app-sidebar {
+    transition: none !important;
+  }
+}
+
+/* === Professional refinement ============================================= */
+/* Why this layer exists: the previous two redesigns shipped a correct but
+ * generic system — every surface the same flat #141414, red used as big
+ * flat fills, identical cards, loose spacing. This layer adds depth,
+ * hierarchy and restraint without changing behaviour or content: layered
+ * surfaces, hairline borders, white primary buttons with red kept for
+ * semantics (attack / danger / active), a tighter type scale, and
+ * per-component character. Later rules win over the base ones above. */
+
+:root {
+  --surface-raised: #171a21;
+  --surface-sunken: #0a0b0f;
+  --border-soft: #1f2129;
+  --border-strong: #343743;
+}
+
+/* --- Base text layering: body copy secondary, headings pure white ---------- */
+body {
+  color: var(--text-2);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1,
+h2,
+h3,
+.card > h2,
+.card-head h2 {
+  color: var(--text);
+}
+h1 {
+  letter-spacing: -0.02em;
+}
+
+/* --- Depth: layered surfaces with a hairline top highlight ------------------ */
+.card,
+.feature-card,
+.pipeline-step,
+.status-card,
+.team-card,
+.auth-card,
+.terminal {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-soft);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    var(--shadow-sm);
+}
+
+/* --- Buttons: clear hierarchy — white primary, red only for danger --------- */
+.btn {
+  background: #fff;
+  color: #0a0a0a;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.btn:hover:not(:disabled) {
+  background: #ececec;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+.btn-secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  box-shadow: none;
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-2);
+  box-shadow: none;
+}
+.btn-danger {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(229, 9, 36, 0.3);
+}
+.btn-danger:hover:not(:disabled) {
+  background: #f5121d;
+  box-shadow: 0 6px 18px rgba(229, 9, 36, 0.35);
+}
+
+/* --- Badges: tinted, not solid fills ---------------------------------------- */
+.badge-attack {
+  color: #ff6b72;
+  background: rgba(229, 9, 36, 0.12);
+  border-color: rgba(229, 9, 36, 0.45);
+}
+.badge-severity-critical {
+  color: #ff6b72;
+  background: rgba(229, 9, 36, 0.12);
+  border-color: rgba(229, 9, 36, 0.45);
+}
+
+/* --- Header: product context chip, pill active state ------------------------ */
+.header {
+  height: 64px;
+  gap: 1rem;
+}
+.header .env-chip {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  white-space: nowrap;
+}
+.header nav a.active {
+  background: var(--surface-3);
+  box-shadow: none;
+}
+
+/* --- Footer: red accent line fading out, tighter bottom bar ----------------- */
+.footer {
+  position: relative;
+}
+.footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent) 0%, rgba(229, 9, 36, 0) 45%);
+}
+
+/* --- Section headings: red tick, tighter tracking ---------------------------- */
+.section-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 1.4rem;
+  letter-spacing: 0.03em;
+}
+.section-head h2::before {
+  content: "";
+  width: 22px;
+  height: 2px;
+  background: var(--accent);
+  flex: none;
+}
+
+/* --- Hero: tighter, larger headline ------------------------------------------ */
+.hero-copy h1 {
+  font-size: clamp(2.5rem, 5.8vw, 4.1rem);
+  letter-spacing: -0.03em;
+}
+
+/* --- Feature cards: one featured card + varied icon tints --------------------- */
+.feature-icon.tone-neutral {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: var(--text);
+}
+.feature-icon.tone-ok {
+  background: rgba(34, 197, 94, 0.1);
+  border-color: rgba(34, 197, 94, 0.35);
+  color: var(--ok);
+}
+.feature-icon.tone-warn {
+  background: rgba(224, 161, 0, 0.1);
+  border-color: rgba(224, 161, 0, 0.35);
+  color: var(--warn);
+}
+@media (min-width: 1080px) {
+  .features-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .features-grid > .reveal:first-child {
+    grid-column: span 2;
+  }
+  .features-grid > .reveal:first-child .feature-card {
+    background: linear-gradient(
+        135deg,
+        rgba(229, 9, 36, 0.1),
+        rgba(229, 9, 36, 0) 55%
+      ),
+      var(--surface-raised);
+  }
+}
+
+/* --- Stat strip: one integrated panel, tabular figures ------------------------ */
+.stat-strip {
+  background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.025),
+      transparent 60%
+    ),
+    var(--surface-raised);
+  border-color: var(--border-soft);
+}
+.stat-cell {
+  background: transparent;
+}
+.stat-cell:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+.stat-cell strong {
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Terminal panel: tabs, prompt line, scanline texture ---------------------- */
+.terminal-body {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.018) 0 1px,
+    transparent 1px 28px
+  );
+}
+.terminal-tab {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.15rem 0.65rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.terminal-tab.active {
+  color: var(--text);
+  border-color: rgba(229, 9, 36, 0.5);
+  background: rgba(229, 9, 36, 0.1);
+}
+.term-prompt {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--text);
+  margin-top: 0.35rem;
+}
+.term-prompt .prompt-sign {
+  color: var(--accent);
+}
+.term-prompt .term-caret {
+  margin-left: 0.1rem;
+}
+
+/* --- Sidebar: status block in the footer -------------------------------------- */
+.side-status {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0.65rem;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+}
+.side-status-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.side-status-value {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text);
+}
+.side-nav a.active {
+  font-weight: 600;
+}
+
+/* --- Dashboard density + character -------------------------------------------- */
+.app-content {
+  padding: 1.25rem 1.5rem;
+  gap: 1rem;
+}
+.app-topbar .topbar-tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  white-space: nowrap;
+}
+.kpi-card {
+  padding: 1.15rem 1.25rem;
+}
+.kpi-card strong {
+  letter-spacing: -0.02em;
+  font-size: 1.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-card.tone-danger {
+  background: linear-gradient(
+      180deg,
+      rgba(229, 9, 36, 0.07),
+      rgba(229, 9, 36, 0) 60%
+    ),
+    var(--surface-raised);
+}
+.kpi-card.tone-ok {
+  background: linear-gradient(
+      180deg,
+      rgba(34, 197, 94, 0.06),
+      rgba(34, 197, 94, 0) 60%
+    ),
+    var(--surface-raised);
+}
+.metric-bar {
+  margin-top: 0.55rem;
+}
+.live-pill {
+  color: var(--ok);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+table.data tbody tr {
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+table.data tbody tr:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+.feed-row {
+  border-radius: 6px;
+  padding: 0.4rem 0.5rem;
+  margin: 0 -0.5rem;
+}
+.feed-row:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+.feed-row-attack {
+  background: rgba(229, 9, 36, 0.06);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+/* === Elite SOC command center ============================================= */
+/* Dense two-column command layout modelled on the reference SOC dashboards
+ * (main analysis column + right summary rail), driven only by real app
+ * data. The rail sticks under the top bar on wide screens and stacks
+ * below the main column on narrow ones. */
+
+.dash-command {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 348px;
+  gap: 1rem;
+  align-items: start;
+  margin-top: 1rem;
+}
+.dash-main {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  align-content: start;
+}
+.dash-rail {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  position: sticky;
+  top: calc(var(--topbar-h) + 1rem);
+}
+.dash-duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: stretch;
+}
+
+/* --- Severity donut --------------------------------------------------------- */
+.donut-wrap {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+.donut-chart {
+  position: relative;
+  flex: none;
+}
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.donut-center strong {
+  font-family: var(--font-mono);
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--text);
+}
+.donut-center span {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-top: 0.3rem;
+}
+.donut-legend {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.55rem;
+  flex: 1;
+  min-width: 0;
+}
+.donut-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.88rem;
+  min-width: 0;
+}
+.donut-legend .swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+}
+.donut-legend .donut-label {
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.donut-legend .donut-count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  color: var(--text);
+}
+.donut-legend .donut-pct {
+  font-family: var(--font-mono);
+  color: var(--text-3);
+  min-width: 3.4rem;
+  text-align: right;
+}
+
+/* --- Top threats share bar --------------------------------------------------- */
+.share-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 9rem;
+}
+.share-bar {
+  display: inline-block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--accent-bright);
+}
+.share-cell .mono {
+  color: var(--text-2);
+}
+
+/* --- Right rail: critical alerts ---------------------------------------------- */
+.rail-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0;
+}
+.rail-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+.rail-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.rail-item:first-child {
+  padding-top: 0;
+}
+.sev-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+  margin-top: 0.35rem;
+}
+.rail-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  flex: 1;
+}
+.rail-title {
+  font-size: 0.85rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.rail-sub {
+  font-size: 0.8rem;
+  color: var(--text-3);
+}
+.rail-time {
+  font-size: 0.78rem;
+  color: var(--text-3);
+  flex: none;
+}
+
+/* --- AI insights panel --------------------------------------------------------- */
+.insight-flow {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  margin: 0 0 0.9rem;
+  color: var(--text);
+}
+.insight-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.insight-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 0.6rem;
+  align-items: center;
+}
+.insight-name {
+  font-size: 0.8rem;
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.insight-track {
+  grid-column: 1 / -1;
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.insight-bar {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent-bright);
+  transition: width var(--dur-slow) var(--ease-out);
+}
+.insight-bar.negative {
+  background: var(--warn);
+}
+.insight-value {
+  font-size: 0.78rem;
+  color: var(--text);
+}
+.insight-note {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  margin: 0.9rem 0 0;
+}
+
+/* --- System health rows --------------------------------------------------------- */
+.health-rows {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0;
+}
+.health-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 0.88rem;
+}
+.health-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.health-row:first-child {
+  padding-top: 0;
+}
+.health-label {
+  color: var(--text-2);
+}
+.health-value {
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* --- Command layout responsive --------------------------------------------------- */
+@media (max-width: 1180px) {
+  .dash-command {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dash-rail {
+    position: static;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .dash-duo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .donut-wrap {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .donut-chart {
+    margin: 0 auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .insight-bar {
     transition: none !important;
   }
 }

@@ -43,6 +43,9 @@ export function Header() {
         </svg>
         NEUROSHIELD AI
       </Link>
+      <span className="env-chip" aria-label="Project phase">
+        PHASE 5
+      </span>
       <button
         type="button"
         className="nav-toggle"

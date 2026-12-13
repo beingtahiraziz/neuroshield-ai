@@ -17,7 +17,9 @@ export function VerdictFeed({ verdicts }: { verdicts: Flow[] }) {
     <div className="feed" aria-live="polite">
       {verdicts.map((flow) => (
         <div
-          className="feed-row feed-row-enter"
+          className={`feed-row feed-row-enter${
+            flow.verdict === "attack" ? " feed-row-attack" : ""
+          }`}
           key={`${flow.id}-${flow.captured_at}`}
         >
           <span className="time">{shortTime(flow.captured_at)}</span>

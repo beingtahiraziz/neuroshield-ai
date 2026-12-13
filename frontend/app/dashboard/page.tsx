@@ -25,6 +25,7 @@ import Link from "next/link";
 import {
   ApiError,
   getApiBaseUrl,
+  getFlow,
   getHealth,
   getSandboxStatus,
   getScore,
@@ -33,6 +34,7 @@ import {
   listScenarios,
   startSandbox,
   stopSandbox,
+  type HealthDoc,
 } from "@/services/api";
 import type {
   Alert,
@@ -46,6 +48,8 @@ import {
   bucketFlowsByTime,
   classDistribution,
   computeDashboardMetrics,
+  recentActivity,
+  topThreats,
 } from "@/lib/stats";
 import {
   backendTargetDescription,
@@ -57,6 +61,14 @@ import { useAuth } from "@/store/auth";
 import { MetricCard } from "@/components/dashboard/MetricCard";
 import { TrafficChart } from "@/components/dashboard/TrafficChart";
 import { ClassChart } from "@/components/dashboard/ClassChart";
+import { SeverityDonut } from "@/components/dashboard/SeverityDonut";
+import { TopThreats } from "@/components/dashboard/TopThreats";
+import { CriticalAlertsRail } from "@/components/dashboard/CriticalAlertsRail";
+import {
+  AiInsightsPanel,
+  type FlowInsight,
+} from "@/components/dashboard/AiInsightsPanel";
+import { SystemHealthCard } from "@/components/dashboard/SystemHealthCard";
 import { VerdictFeed } from "@/components/dashboard/VerdictFeed";
 import { Sidebar, type DashboardSection } from "@/components/dashboard/Sidebar";
 import { Card } from "@/components/ui/Card";
@@ -167,6 +179,10 @@ export default function DashboardPage() {
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
   const [sandbox, setSandbox] = useState<SandboxStatus | null>(null);
   const [score, setScore] = useState<ModelScore | null>(null);
+  const [health, setHealth] = useState<HealthDoc | null>(null);
+  const [insight, setInsight] = useState<FlowInsight | null>(null);
+  const [insightLoading, setInsightLoading] = useState(false);
+  const insightFlowId = useRef<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [backendOffline, setBackendOffline] = useState(false);
   const [flowsError, setFlowsError] = useState<string | null>(null);
@@ -202,11 +218,18 @@ export default function DashboardPage() {
       setScenarios([]);
       setSandbox(null);
       setScore(null);
+      setHealth(null);
+      setInsight(null);
+      insightFlowId.current = null;
       setBackendOffline(true);
       setUpdatedAt(new Date().toLocaleTimeString());
       setLoading(false);
       return;
     }
+    // The probe answered: keep the full /health document for the System
+    // health card (db / model / sandbox / uptime — all real values).
+    if (healthResult.ok) setHealth(healthResult.value);
+    else setHealth(null);
 
     let offline = false;
 
@@ -292,9 +315,73 @@ export default function DashboardPage() {
     setFlows((prev) => [...fresh, ...prev].slice(0, FLOW_LIMIT));
   }, [liveVerdicts]);
 
+  // AI insights: fetch the real model explanation (GET /api/v1/flows/{id}
+  // → explanation.top_features) for the highest-confidence attack flow.
+  // Best effort only — a missing explanation leaves the panel in its
+  // honest empty state, and the fetch runs once per flow id.
+  useEffect(() => {
+    if (backendOffline || loading) return;
+    const attacks = flows.filter((f) => f.verdict === "attack");
+    if (attacks.length === 0) {
+      setInsight(null);
+      insightFlowId.current = null;
+      return;
+    }
+    const top = attacks.reduce((best, f) =>
+      f.confidence > best.confidence ? f : best,
+    );
+    if (insightFlowId.current === top.id) return;
+    insightFlowId.current = top.id;
+    let cancelled = false;
+    setInsightLoading(true);
+    getFlow(top.id)
+      .then((detail) => {
+        if (cancelled) return;
+        const contributions = detail.contributions ?? {};
+        const features = Object.entries(contributions)
+          .map(([name, contribution]) => ({ name, contribution }))
+          .sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution))
+          .slice(0, 5);
+        setInsight(
+          features.length > 0
+            ? {
+                flowId: top.id,
+                predictedClass: top.predicted_class,
+                confidence: top.confidence,
+                features,
+              }
+            : null,
+        );
+      })
+      .catch(() => {
+        if (!cancelled) setInsight(null);
+      })
+      .finally(() => {
+        if (!cancelled) setInsightLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [flows, backendOffline, loading]);
+
   const metrics = useMemo(() => computeDashboardMetrics(flows), [flows]);
   const buckets = useMemo(() => bucketFlowsByTime(flows), [flows]);
   const distribution = useMemo(() => classDistribution(flows), [flows]);
+  const threatRows = useMemo(() => topThreats(flows), [flows]);
+  // The flows table is the recent-activity surface: newest first, capped
+  // at the same FLOW_LIMIT the API load uses, so search/export still
+  // cover exactly the loaded set.
+  const activity = useMemo(() => recentActivity(flows, FLOW_LIMIT), [flows]);
+  const criticalCount = useMemo(
+    () =>
+      alerts.filter((a) => a.severity === "critical" || a.severity === "high")
+        .length,
+    [alerts],
+  );
+  const hasAttackFlows = useMemo(
+    () => flows.some((f) => f.verdict === "attack"),
+    [flows],
+  );
 
   // Bars under the metric values are shares of the largest real count —
   // no bar at all when there is no data yet.
@@ -363,7 +450,11 @@ export default function DashboardPage() {
 
   return (
     <div className={`app-shell${sidebarOpen ? " sidebar-open" : ""}`}>
-      <Sidebar active={activeSection} onNavigate={navigate} />
+      <Sidebar
+        active={activeSection}
+        onNavigate={navigate}
+        backendOffline={backendOffline}
+      />
       <div
         className="app-backdrop"
         aria-hidden="true"
@@ -386,6 +477,7 @@ export default function DashboardPage() {
             </span>
           </button>
           <h1>SOC Dashboard</h1>
+          <span className="topbar-tag">Phase 5</span>
           <span className="topbar-live">
             <span
               className={`status-dot ${liveStatus === "connected" ? "live" : "down"}`}
@@ -503,42 +595,100 @@ export default function DashboardPage() {
             ) : null}
 
             <Reveal>
-              <div className="dash-charts" style={{ marginTop: "1rem" }}>
-                <Card
-                  title="Traffic over time"
-                  subtitle="Loaded flows, bucketed by time — benign vs attacks"
-                >
-                  <TrafficChart buckets={buckets} />
-                </Card>
-                <Card
-                  title="Class distribution"
-                  subtitle="Share of loaded flows by predicted class"
-                >
-                  <ClassChart distribution={distribution} />
-                </Card>
+              <div className="dash-command">
+                <div className="dash-main">
+                  <Card
+                    title="Traffic over time"
+                    subtitle="Loaded flows, bucketed by time — benign vs attacks"
+                  >
+                    <TrafficChart buckets={buckets} />
+                  </Card>
+                  <div className="dash-duo">
+                    <Card
+                      title="Alerts by severity"
+                      subtitle="Real alerts, critical → low"
+                    >
+                      <SeverityDonut alerts={alerts} />
+                    </Card>
+                    <Card
+                      title="Class distribution"
+                      subtitle="Share of loaded flows by predicted class"
+                    >
+                      <ClassChart distribution={distribution} />
+                    </Card>
+                  </div>
+                  <Card
+                    title="Top active threats"
+                    subtitle="Attack flows grouped by predicted class"
+                    action={`${threatRows.length} classes`}
+                  >
+                    <TopThreats rows={threatRows} />
+                  </Card>
+                  <div className="dash-split" id="flows">
+                    <Reveal>
+                      <Card
+                        title="Flows"
+                        subtitle="Recent activity — newest first; search and export apply to these rows"
+                        action={`${flows.length} loaded`}
+                      >
+                        <FlowTable flows={activity} loading={loading} />
+                      </Card>
+                    </Reveal>
+                    <Reveal delay={80}>
+                      <Card
+                        title="Live verdict feed"
+                        subtitle="Newest first, from the live WebSocket feed"
+                        action={
+                          liveStatus === "connected" ? (
+                            <span className="live-pill">● Live</span>
+                          ) : (
+                            "Offline"
+                          )
+                        }
+                      >
+                        <VerdictFeed verdicts={liveVerdicts} />
+                      </Card>
+                    </Reveal>
+                  </div>
+                </div>
+                <aside className="dash-rail" aria-label="Threat summary">
+                  <Reveal>
+                    <Card
+                      title="Recent critical alerts"
+                      subtitle="Critical and high severity, newest first"
+                      action={`${criticalCount} critical / high`}
+                    >
+                      <CriticalAlertsRail alerts={alerts} />
+                    </Card>
+                  </Reveal>
+                  <Reveal delay={80}>
+                    <Card
+                      title="AI insights"
+                      subtitle="Model evidence for the top attack flow"
+                      action={insight ? insight.predictedClass : undefined}
+                    >
+                      <AiInsightsPanel
+                        insight={insight}
+                        loading={insightLoading}
+                        hasAttackFlows={hasAttackFlows}
+                      />
+                    </Card>
+                  </Reveal>
+                  <Reveal delay={160}>
+                    <Card
+                      title="System health"
+                      subtitle="Live values from /health"
+                    >
+                      <SystemHealthCard
+                        health={health}
+                        offline={backendOffline}
+                      />
+                    </Card>
+                  </Reveal>
+                </aside>
               </div>
             </Reveal>
           </section>
-
-          <div className="dash-split" id="flows">
-            <Reveal>
-              <Card
-                title="Flows"
-                subtitle="Loaded flows only — search and export apply to these rows"
-                action={`${flows.length} loaded`}
-              >
-                <FlowTable flows={flows} loading={loading} />
-              </Card>
-            </Reveal>
-            <Reveal delay={80}>
-              <Card
-                title="Live verdict feed"
-                subtitle="Newest first, from the live WebSocket feed"
-              >
-                <VerdictFeed verdicts={liveVerdicts} />
-              </Card>
-            </Reveal>
-          </div>
 
           <section id="alerts" aria-label="Alerts">
             <Reveal>

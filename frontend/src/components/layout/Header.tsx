@@ -1,13 +1,24 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { useAuth } from "@/store/auth";
+
+const LINKS = [
+  { href: "/", label: "Home" },
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/about", label: "About" },
+] as const;
 
 export function Header() {
   const { user, loading, logout } = useAuth();
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
-    <header className="header">
-      <Link href="/" className="brand">
+    <header className={`header${menuOpen ? " nav-open" : ""}`}>
+      <Link href="/" className="brand" onClick={() => setMenuOpen(false)}>
         <svg
           width="20"
           height="20"
@@ -32,10 +43,32 @@ export function Header() {
         </svg>
         NEUROSHIELD AI
       </Link>
-      <nav>
-        <Link href="/">Home</Link>
-        <Link href="/dashboard">Dashboard</Link>
-        <Link href="/about">About</Link>
+      <button
+        type="button"
+        className="nav-toggle"
+        aria-expanded={menuOpen}
+        aria-controls="main-nav"
+        aria-label={menuOpen ? "Close menu" : "Open menu"}
+        onClick={() => setMenuOpen((open) => !open)}
+      >
+        <span className="bars" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </span>
+      </button>
+      <nav id="main-nav" className="main-nav" aria-label="Main">
+        {LINKS.map((link) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            aria-current={pathname === link.href ? "page" : undefined}
+            className={pathname === link.href ? "active" : undefined}
+            onClick={() => setMenuOpen(false)}
+          >
+            {link.label}
+          </Link>
+        ))}
       </nav>
       <span className="spacer" />
       {loading ? null : user ? (
@@ -52,7 +85,7 @@ export function Header() {
           </button>
         </>
       ) : (
-        <nav>
+        <nav aria-label="Account">
           <Link href="/login">Sign in</Link>
         </nav>
       )}

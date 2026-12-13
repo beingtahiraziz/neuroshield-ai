@@ -30,7 +30,35 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="page">
+    <main className="page auth-page">
+      <div className="auth-brand">
+        <span className="brand-mark" aria-hidden="true">
+          <svg
+            width="40"
+            height="40"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 2 20 5v6c0 5-3.5 9.3-8 11-4.5-1.7-8-6-8-11V5l8-3Z"
+              stroke="#E50914"
+              strokeWidth="1.6"
+              fill="#8B0000"
+              fillOpacity="0.35"
+            />
+            <path
+              d="M8.5 12.5 11 15l4.5-5"
+              stroke="#fff"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
+        <h1>NEUROSHIELD AI</h1>
+        <p>Operator sign-in · Admin / Instructor / Trainee</p>
+      </div>
       <div className="auth-wrap">
         <div className="auth-card">
           <h1>Sign in</h1>

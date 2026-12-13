@@ -58,6 +58,7 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorBanner } from "@/components/ui/ErrorBanner";
+import { Reveal } from "@/components/ui/Reveal";
 import { FlowTable } from "@/features/flows/FlowTable";
 import { AlertList } from "@/features/alerts/AlertList";
 import { AttackPanel } from "@/features/attacks/AttackPanel";
@@ -212,6 +213,15 @@ export default function DashboardPage() {
   const buckets = useMemo(() => bucketFlowsByTime(flows), [flows]);
   const distribution = useMemo(() => classDistribution(flows), [flows]);
 
+  // Bars under the metric values are shares of the largest real count —
+  // no bar at all when there is no data yet.
+  const metricMax = Math.max(metrics.totalFlows, 1);
+  const totalRatio = metrics.totalFlows > 0 ? 1 : null;
+  const attacksRatio =
+    metrics.totalFlows > 0 ? metrics.attacks / metricMax : null;
+  const benignRatio =
+    metrics.totalFlows > 0 ? metrics.benign / metricMax : null;
+
   const onAlertUpdated = useCallback((updated: Alert) => {
     setAlerts((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
   }, []);
@@ -251,10 +261,10 @@ export default function DashboardPage() {
 
   return (
     <main className="page page-wide">
-      <div className="page-head">
+      <div className="dash-head">
         <div>
           <h1>SOC Dashboard</h1>
-          <p className="muted">
+          <p className="live-line">
             <span
               className={`status-dot ${liveStatus === "connected" ? "live" : "down"}`}
             />
@@ -266,7 +276,7 @@ export default function DashboardPage() {
       </div>
 
       {backendOffline ? (
-        <div className="banner" role="alert">
+        <div className="banner offline-banner" role="alert">
           <strong>Backend offline</strong> —{" "}
           {backendTargetDescription(getApiBaseUrl())} is not reachable, so the
           backend is not hosted right now. Flows, alerts, scenarios and the
@@ -287,7 +297,7 @@ export default function DashboardPage() {
         <ErrorBanner message={`Sandbox: ${sandboxError}`} />
       ) : null}
 
-      <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1rem" }}>
+      <div className="dash-toolbar">
         <Button
           variant="secondary"
           size="small"
@@ -307,82 +317,100 @@ export default function DashboardPage() {
         ) : null}
       </div>
 
-      <div className="metric-grid">
-        <MetricCard
-          label="Total flows"
-          value={loading ? "…" : formatInt(metrics.totalFlows)}
-          sub="loaded from the API"
-        />
-        <MetricCard
-          label="Attacks detected"
-          value={loading ? "…" : formatInt(metrics.attacks)}
-          tone="danger"
-          sub="verdict = attack"
-        />
-        <MetricCard
-          label="Benign"
-          value={loading ? "…" : formatInt(metrics.benign)}
-          tone="ok"
-          sub="verdict = benign"
-        />
-        <MetricCard
-          label="Detection rate"
-          value={
-            metrics.detectionRate === null ? "—" : pct(metrics.detectionRate)
-          }
-          sub={
-            metrics.detectionRate === null
-              ? "no flows yet"
-              : score?.detection_rate !== undefined
-                ? `backend model score: ${pct(score.detection_rate)}`
-                : "attacks ÷ total flows"
-          }
-        />
-      </div>
+      <Reveal>
+        <div className="metric-grid">
+          <MetricCard
+            label="Total flows"
+            value={loading ? "…" : formatInt(metrics.totalFlows)}
+            sub="loaded from the API"
+            loading={loading}
+            ratio={totalRatio}
+          />
+          <MetricCard
+            label="Attacks detected"
+            value={loading ? "…" : formatInt(metrics.attacks)}
+            tone="danger"
+            sub="verdict = attack"
+            loading={loading}
+            ratio={attacksRatio}
+          />
+          <MetricCard
+            label="Benign"
+            value={loading ? "…" : formatInt(metrics.benign)}
+            tone="ok"
+            sub="verdict = benign"
+            loading={loading}
+            ratio={benignRatio}
+          />
+          <MetricCard
+            label="Detection rate"
+            value={
+              metrics.detectionRate === null ? "—" : pct(metrics.detectionRate)
+            }
+            sub={
+              metrics.detectionRate === null
+                ? "no flows yet"
+                : score?.detection_rate !== undefined
+                  ? `backend model score: ${pct(score.detection_rate)}`
+                  : "attacks ÷ total flows"
+            }
+            loading={loading}
+            ratio={metrics.detectionRate}
+          />
+        </div>
+      </Reveal>
 
       {flows.length === 0 && !loading && !flowsError && !backendOffline ? (
         <EmptyState message="No flows yet — the dashboard is live, but nothing has been captured. Start the sandbox and launch a scenario to generate traffic." />
       ) : null}
 
-      <div className="dashboard-grid">
-        <Card title="Traffic over time">
-          <TrafficChart buckets={buckets} />
-        </Card>
-        <Card title="Class distribution">
-          <ClassChart distribution={distribution} />
-        </Card>
-      </div>
+      <Reveal>
+        <div className="dashboard-grid">
+          <Card title="Traffic over time">
+            <TrafficChart buckets={buckets} />
+          </Card>
+          <Card title="Class distribution">
+            <ClassChart distribution={distribution} />
+          </Card>
+        </div>
+      </Reveal>
 
-      <div className="dashboard-grid">
-        <Card title="Live verdict feed">
-          <VerdictFeed verdicts={liveVerdicts} />
-        </Card>
-        <Card title="Attack control">
-          <AttackPanel
-            scenarios={scenarios}
-            loading={loading}
-            sandbox={sandbox}
-            onSandboxChange={setSandbox}
-            onRunStarted={onRunStarted}
-          />
-        </Card>
-      </div>
+      <Reveal delay={80}>
+        <div className="dashboard-grid">
+          <Card title="Live verdict feed">
+            <VerdictFeed verdicts={liveVerdicts} />
+          </Card>
+          <Card title="Attack control">
+            <AttackPanel
+              scenarios={scenarios}
+              loading={loading}
+              sandbox={sandbox}
+              onSandboxChange={setSandbox}
+              onRunStarted={onRunStarted}
+            />
+          </Card>
+        </div>
+      </Reveal>
 
-      <div className="dashboard-grid">
-        <Card title="Flows">
-          <FlowTable flows={flows} loading={loading} />
-        </Card>
-      </div>
+      <Reveal>
+        <div className="dashboard-grid">
+          <Card title="Flows">
+            <FlowTable flows={flows} loading={loading} />
+          </Card>
+        </div>
+      </Reveal>
 
-      <div className="dashboard-grid">
-        <Card title="Alerts">
-          <AlertList
-            alerts={alerts}
-            loading={loading}
-            onAlertUpdated={onAlertUpdated}
-          />
-        </Card>
-      </div>
+      <Reveal>
+        <div className="dashboard-grid">
+          <Card title="Alerts">
+            <AlertList
+              alerts={alerts}
+              loading={loading}
+              onAlertUpdated={onAlertUpdated}
+            />
+          </Card>
+        </div>
+      </Reveal>
     </main>
   );
 }

@@ -29,6 +29,10 @@ export function Footer() {
           </nav>
         </div>
       </div>
+      <div className="footer-bottom">
+        <span>PHASE 5 · FREE &amp; OPEN-SOURCE</span>
+        <span>NO DEMO DATA — THE DASHBOARD SAYS WHEN THE BACKEND IS DOWN</span>
+      </div>
     </footer>
   );
 }

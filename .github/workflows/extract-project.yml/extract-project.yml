@@ -1,0 +1,39 @@
+name: Extract project update (one-time)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Extract zip and sync tree
+        run: |
+          set -euo pipefail
+          test -f neuroshield-ai-export.zip
+          unzip -l neuroshield-ai-export.zip | tail -n 5
+          rm -rf /tmp/ns-extract && mkdir -p /tmp/ns-extract
+          unzip -o neuroshield-ai-export.zip -d /tmp/ns-extract
+          SRC=/tmp/ns-extract
+          if [ "$(find "$SRC" -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 1 ] && [ "$(find "$SRC" -mindepth 1 -maxdepth 1 -type f | wc -l)" -eq 0 ]; then
+            SRC="$(find "$SRC" -mindepth 1 -maxdepth 1 -type d)"
+          fi
+          echo "Source dir: $SRC"
+          echo "Extracted files: $(find "$SRC" -type f | wc -l)"
+          test -f "$SRC/README.md"
+          test -f "$SRC/frontend/package.json"
+          rsync -a --delete --exclude='/.git' --exclude='/.github/workflows' --exclude='/neuroshield-ai-export.zip' "$SRC/" ./
+          rm -f neuroshield-ai-export.zip
+          git status --short
+          git add -A
+          if git diff --cached --quiet; then echo "No changes to commit"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Frontend rebuild: update project tree from neuroshield-ai-export.zip" -m "Sync extracted tree on top of main (0e56e95), excluding .github/workflows (token cannot create workflow files) and removing the staging zip."
+          git push

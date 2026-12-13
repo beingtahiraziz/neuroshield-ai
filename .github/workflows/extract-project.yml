@@ -31,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "Syncing from $TOP"
-          rsync -a --delete --exclude='.github/workflows' --exclude='.gitignore' --exclude='neuroshield-ai-export.zip' "$TOP"/ ./
+          rsync -a --delete --exclude='.git' --exclude='.github/workflows' --exclude='.gitignore' --exclude='neuroshield-ai-export.zip' "$TOP"/ ./
           rm -f neuroshield-ai-export.zip
           git status --short
       - name: Commit updated tree

@@ -1,0 +1,18 @@
+name: Count tracked files
+on:
+  workflow_dispatch:
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Count tracked files on main
+        run: |
+          echo "Tracked files on main:"
+          git ls-files | wc -l
+          echo "---"
+          git ls-files | sort
+          echo "--- test_health.py ---"
+          git ls-files -s backend/tests/unit/test_health.py
+          echo "--- .gitignore and workflows ---"
+          git ls-files -s .gitignore .github/workflows/ci.yml .github/workflows/security.yml

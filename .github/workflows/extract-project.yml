@@ -1,0 +1,54 @@
+name: Extract project export
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+      - name: Extract the project archive into the repo
+        run: |
+          set -euo pipefail
+          ls -la
+          test -f neuroshield-ai-export.zip
+          rm -rf /tmp/extracted
+          mkdir -p /tmp/extracted
+          unzip -o -q neuroshield-ai-export.zip -d /tmp/extracted
+          echo '--- archive top level ---'
+          ls -la /tmp/extracted
+          echo '--- archive file count ---'
+          find /tmp/extracted -type f | wc -l
+          TOP_COUNT=$(find /tmp/extracted -mindepth 1 -maxdepth 1 | wc -l)
+          TOP_ENTRY=$(find /tmp/extracted -mindepth 1 -maxdepth 1 | head -n 1)
+          if [ "$TOP_COUNT" -eq 1 ] && [ -d "$TOP_ENTRY" ]; then
+            echo "Single top-level folder: $TOP_ENTRY"
+            SRC="$TOP_ENTRY"
+          else
+            SRC='/tmp/extracted'
+          fi
+          cp -a "$SRC"/. .
+          rm -f neuroshield-ai-export.zip
+          rm -f .github/workflows/extract-project.yml
+          echo '--- repo top level after extract ---'
+          ls -la
+          echo '--- repo file count after extract ---'
+          find . -path ./.git -prune -o -type f -print | wc -l
+      - name: Commit the extracted project files
+        run: |
+          set -euo pipefail
+          git config user.name 'beingtahiraziz'
+          git config user.email 'beingtahiraziz@users.noreply.github.com'
+          git add -A
+          git status --short | head -n 50
+          if git diff --cached --quiet; then
+            echo 'Nothing to commit.'
+          else
+            git commit -m 'Add NeuroShield AI project files'
+            git push origin main
+          fi

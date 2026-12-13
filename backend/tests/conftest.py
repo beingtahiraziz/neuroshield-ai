@@ -112,6 +112,14 @@ def auth_headers(token: str) -> dict:
 
 @pytest.fixture(scope="session")
 def synthetic_rows():
+    # The CSV is gitignored (ml/data/), so a fresh clone / CI runner does
+    # not have it. Generate it on demand from the labelled-synthetic
+    # generator (1000 rows, seed 42) instead of failing with
+    # FileNotFoundError — tests must be self-sufficient on any checkout.
+    if not SYNTHETIC_CSV.exists():
+        from ml.data.generate_synthetic import generate
+
+        generate(out=SYNTHETIC_CSV)
     text = SYNTHETIC_CSV.read_text(encoding="utf-8").split("\n", 1)[1]
     rows = list(csv.DictReader(io.StringIO(text)))
     keys = [k for k in rows[0] if k not in ("label", "data_source")]

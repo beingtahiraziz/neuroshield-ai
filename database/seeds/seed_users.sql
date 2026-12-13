@@ -1,0 +1,3 @@
+-- Seed users — Phase 5 only, with bcrypt hashes generated locally.
+-- Phase 4: no seed users exist; do NOT invent credentials here.
+-- Example (do not run as-is): INSERT INTO users (email, role) VALUES ('admin@example.invalid', 'admin');

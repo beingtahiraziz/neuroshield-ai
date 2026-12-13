@@ -1,0 +1,51 @@
+services:
+  dvwa:
+    image: vulnerables/web-dvwa:latest
+    container_name: neuroshield-dvwa
+    networks:
+      sandbox:
+        ipv4_address: 172.30.0.10
+  ftp-ssh:
+    image: lscr.io/linuxserver/openssh-server:latest
+    container_name: neuroshield-ftp-ssh
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      PASSWORD_ACCESS: "true"
+      USER_NAME: trainee
+      USER_PASSWORD: trainee
+    networks:
+      sandbox:
+        ipv4_address: 172.30.0.11
+  attacker:
+    build:
+      context: .
+      dockerfile: Dockerfile.attacker
+    container_name: neuroshield-attacker
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    networks:
+      sandbox:
+        ipv4_address: 172.30.0.20
+    volumes:
+      - ../attack-generator:/opt/attacks:ro
+  capture:
+    build:
+      context: .
+      dockerfile: Dockerfile.capture
+    container_name: neuroshield-capture
+    cap_add:
+      - NET_RAW
+    network_mode: service:dvwa
+    volumes:
+      - capture-data:/captures
+networks:
+  sandbox:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+volumes:
+  capture-data: {}

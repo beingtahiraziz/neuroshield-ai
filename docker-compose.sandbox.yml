@@ -1,0 +1,4 @@
+# NeuroShield AI — isolated sandbox ONLY. Internal network, no internet route.
+# See sandbox/docker-compose.sandbox.yml for the full definition; this root
+# file is a pointer so `docker compose -f docker-compose.sandbox.yml up` works.
+# The authoritative file is sandbox/docker-compose.sandbox.yml.

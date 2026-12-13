@@ -1,0 +1,6 @@
+"""Health router — implemented in Phase 4."""
+from fastapi import APIRouter
+router = APIRouter(tags=["health"])
+@router.get("/health")
+def health() -> dict:
+    return {"status": "ok", "service": "neuroshield-ai"}

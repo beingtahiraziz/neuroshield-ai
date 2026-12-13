@@ -1,0 +1,210 @@
+"""Phase 5 auth tests: hashing, JWT round-trip, login, RBAC denial."""
+
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from jose import jwt
+
+from app.config import settings
+from app.core.security import (
+    create_access_token,
+    decode_access_token,
+    hash_password,
+    verify_password,
+)
+from app.models.audit_log import AuditLog
+from tests.conftest import auth_headers, login
+
+# --- password hashing -------------------------------------------------------
+
+
+def test_hash_password_verifies_correct_password():
+    hashed = hash_password("correct horse battery staple")
+    assert hashed != "correct horse battery staple"
+    assert verify_password("correct horse battery staple", hashed) is True
+
+
+def test_hash_password_rejects_wrong_password():
+    hashed = hash_password("right-password")
+    assert verify_password("wrong-password", hashed) is False
+
+
+def test_hash_password_is_salted():
+    assert hash_password("same-password") != hash_password("same-password")
+
+
+def test_verify_password_malformed_hash_returns_false():
+    assert verify_password("anything", "not-a-bcrypt-hash") is False
+
+
+def test_hash_password_rejects_over_72_bytes():
+    with pytest.raises(ValueError):
+        hash_password("x" * 73)
+
+
+# --- JWT round-trip ----------------------------------------------------------
+
+
+def test_jwt_round_trip_preserves_subject_and_role():
+    token = create_access_token(subject="42", role="instructor")
+    claims = decode_access_token(token)
+    assert claims["sub"] == "42"
+    assert claims["role"] == "instructor"
+    assert "exp" in claims
+
+
+def test_jwt_tampered_token_rejected():
+    token = create_access_token(subject="1", role="admin")
+    tampered = token[:-2] + ("aa" if token[-2:] != "aa" else "bb")
+    with pytest.raises(ValueError):
+        decode_access_token(tampered)
+
+
+def test_jwt_expired_token_rejected():
+    expired = jwt.encode(
+        {
+            "sub": "1",
+            "role": "admin",
+            "iat": datetime.now(UTC) - timedelta(hours=2),
+            "exp": datetime.now(UTC) - timedelta(hours=1),
+        },
+        settings.secret_key,
+        algorithm=settings.jwt_algorithm,
+    )
+    with pytest.raises(ValueError):
+        decode_access_token(expired)
+
+
+def test_jwt_wrong_secret_rejected():
+    token = jwt.encode(
+        {"sub": "1", "role": "admin"},
+        "a-different-secret",
+        algorithm=settings.jwt_algorithm,
+    )
+    with pytest.raises(ValueError):
+        decode_access_token(token)
+
+
+# --- login / me --------------------------------------------------------------
+
+
+def test_login_success_returns_token_and_me_works(client, db, admin_user):
+    token = login(client, "admin@example.com")
+    assert token
+    resp = client.get("/api/v1/auth/me", headers=auth_headers(token))
+    assert resp.status_code == 200
+    assert resp.json() == {
+        "id": admin_user.id,
+        "email": "admin@example.com",
+        "role": "admin",
+    }
+    # Successful login is audit-logged.
+    entry = db.query(AuditLog).filter_by(action="login_success").one()
+    assert entry.actor_id == admin_user.id
+    assert entry.target == "admin@example.com"
+
+
+def test_login_wrong_password_401_and_audit_logged(client, db, admin_user):
+    resp = client.post(
+        "/api/v1/auth/login",
+        json={"email": "admin@example.com", "password": "WrongPassword1"},
+    )
+    assert resp.status_code == 401
+    entry = db.query(AuditLog).filter_by(action="login_failed").one()
+    assert entry.actor_id is None
+    assert entry.target == "admin@example.com"
+
+
+def test_login_unknown_email_401(client, db):
+    resp = client.post(
+        "/api/v1/auth/login",
+        json={"email": "nobody@example.com", "password": "Whatever123"},
+    )
+    assert resp.status_code == 401
+    assert db.query(AuditLog).filter_by(action="login_failed").count() == 1
+
+
+def test_me_without_token_401(client):
+    assert client.get("/api/v1/auth/me").status_code == 401
+
+
+def test_me_with_bad_token_401(client):
+    resp = client.get("/api/v1/auth/me", headers=auth_headers("not-a-token"))
+    assert resp.status_code == 401
+
+
+# --- register + RBAC ---------------------------------------------------------
+
+
+def test_register_by_admin_creates_trainee_and_audits(client, db, admin_user):
+    token = login(client, "admin@example.com")
+    resp = client.post(
+        "/api/v1/auth/register",
+        json={"email": "new@example.com", "password": "Password123"},
+        headers=auth_headers(token),
+    )
+    assert resp.status_code == 201, resp.text
+    assert resp.json()["email"] == "new@example.com"
+    assert resp.json()["role"] == "trainee"
+    entry = db.query(AuditLog).filter_by(action="user_created").one()
+    assert entry.actor_id == admin_user.id
+    assert entry.target.startswith("user:")
+
+
+def test_register_by_admin_can_create_instructor(client, admin_user):
+    token = login(client, "admin@example.com")
+    resp = client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "inst@example.com",
+            "password": "Password123",
+            "role": "instructor",
+        },
+        headers=auth_headers(token),
+    )
+    assert resp.status_code == 201
+    assert resp.json()["role"] == "instructor"
+
+
+def test_register_duplicate_email_409(client, admin_user):
+    token = login(client, "admin@example.com")
+    payload = {"email": "dup@example.com", "password": "Password123"}
+    assert (
+        client.post(
+            "/api/v1/auth/register", json=payload, headers=auth_headers(token)
+        ).status_code
+        == 201
+    )
+    resp = client.post(
+        "/api/v1/auth/register", json=payload, headers=auth_headers(token)
+    )
+    assert resp.status_code == 409
+
+
+def test_register_by_trainee_forbidden(client, trainee_user):
+    """RBAC denial: a trainee cannot manage users."""
+    token = login(client, "trainee@example.com")
+    resp = client.post(
+        "/api/v1/auth/register",
+        json={"email": "x@example.com", "password": "Password123"},
+        headers=auth_headers(token),
+    )
+    assert resp.status_code == 403
+
+
+def test_register_unauthenticated_401(client):
+    resp = client.post(
+        "/api/v1/auth/register",
+        json={"email": "x@example.com", "password": "Password123"},
+    )
+    assert resp.status_code == 401
+
+
+def test_register_short_password_422(client, admin_user):
+    token = login(client, "admin@example.com")
+    resp = client.post(
+        "/api/v1/auth/register",
+        json={"email": "short@example.com", "password": "abc"},
+        headers=auth_headers(token),
+    )
+    assert resp.status_code == 422

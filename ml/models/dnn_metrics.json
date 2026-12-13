@@ -1,0 +1,92 @@
+{
+  "accuracy": 1.0,
+  "per_class": {
+    "BENIGN": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 40
+    },
+    "PortScan": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 40
+    },
+    "SYNFlood": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 40
+    },
+    "BruteForce": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 40
+    },
+    "PacketInjection": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 40
+    }
+  },
+  "macro_precision": 1.0,
+  "macro_recall": 1.0,
+  "macro_f1": 1.0,
+  "confusion_matrix": [
+    [
+      40,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      40,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      40,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      40,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      40
+    ]
+  ],
+  "confusion_matrix_labels": [
+    "BENIGN",
+    "PortScan",
+    "SYNFlood",
+    "BruteForce",
+    "PacketInjection"
+  ],
+  "n_samples": 200,
+  "classification_report": "                 precision    recall  f1-score   support\n\n         BENIGN       1.00      1.00      1.00        40\n       PortScan       1.00      1.00      1.00        40\n       SYNFlood       1.00      1.00      1.00        40\n     BruteForce       1.00      1.00      1.00        40\nPacketInjection       1.00      1.00      1.00        40\n\n       accuracy                           1.00       200\n      macro avg       1.00      1.00      1.00       200\n   weighted avg       1.00      1.00      1.00       200\n",
+  "model": "dnn",
+  "version": "v0.1.0-synthetic",
+  "backend": "sklearn",
+  "data_source": "synthetic",
+  "train_csv": "/home/hatch/workspace/neuroshield-ai/ml/data/synthetic_flows.csv",
+  "epochs_run": 22,
+  "scaler": "scaler.joblib",
+  "artefact": "neuroshield_dnn.pkl"
+}

@@ -1,0 +1,405 @@
+{
+  "schema": "CICIDS2017 / CICFlowMeter",
+  "feature_count": 78,
+  "source": "NeuroShield AI FYP Report, Appendix A.6 (78 flow features)",
+  "note": "Canonical feature order. Training and live inference MUST use this exact order.",
+  "features": [
+    {
+      "index": 1,
+      "name": "Destination Port",
+      "key": "destination_port"
+    },
+    {
+      "index": 2,
+      "name": "Flow Duration",
+      "key": "flow_duration"
+    },
+    {
+      "index": 3,
+      "name": "Total Fwd Packets",
+      "key": "total_fwd_packets"
+    },
+    {
+      "index": 4,
+      "name": "Total Backward Packets",
+      "key": "total_backward_packets"
+    },
+    {
+      "index": 5,
+      "name": "Total Length of Fwd Packets",
+      "key": "total_length_of_fwd_packets"
+    },
+    {
+      "index": 6,
+      "name": "Total Length of Bwd Packets",
+      "key": "total_length_of_bwd_packets"
+    },
+    {
+      "index": 7,
+      "name": "Fwd Packet Length Max",
+      "key": "fwd_packet_length_max"
+    },
+    {
+      "index": 8,
+      "name": "Fwd Packet Length Min",
+      "key": "fwd_packet_length_min"
+    },
+    {
+      "index": 9,
+      "name": "Fwd Packet Length Mean",
+      "key": "fwd_packet_length_mean"
+    },
+    {
+      "index": 10,
+      "name": "Fwd Packet Length Std",
+      "key": "fwd_packet_length_std"
+    },
+    {
+      "index": 11,
+      "name": "Bwd Packet Length Max",
+      "key": "bwd_packet_length_max"
+    },
+    {
+      "index": 12,
+      "name": "Bwd Packet Length Min",
+      "key": "bwd_packet_length_min"
+    },
+    {
+      "index": 13,
+      "name": "Bwd Packet Length Mean",
+      "key": "bwd_packet_length_mean"
+    },
+    {
+      "index": 14,
+      "name": "Bwd Packet Length Std",
+      "key": "bwd_packet_length_std"
+    },
+    {
+      "index": 15,
+      "name": "Flow Bytes/s",
+      "key": "flow_bytes_per_s"
+    },
+    {
+      "index": 16,
+      "name": "Flow Packets/s",
+      "key": "flow_packets_per_s"
+    },
+    {
+      "index": 17,
+      "name": "Flow IAT Mean",
+      "key": "flow_iat_mean"
+    },
+    {
+      "index": 18,
+      "name": "Flow IAT Std",
+      "key": "flow_iat_std"
+    },
+    {
+      "index": 19,
+      "name": "Flow IAT Max",
+      "key": "flow_iat_max"
+    },
+    {
+      "index": 20,
+      "name": "Flow IAT Min",
+      "key": "flow_iat_min"
+    },
+    {
+      "index": 21,
+      "name": "Fwd IAT Total",
+      "key": "fwd_iat_total"
+    },
+    {
+      "index": 22,
+      "name": "Fwd IAT Mean",
+      "key": "fwd_iat_mean"
+    },
+    {
+      "index": 23,
+      "name": "Fwd IAT Std",
+      "key": "fwd_iat_std"
+    },
+    {
+      "index": 24,
+      "name": "Fwd IAT Max",
+      "key": "fwd_iat_max"
+    },
+    {
+      "index": 25,
+      "name": "Fwd IAT Min",
+      "key": "fwd_iat_min"
+    },
+    {
+      "index": 26,
+      "name": "Bwd IAT Total",
+      "key": "bwd_iat_total"
+    },
+    {
+      "index": 27,
+      "name": "Bwd IAT Mean",
+      "key": "bwd_iat_mean"
+    },
+    {
+      "index": 28,
+      "name": "Bwd IAT Std",
+      "key": "bwd_iat_std"
+    },
+    {
+      "index": 29,
+      "name": "Bwd IAT Max",
+      "key": "bwd_iat_max"
+    },
+    {
+      "index": 30,
+      "name": "Bwd IAT Min",
+      "key": "bwd_iat_min"
+    },
+    {
+      "index": 31,
+      "name": "Fwd PSH Flags",
+      "key": "fwd_psh_flags"
+    },
+    {
+      "index": 32,
+      "name": "Bwd PSH Flags",
+      "key": "bwd_psh_flags"
+    },
+    {
+      "index": 33,
+      "name": "Fwd URG Flags",
+      "key": "fwd_urg_flags"
+    },
+    {
+      "index": 34,
+      "name": "Bwd URG Flags",
+      "key": "bwd_urg_flags"
+    },
+    {
+      "index": 35,
+      "name": "Fwd Header Length",
+      "key": "fwd_header_length"
+    },
+    {
+      "index": 36,
+      "name": "Bwd Header Length",
+      "key": "bwd_header_length"
+    },
+    {
+      "index": 37,
+      "name": "Fwd Packets/s",
+      "key": "fwd_packets_per_s"
+    },
+    {
+      "index": 38,
+      "name": "Bwd Packets/s",
+      "key": "bwd_packets_per_s"
+    },
+    {
+      "index": 39,
+      "name": "Min Packet Length",
+      "key": "min_packet_length"
+    },
+    {
+      "index": 40,
+      "name": "Max Packet Length",
+      "key": "max_packet_length"
+    },
+    {
+      "index": 41,
+      "name": "Packet Length Mean",
+      "key": "packet_length_mean"
+    },
+    {
+      "index": 42,
+      "name": "Packet Length Std",
+      "key": "packet_length_std"
+    },
+    {
+      "index": 43,
+      "name": "Packet Length Variance",
+      "key": "packet_length_variance"
+    },
+    {
+      "index": 44,
+      "name": "FIN Flag Count",
+      "key": "fin_flag_count"
+    },
+    {
+      "index": 45,
+      "name": "SYN Flag Count",
+      "key": "syn_flag_count"
+    },
+    {
+      "index": 46,
+      "name": "RST Flag Count",
+      "key": "rst_flag_count"
+    },
+    {
+      "index": 47,
+      "name": "PSH Flag Count",
+      "key": "psh_flag_count"
+    },
+    {
+      "index": 48,
+      "name": "ACK Flag Count",
+      "key": "ack_flag_count"
+    },
+    {
+      "index": 49,
+      "name": "URG Flag Count",
+      "key": "urg_flag_count"
+    },
+    {
+      "index": 50,
+      "name": "CWE Flag Count",
+      "key": "cwe_flag_count"
+    },
+    {
+      "index": 51,
+      "name": "ECE Flag Count",
+      "key": "ece_flag_count"
+    },
+    {
+      "index": 52,
+      "name": "Down/Up Ratio",
+      "key": "down_per_up_ratio"
+    },
+    {
+      "index": 53,
+      "name": "Average Packet Size",
+      "key": "average_packet_size"
+    },
+    {
+      "index": 54,
+      "name": "Avg Fwd Segment Size",
+      "key": "avg_fwd_segment_size"
+    },
+    {
+      "index": 55,
+      "name": "Avg Bwd Segment Size",
+      "key": "avg_bwd_segment_size"
+    },
+    {
+      "index": 56,
+      "name": "Fwd Header Length.1",
+      "key": "fwd_header_length1"
+    },
+    {
+      "index": 57,
+      "name": "Fwd Avg Bytes/Bulk",
+      "key": "fwd_avg_bytes_per_bulk"
+    },
+    {
+      "index": 58,
+      "name": "Fwd Avg Packets/Bulk",
+      "key": "fwd_avg_packets_per_bulk"
+    },
+    {
+      "index": 59,
+      "name": "Fwd Avg Bulk Rate",
+      "key": "fwd_avg_bulk_rate"
+    },
+    {
+      "index": 60,
+      "name": "Bwd Avg Bytes/Bulk",
+      "key": "bwd_avg_bytes_per_bulk"
+    },
+    {
+      "index": 61,
+      "name": "Bwd Avg Packets/Bulk",
+      "key": "bwd_avg_packets_per_bulk"
+    },
+    {
+      "index": 62,
+      "name": "Bwd Avg Bulk Rate",
+      "key": "bwd_avg_bulk_rate"
+    },
+    {
+      "index": 63,
+      "name": "Subflow Fwd Packets",
+      "key": "subflow_fwd_packets"
+    },
+    {
+      "index": 64,
+      "name": "Subflow Fwd Bytes",
+      "key": "subflow_fwd_bytes"
+    },
+    {
+      "index": 65,
+      "name": "Subflow Bwd Packets",
+      "key": "subflow_bwd_packets"
+    },
+    {
+      "index": 66,
+      "name": "Subflow Bwd Bytes",
+      "key": "subflow_bwd_bytes"
+    },
+    {
+      "index": 67,
+      "name": "Init_Win_bytes_forward",
+      "key": "init_win_bytes_forward"
+    },
+    {
+      "index": 68,
+      "name": "Init_Win_bytes_backward",
+      "key": "init_win_bytes_backward"
+    },
+    {
+      "index": 69,
+      "name": "act_data_pkt_fwd",
+      "key": "act_data_pkt_fwd"
+    },
+    {
+      "index": 70,
+      "name": "min_seg_size_forward",
+      "key": "min_seg_size_forward"
+    },
+    {
+      "index": 71,
+      "name": "Active Mean",
+      "key": "active_mean"
+    },
+    {
+      "index": 72,
+      "name": "Active Std",
+      "key": "active_std"
+    },
+    {
+      "index": 73,
+      "name": "Active Max",
+      "key": "active_max"
+    },
+    {
+      "index": 74,
+      "name": "Active Min",
+      "key": "active_min"
+    },
+    {
+      "index": 75,
+      "name": "Idle Mean",
+      "key": "idle_mean"
+    },
+    {
+      "index": 76,
+      "name": "Idle Std",
+      "key": "idle_std"
+    },
+    {
+      "index": 77,
+      "name": "Idle Max",
+      "key": "idle_max"
+    },
+    {
+      "index": 78,
+      "name": "Idle Min",
+      "key": "idle_min"
+    }
+  ],
+  "classes": [
+    "BENIGN",
+    "PortScan",
+    "SYNFlood",
+    "BruteForce",
+    "PacketInjection"
+  ]
+}

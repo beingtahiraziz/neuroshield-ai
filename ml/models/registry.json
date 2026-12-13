@@ -1,0 +1,204 @@
+{
+  "models": [
+    {
+      "name": "neuroshield_dnn",
+      "version": "v0.1.0-synthetic",
+      "backend": "sklearn",
+      "artefact": "neuroshield_dnn.pkl",
+      "sha256": "25f446b5b0aba4baaa8a67249f8064c9c2589a120024ecc059464585315ebd44",
+      "data_source": "synthetic",
+      "metrics": {
+        "accuracy": 1.0,
+        "per_class": {
+          "BENIGN": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 40
+          },
+          "PortScan": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 40
+          },
+          "SYNFlood": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 40
+          },
+          "BruteForce": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 40
+          },
+          "PacketInjection": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 40
+          }
+        },
+        "macro_precision": 1.0,
+        "macro_recall": 1.0,
+        "macro_f1": 1.0,
+        "confusion_matrix": [
+          [
+            40,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            40,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            40,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            40,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            40
+          ]
+        ],
+        "confusion_matrix_labels": [
+          "BENIGN",
+          "PortScan",
+          "SYNFlood",
+          "BruteForce",
+          "PacketInjection"
+        ],
+        "n_samples": 200,
+        "model": "dnn",
+        "version": "v0.1.0-synthetic",
+        "backend": "sklearn",
+        "data_source": "synthetic",
+        "train_csv": "/home/hatch/workspace/neuroshield-ai/ml/data/synthetic_flows.csv",
+        "epochs_run": 22,
+        "scaler": "scaler.joblib",
+        "artefact": "neuroshield_dnn.pkl"
+      },
+      "note": "Metrics measured on the labelled data_source only. Synthetic metrics are NOT CICIDS2017 results."
+    },
+    {
+      "name": "neuroshield_rf",
+      "version": "v0.1.0-synthetic",
+      "backend": "sklearn",
+      "artefact": "neuroshield_rf.pkl",
+      "sha256": "da293ff79865c83259e9f6fb850a72b8583afe9379d54639a71dc7c625d78cbf",
+      "data_source": "synthetic",
+      "metrics": {
+        "accuracy": 1.0,
+        "per_class": {
+          "BENIGN": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 40
+          },
+          "PortScan": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 40
+          },
+          "SYNFlood": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 40
+          },
+          "BruteForce": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 40
+          },
+          "PacketInjection": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 40
+          }
+        },
+        "macro_precision": 1.0,
+        "macro_recall": 1.0,
+        "macro_f1": 1.0,
+        "confusion_matrix": [
+          [
+            40,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            40,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            40,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            40,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            40
+          ]
+        ],
+        "confusion_matrix_labels": [
+          "BENIGN",
+          "PortScan",
+          "SYNFlood",
+          "BruteForce",
+          "PacketInjection"
+        ],
+        "n_samples": 200,
+        "model": "random_forest",
+        "version": "v0.1.0-synthetic",
+        "backend": "sklearn",
+        "data_source": "synthetic",
+        "train_csv": "/home/hatch/workspace/neuroshield-ai/ml/data/synthetic_flows.csv",
+        "n_estimators": 200,
+        "artefact": "neuroshield_rf.pkl"
+      },
+      "note": "Metrics measured on the labelled data_source only. Synthetic metrics are NOT CICIDS2017 results."
+    }
+  ],
+  "note": "Measured metrics only. No model binaries are committed. The report's 99.23% / 0.992 claim is a claim to reproduce on CICIDS2017, not a result recorded here."
+}

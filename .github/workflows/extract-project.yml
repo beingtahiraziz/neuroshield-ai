@@ -1,0 +1,41 @@
+name: Extract project snapshot
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Unzip and sync project tree
+        run: |
+          set -euo pipefail
+          EXTRACT_DIR="$(mktemp -d)"
+          unzip -q neuroshield-ai-export.zip -d "$EXTRACT_DIR"
+          SRC_DIR="$EXTRACT_DIR"
+          TOP_COUNT="$(find "$EXTRACT_DIR" -mindepth 1 -maxdepth 1 | wc -l)"
+          TOP_DIR="$(find "$EXTRACT_DIR" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          if [ "$TOP_COUNT" = "1" ] && [ -n "$TOP_DIR" ]; then
+            SRC_DIR="$TOP_DIR"
+          fi
+          rsync -a --delete \
+            --exclude='/.git' \
+            --exclude='/.github/workflows' \
+            --exclude='/.gitignore' \
+            --exclude='/neuroshield-ai-export.zip' \
+            "$SRC_DIR"/ ./
+          rm -rf "$EXTRACT_DIR"
+          git status --short
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" commit -m "Sync project tree from neuroshield-ai-export.zip"
+            git push
+          fi

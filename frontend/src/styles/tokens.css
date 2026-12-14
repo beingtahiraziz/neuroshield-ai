@@ -500,6 +500,22 @@ table.data th.mono {
   font-size: 0.8rem;
   overflow-wrap: anywhere;
 }
+/* Offline explanation on its own line so the pill stays one short label. */
+.status-block {
+  margin: 0.5rem 0;
+}
+.status-block .status-pill {
+  margin: 0 0 0.35rem;
+}
+.status-detail {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 0;
+  max-width: 34rem;
+  overflow-wrap: anywhere;
+}
 
 /* --- Pipeline diagram (CSS, no images) ----------------------------------- */
 .pipeline {
@@ -1043,11 +1059,18 @@ html.anim-on .reveal.is-visible {
   font-size: 0.78rem;
   animation: term-row-in var(--dur-md) var(--ease-out) both;
 }
+.term-row .term-track {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
 .term-row .term-bar {
   height: 8px;
   border-radius: 4px;
   background: var(--surface-3);
   flex: none;
+  max-width: 100%;
 }
 .term-row .term-bar.fill {
   background: linear-gradient(90deg, var(--accent-dark), var(--accent));
@@ -1186,6 +1209,14 @@ html.anim-on .reveal.is-visible {
   font-family: var(--font-mono);
   font-size: 0.95rem;
   margin: 0 0 0.4rem;
+}
+.timeline-date {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 0.25rem;
 }
 .timeline li p {
   margin: 0;
@@ -2544,6 +2575,11 @@ h1 {
   }
   .features-grid > .reveal:first-child {
     grid-column: span 2;
+  }
+  /* Six cards with the first spanning 2 leaves the last card alone on
+     row 3 — let it close the grid as a full-width card instead. */
+  .home-features > .reveal:last-child {
+    grid-column: 1 / -1;
   }
   .features-grid > .reveal:first-child .feature-card {
     background: linear-gradient(

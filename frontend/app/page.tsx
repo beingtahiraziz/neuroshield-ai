@@ -330,7 +330,7 @@ export default function LandingPage() {
               </p>
             </div>
           </Reveal>
-          <div className="features-grid">
+          <div className="features-grid home-features">
             {FEATURES.map((feature, i) => (
               <Reveal key={feature.title} delay={(i % 3) * 90}>
                 <article className="feature-card">

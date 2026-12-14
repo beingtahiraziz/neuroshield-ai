@@ -124,6 +124,66 @@ export default function AboutPage() {
         </div>
       </section>
 
+      <section className="section" aria-labelledby="project-timeline">
+        <Reveal>
+          <div className="section-head">
+            <p className="section-eyebrow">Project timeline</p>
+            <h2 id="project-timeline">HOW IT GOT HERE</h2>
+            <p className="muted">
+              Every step below actually happened — dates and outcomes as
+              recorded in the project history.
+            </p>
+          </div>
+        </Reveal>
+        <ol className="timeline">
+          <Reveal as="li">
+            <span className="timeline-date">13 Dec 2026</span>
+            <h3>Phases 1–2 — Analysis &amp; architecture</h3>
+            <p>
+              Requirements, technology stack and system architecture agreed:
+              Docker sandbox, neural-network detection on 78 flow features,
+              FastAPI backend and a Next.js SOC dashboard.
+            </p>
+          </Reveal>
+          <Reveal as="li" delay={90}>
+            <span className="timeline-date">13 Dec 2026</span>
+            <h3>Phase 4 — Repository setup</h3>
+            <p>
+              Project repository created with the full skeleton — backend, ML
+              pipeline, attack generator, sandbox and frontend — plus CI,
+              security scanning and documentation.
+            </p>
+          </Reveal>
+          <Reveal as="li" className="tone-ok" delay={180}>
+            <span className="timeline-date">14 Dec 2026</span>
+            <h3>Phase 5 — Implementation complete</h3>
+            <p>
+              Backend with JWT auth and roles, ML detection, WebSocket live feed
+              and the full dashboard built, tested end to end and deployed to
+              Vercel.
+            </p>
+          </Reveal>
+          <Reveal as="li" delay={270}>
+            <span className="timeline-date">Dec 2026</span>
+            <h3>Design refinements</h3>
+            <p>
+              Premium SOC look, modern app-shell layout and a command-centre
+              dashboard — severity breakdown, top threats, critical alerts, AI
+              insights and system health — all driven by real data.
+            </p>
+          </Reveal>
+          <Reveal as="li" className="tone-soon" delay={360}>
+            <span className="timeline-date">Next</span>
+            <h3>Backend hosting, CICIDS2017 retrain, Docker verification</h3>
+            <p>
+              Host the FastAPI backend, retrain the model on CICIDS2017 to
+              replace the synthetic-only model, and verify the Docker sandbox on
+              a machine with Docker.
+            </p>
+          </Reveal>
+        </ol>
+      </section>
+
       <section className="section" aria-labelledby="status">
         <Reveal>
           <div className="section-head">

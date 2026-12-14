@@ -76,11 +76,13 @@ export function BackendStatus() {
 
   if (status.kind === "offline") {
     return (
-      <p className="status-pill is-down" role="status">
-        <span className="status-dot down" />
-        Backend offline
-        <span className="detail">{status.detail} is not reachable.</span>
-      </p>
+      <div className="status-block" role="status">
+        <p className="status-pill is-down">
+          <span className="status-dot down" />
+          Backend offline
+        </p>
+        <p className="status-detail">{status.detail} is not reachable.</p>
+      </div>
     );
   }
 

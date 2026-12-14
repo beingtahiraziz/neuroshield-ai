@@ -45,10 +45,12 @@ export function TerminalPanel() {
             >
               {row.label}
             </span>
-            <span
-              className={`term-bar ${row.tone}`}
-              style={{ width: row.width }}
-            />
+            <span className="term-track">
+              <span
+                className={`term-bar ${row.tone}`}
+                style={{ width: row.width }}
+              />
+            </span>
           </div>
         ))}
         <div className="term-prompt">

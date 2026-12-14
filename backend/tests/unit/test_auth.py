@@ -54,8 +54,23 @@ def test_jwt_round_trip_preserves_subject_and_role():
 
 
 def test_jwt_tampered_token_rejected():
+    """Tamper with the signature bytes themselves (not the encoded text).
+
+    The old version replaced the last two base64url characters of the
+    signature — but those can be padding bits, so the decoded signature
+    sometimes did not change at all and the token still verified. Flipping
+    a bit in the decoded signature bytes and re-encoding guarantees the
+    signature always changes.
+    """
+    import base64
+
     token = create_access_token(subject="1", role="admin")
-    tampered = token[:-2] + ("aa" if token[-2:] != "aa" else "bb")
+    header, payload, signature = token.split(".")
+    sig_bytes = bytearray(base64.urlsafe_b64decode(signature + "=="))
+    sig_bytes[0] ^= 0x01
+    tampered_signature = base64.urlsafe_b64encode(bytes(sig_bytes)).decode().rstrip("=")
+    tampered = f"{header}.{payload}.{tampered_signature}"
+    assert tampered != token
     with pytest.raises(ValueError):
         decode_access_token(tampered)
 

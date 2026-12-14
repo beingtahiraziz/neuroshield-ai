@@ -63,9 +63,9 @@ export default function LoginPage() {
         </span>
         <p className="hero-eyebrow">NeuroShield AI · Operator sign-in</p>
         <h1>
-          Sign in to run the
+          Sign in to
           <br />
-          <span className="accent">live SOC dashboard.</span>
+          the dashboard.
         </h1>
         <p className="lead">
           Operators sign in with a role — Admin, Instructor or Trainee — to
@@ -125,11 +125,9 @@ export default function LoginPage() {
           </form>
           <p className="muted">
             Sign in with your email address or your username — either works.
-            Sign-in works only when the FastAPI backend is hosted and reachable
-            — the JWT auth endpoint is implemented in the backend. Right now the
-            backend is not hosted, so sign-in will fail with a connection error,
-            not because the endpoint is missing. No account is created here;
-            accounts are created by an admin on the backend.
+            Sign-in needs the backend: if it cannot be reached, you will see a
+            connection error. No account is created here; accounts are created
+            by an admin.
           </p>
         </div>
       </div>

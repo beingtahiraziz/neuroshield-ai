@@ -31,10 +31,21 @@ export type Role = "admin" | "instructor" | "trainee";
 export interface User {
   id: string;
   email: string;
+  /** Optional handle (e.g. "@Tahir123") — login accepts email OR username. */
+  username?: string | null;
   role: Role;
   created_at: string;
 }
 
+/** Payload for creating a user (POST /api/v1/auth/register, admin only). */
+export interface UserCreateRequest {
+  email: string;
+  /** Optional handle, e.g. "@Tahir123". */
+  username?: string;
+  /** Minimum 8 characters (enforced by the backend). */
+  password: string;
+  role: Role;
+}
 export interface LoginRequest {
   /** Email OR username — the backend looks the user up by either.
    *  Sent exactly as typed; there is no client-side email-format
@@ -185,4 +196,6 @@ export type LiveConnectionStatus =
   | "connected"
   | "reconnecting"
   | "closed"
-  | "unavailable";
+  | "unavailable"
+  /** WebSocket failed; the feed now polls the REST API every 2 seconds. */
+  | "polling";

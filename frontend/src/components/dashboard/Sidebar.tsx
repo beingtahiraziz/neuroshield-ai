@@ -16,7 +16,8 @@ export type DashboardSection =
   | "flows"
   | "alerts"
   | "scenarios"
-  | "sandbox";
+  | "sandbox"
+  | "users";
 
 const ICONS: Record<DashboardSection, React.ReactNode> = {
   overview: (
@@ -138,6 +139,29 @@ const ICONS: Record<DashboardSection, React.ReactNode> = {
       />
     </svg>
   ),
+  users: (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle cx="9" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.7" />
+      <path
+        d="M2.5 20a6.5 6.5 0 0 1 13 0"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+      <path
+        d="M16 8.5h5M18.5 6v5"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+    </svg>
+  ),
 };
 
 const SECTIONS: { id: DashboardSection; label: string; href: string }[] = [
@@ -152,6 +176,7 @@ export function Sidebar({
   active,
   onNavigate,
   backendOffline,
+  isAdmin = false,
 }: {
   active: DashboardSection;
   /** Called when a link is tapped — the shell uses it to close the
@@ -160,6 +185,8 @@ export function Sidebar({
   /** Real backend state from the dashboard's /health probe. When the
    *  dashboard has not probed yet the block is omitted entirely. */
   backendOffline?: boolean;
+  /** Admins only: the Users link is hidden for everyone else. */
+  isAdmin?: boolean;
 }) {
   return (
     <aside
@@ -190,7 +217,7 @@ export function Sidebar({
             strokeLinejoin="round"
           />
         </svg>
-        NEUROSHIELD AI
+        NeuroShield AI
       </Link>
       <nav aria-label="Dashboard sections">
         <p className="side-group-label">Monitor</p>
@@ -233,6 +260,24 @@ export function Sidebar({
             </Link>
           ))}
         </div>
+        {isAdmin ? (
+          <>
+            <p className="side-group-label" style={{ marginTop: "1.25rem" }}>
+              Manage
+            </p>
+            <div className="side-nav">
+              <Link
+                href="/dashboard/users"
+                aria-current={active === "users" ? "page" : undefined}
+                className={active === "users" ? "active" : undefined}
+                onClick={onNavigate}
+              >
+                {ICONS.users}
+                Users
+              </Link>
+            </div>
+          </>
+        ) : null}
         <p className="side-group-label" style={{ marginTop: "1.25rem" }}>
           Product
         </p>
@@ -297,7 +342,7 @@ export function Sidebar({
             </span>
           </div>
         ) : null}
-        <span className="who">Phase 5 · Free &amp; open-source</span>
+        <span className="who">Phase 5 · Free &amp; open source</span>
       </div>
     </aside>
   );

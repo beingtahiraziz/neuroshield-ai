@@ -1,9 +1,14 @@
-// Live verdict feed — React context over the WebSocket client.
+// Live verdict feed — React context over the WebSocket client, with a
+// REST polling fallback.
 //
-// Connects to WS /ws/live only while a user is signed in (the feed is an
-// authenticated endpoint). Keeps the most recent 200 verdict flows, newest
-// first. When the backend is down the status is "unavailable" and the UI
-// says so — no simulated verdicts are ever generated.
+// Tries WS /ws/live first, only while a user is signed in (the feed is
+// an authenticated endpoint). /ws/live cannot work on Vercel serverless,
+// so when the socket fails or closes and gives up (status "unavailable")
+// the feed polls GET /api/v1/flows — and GET /api/v1/alerts — every 2
+// seconds instead, merging new rows into the feed the same way. While
+// the API is unreachable the status stays "unavailable" and the UI says
+// so — no simulated verdicts are ever generated. Keeps the most recent
+// 200 verdict flows, newest first.
 
 "use client";
 
@@ -17,16 +22,22 @@ import {
   type ReactNode,
 } from "react";
 import { LiveFeedClient } from "@/services/ws";
-import { normalizeFlow } from "@/services/api";
-import type { Flow, LiveConnectionStatus, LiveMessage } from "@/types";
+import { listAlerts, listFlows, normalizeFlow } from "@/services/api";
+import {
+  MAX_VERDICTS,
+  POLL_INTERVAL_MS,
+  mergeAlerts,
+  mergeVerdicts,
+} from "@/lib/livePoll";
+import type { Alert, Flow, LiveConnectionStatus, LiveMessage } from "@/types";
 import { useAuth } from "@/store/auth";
-
-const MAX_VERDICTS = 200;
 
 interface LiveFeedContextValue {
   status: LiveConnectionStatus;
   /** Live verdict flows, newest first (max 200). */
   verdicts: Flow[];
+  /** Alerts from the polling fallback (empty while on WebSocket). */
+  polledAlerts: Alert[];
   connected: boolean;
 }
 
@@ -36,6 +47,7 @@ export function LiveFeedProvider({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
   const [status, setStatus] = useState<LiveConnectionStatus>("idle");
   const [verdicts, setVerdicts] = useState<Flow[]>([]);
+  const [polledAlerts, setPolledAlerts] = useState<Alert[]>([]);
   const clientRef = useRef<LiveFeedClient | null>(null);
 
   useEffect(() => {
@@ -64,9 +76,44 @@ export function LiveFeedProvider({ children }: { children: ReactNode }) {
     };
   }, [user, loading]);
 
+  // Polling fallback: once the WebSocket has given up, poll the REST API
+  // every 2 seconds. A successful poll flips the status to "polling"; a
+  // failed poll leaves it "unavailable", so the UI keeps showing the
+  // honest offline state instead of pretending the feed is live.
+  useEffect(() => {
+    if (loading || !user) return;
+    if (status !== "unavailable" && status !== "polling") return;
+    let cancelled = false;
+    const poll = async () => {
+      try {
+        const [flows, alerts] = await Promise.all([
+          listFlows({ limit: 50 }),
+          listAlerts(),
+        ]);
+        if (cancelled) return;
+        setVerdicts((prev) => mergeVerdicts(prev, flows.items));
+        setPolledAlerts((prev) => mergeAlerts(prev, alerts));
+        setStatus("polling");
+      } catch {
+        if (!cancelled) setStatus("unavailable");
+      }
+    };
+    void poll();
+    const timer = setInterval(() => void poll(), POLL_INTERVAL_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [status, user, loading]);
+
   const value = useMemo<LiveFeedContextValue>(
-    () => ({ status, verdicts, connected: status === "connected" }),
-    [status, verdicts],
+    () => ({
+      status,
+      verdicts,
+      polledAlerts,
+      connected: status === "connected" || status === "polling",
+    }),
+    [status, verdicts, polledAlerts],
   );
 
   return (

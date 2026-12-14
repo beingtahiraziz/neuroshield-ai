@@ -2,8 +2,8 @@
 //
 // Probes GET /health once on mount and reports the truth, nothing more:
 //  - online: the backend answered the health check.
-//  - offline: the backend is unreachable, or no API URL is configured so
-//    the request hit this frontend itself (no backend hosted).
+//  - offline: the backend is unreachable, or no API function answered
+//    at same-origin /api.
 //  - error: the backend answered with a real HTTP error.
 // No numbers, no metrics and no verdicts are invented here — this is a
 // connectivity indicator only.

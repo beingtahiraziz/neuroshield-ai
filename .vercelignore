@@ -1,0 +1,11 @@
+# Keep the Vercel function bundle small. backend/ source and ml/models/
+# weights JSON are intentionally NOT excluded — the serverless function
+# needs the backend code and the light model weights at runtime.
+frontend/node_modules
+frontend/.next
+backend/.venv
+.git
+ml/data
+__pycache__
+.pytest_cache
+*.pyc

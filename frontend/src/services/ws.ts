@@ -2,8 +2,11 @@
 //
 // - Connects to the FastAPI /ws/live endpoint (derived from
 //   NEXT_PUBLIC_API_URL via getWsBaseUrl()).
-// - Reconnects with exponential backoff after a drop (max 10 attempts,
-//   then reports "unavailable" instead of spinning forever).
+// - Reconnects with exponential backoff after a drop (max 3 attempts,
+//   then reports "unavailable" instead of spinning forever). The cap is
+//   deliberately small: /ws/live cannot work on Vercel serverless, so a
+//   dead socket must hand over to the REST polling fallback in
+//   src/store/live.tsx quickly instead of retrying for a minute.
 // - Parses typed LiveMessage values; malformed frames are ignored, never
 //   thrown — one bad frame must not kill the feed.
 // - No connection is opened automatically: call connect() explicitly
@@ -17,7 +20,7 @@ export interface LiveFeedHandlers {
   onStatus?: (status: LiveConnectionStatus) => void;
 }
 
-const MAX_RECONNECT_ATTEMPTS = 10;
+const MAX_RECONNECT_ATTEMPTS = 3;
 const BASE_RECONNECT_DELAY_MS = 1000;
 const MAX_RECONNECT_DELAY_MS = 30000;
 

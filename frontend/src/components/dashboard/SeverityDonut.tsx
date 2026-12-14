@@ -52,10 +52,10 @@ export function SeverityDonut({ alerts }: { alerts: Alert[] }) {
                 name,
               ]}
               contentStyle={{
-                background: "#0a0a0b",
-                border: "1px solid #1e1e20",
+                background: "#ffffff",
+                border: "1px solid #E5E5E5",
                 borderRadius: "8px",
-                color: "#f5f5f7",
+                color: "#111111",
                 fontFamily: "JetBrains Mono, monospace",
                 fontSize: "12px",
               }}

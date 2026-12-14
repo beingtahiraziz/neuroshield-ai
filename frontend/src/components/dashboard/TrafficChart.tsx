@@ -29,24 +29,24 @@ export function TrafficChart({ buckets }: { buckets: TimeBucket[] }) {
           data={buckets}
           margin={{ top: 8, right: 8, left: -16, bottom: 0 }}
         >
-          <CartesianGrid stroke="#1e1e20" strokeDasharray="3 3" />
+          <CartesianGrid stroke="#E5E5E5" strokeDasharray="3 3" />
           <XAxis
             dataKey="label"
-            stroke="#8a8a92"
+            stroke="#78716C"
             tick={{ fontFamily: "JetBrains Mono, monospace", fontSize: 11 }}
           />
           <YAxis
-            stroke="#8a8a92"
+            stroke="#78716C"
             allowDecimals={false}
             tick={{ fontFamily: "JetBrains Mono, monospace", fontSize: 11 }}
           />
           <Tooltip
-            cursor={{ fill: "rgba(255, 255, 255, 0.03)" }}
+            cursor={{ fill: "rgba(0, 0, 0, 0.03)" }}
             contentStyle={{
-              background: "#0a0a0b",
-              border: "1px solid #1e1e20",
+              background: "#ffffff",
+              border: "1px solid #E5E5E5",
               borderRadius: "8px",
-              color: "#fff",
+              color: "#111111",
               fontFamily: "JetBrains Mono, monospace",
               fontSize: "12px",
             }}

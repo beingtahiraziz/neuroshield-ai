@@ -4,10 +4,12 @@
 // here, so the same build runs locally and on Vercel:
 //  - NEXT_PUBLIC_API_URL — REST base, e.g. https://api.example.com
 //    (unset → same-origin relative requests, e.g. "/api/v1/flows").
+//    The backend now runs as serverless functions at same-origin /api
+//    on the Vercel deployment, so an unset URL is the normal case.
 //  - NEXT_PUBLIC_WS_URL — WebSocket base, e.g. wss://api.example.com
 //    (unset → derived from NEXT_PUBLIC_API_URL, else the page origin).
-// Local development sets both in frontend/.env.local; Vercel sets them
-// in the project settings (see docs/vercel-deployment.md).
+//    WebSockets do not work on Vercel serverless; the live feed falls
+//    back to polling the REST API (see src/store/live.tsx).
 // Auth: JWT Bearer token stored in localStorage under TOKEN_KEY.
 // No secrets or tokens are hardcoded here.
 //
@@ -32,6 +34,7 @@ import type {
   ScenarioRunRequest,
   TokenResponse,
   User,
+  UserCreateRequest,
 } from "@/types";
 import { downloadCsv } from "@/lib/csv";
 
@@ -264,12 +267,13 @@ export async function apiRequest<T>(
 
   if (!res.ok) {
     // A 404 with no API base configured is not a missing resource: the
-    // request went same-origin to the frontend host (e.g. Vercel), which
-    // serves no API at all. Say that plainly instead of "not found".
+    // request went same-origin to this deployment, which serves the API
+    // at /api — so the 404 says "no backend function answered", not
+    // "this resource is missing".
     if (res.status === 404 && getApiBaseUrl().length === 0) {
       throw new ApiError(
         404,
-        "Backend not hosted — NEXT_PUBLIC_API_URL is not set, so this request went to the frontend itself and found no API. Set the backend URL in the Vercel environment variables.",
+        "Backend not hosted — this deployment serves no API at /api for this request, so the backend is not reachable. Check the deployment, then try again.",
       );
     }
     throw new ApiError(
@@ -296,6 +300,10 @@ export async function apiPatch<T>(path: string, payload: unknown): Promise<T> {
     method: "PATCH",
     body: JSON.stringify(payload),
   });
+}
+
+export async function apiDelete<T>(path: string): Promise<T> {
+  return apiRequest<T>(path, { method: "DELETE" });
 }
 
 // ---------------------------------------------------------------------------
@@ -334,7 +342,48 @@ export function logout(): void {
 
 /** GET /api/v1/auth/me — current user for the stored token. */
 export async function getMe(): Promise<User> {
-  return apiGet<User>("/api/v1/auth/me");
+  const raw = await apiGet<RawRecord>("/api/v1/auth/me");
+  return normalizeUser(raw);
+}
+
+/** Normalize one backend user (numeric id → string id). */
+export function normalizeUser(raw: RawRecord): User {
+  return {
+    id: asString(raw.id),
+    email: asString(raw.email),
+    username: typeof raw.username === "string" ? raw.username : null,
+    role: (["admin", "instructor", "trainee"].includes(
+      asString(raw.role).toLowerCase(),
+    )
+      ? asString(raw.role).toLowerCase()
+      : "trainee") as User["role"],
+    created_at: asString(raw.created_at),
+  };
+}
+
+/** GET /api/v1/auth/users — list users (admin only). Accepts a bare
+ *  array or an {items} / {users} envelope. */
+export async function listUsers(): Promise<User[]> {
+  const data = await apiGet<
+    User[] | { items: unknown[] } | { users: unknown[] }
+  >("/api/v1/auth/users");
+  const raw: unknown[] = Array.isArray(data)
+    ? data
+    : "users" in data
+      ? data.users
+      : data.items;
+  return raw.map((u) => normalizeUser(u as RawRecord));
+}
+
+/** POST /api/v1/auth/register — create a user (admin only). */
+export async function registerUser(payload: UserCreateRequest): Promise<User> {
+  const raw = await apiPost<RawRecord>("/api/v1/auth/register", payload);
+  return normalizeUser(raw);
+}
+
+/** DELETE /api/v1/auth/users/{id} — delete a user (admin only). */
+export async function deleteUser(id: string): Promise<void> {
+  await apiDelete<void>(`/api/v1/auth/users/${encodeURIComponent(id)}`);
 }
 
 // ---------------------------------------------------------------------------

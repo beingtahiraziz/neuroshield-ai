@@ -12,8 +12,10 @@
 //    are not missing, the backend itself is absent (see lib/backendStatus).
 //    Per-section errors appear only when the backend IS reachable and a
 //    specific call really fails.
-//  - Live verdicts from WS /ws/live are merged into the flow list as they
-//    arrive; nothing is simulated.
+//  - Live verdicts from WS /ws/live — or, when the socket is unavailable
+//    (Vercel serverless has no WebSockets), from the 2-second REST polling
+//    fallback — are merged into the flow list as they arrive; nothing is
+//    simulated.
 //  - The dashboard itself does not require sign-in to view. Attack launches
 //    and alert triage do require it (enforced by the backend and by the
 //    panels), and unauthenticated calls fail with an honest 401 message.
@@ -54,6 +56,7 @@ import type {
   ScenarioRun,
 } from "@/types";
 import { isBackendOfflineError } from "@/lib/backendStatus";
+import { mergeAlerts } from "@/lib/livePoll";
 import { useLiveFeed } from "@/store/live";
 import type { FlowInsight } from "@/components/dashboard/AiInsightsPanel";
 
@@ -104,7 +107,7 @@ export interface DashboardContextValue {
 const DashboardContext = createContext<DashboardContextValue | null>(null);
 
 export function DashboardProvider({ children }: { children: ReactNode }) {
-  const { verdicts: liveVerdicts } = useLiveFeed();
+  const { verdicts: liveVerdicts, polledAlerts } = useLiveFeed();
 
   const [flows, setFlows] = useState<Flow[]>([]);
   const [alerts, setAlerts] = useState<Alert[]>([]);
@@ -243,6 +246,13 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     for (const v of fresh) seenLiveIds.current.add(v.id);
     setFlows((prev) => [...fresh, ...prev].slice(0, FLOW_LIMIT));
   }, [liveVerdicts]);
+
+  // Merge alerts from the polling fallback (empty while on WebSocket, so
+  // this is a no-op until the feed falls back to polling).
+  useEffect(() => {
+    if (polledAlerts.length === 0) return;
+    setAlerts((prev) => mergeAlerts(prev, polledAlerts));
+  }, [polledAlerts]);
 
   // AI insights: fetch the real model explanation (GET /api/v1/flows/{id}
   // → explanation.top_features) for the highest-confidence attack flow.

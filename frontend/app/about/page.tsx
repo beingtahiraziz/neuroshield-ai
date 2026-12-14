@@ -7,7 +7,7 @@ import { Reveal } from "@/components/ui/Reveal";
 
 const STACK = [
   "Docker / Docker Compose",
-  "FastAPI + WebSocket",
+  "FastAPI + live feed",
   "PostgreSQL",
   "TensorFlow / Scikit-Learn",
   "Next.js 14 + React + TypeScript",
@@ -41,7 +41,7 @@ export default function AboutPage() {
           <p className="lead">
             A final-year project (BS Cyber Security) that combines a safe,
             isolated attack sandbox, a neural-network intrusion detector, and a
-            live SOC dashboard for cyber warfare training.
+            live dashboard for cyber warfare training.
           </p>
         </Reveal>
       </div>
@@ -50,7 +50,7 @@ export default function AboutPage() {
         <Reveal>
           <div className="section-head">
             <p className="section-eyebrow">What it does</p>
-            <h2 id="what-it-does">THREE PARTS, ONE TRAINING LOOP</h2>
+            <h2 id="what-it-does">Three parts, one training loop</h2>
           </div>
         </Reveal>
         <div className="features-grid">
@@ -91,7 +91,7 @@ export default function AboutPage() {
         <Reveal>
           <div className="section-head">
             <p className="section-eyebrow">Stack</p>
-            <h2 id="stack">FREE, OPEN-SOURCE TOOLS ONLY</h2>
+            <h2 id="stack">Free, open-source tools only</h2>
             <p className="muted">
               No paid service is required to run any part of the platform.
             </p>
@@ -108,7 +108,7 @@ export default function AboutPage() {
         <Reveal>
           <div className="section-head">
             <p className="section-eyebrow">Team</p>
-            <h2 id="team">WHO BUILT IT</h2>
+            <h2 id="team">Who built it</h2>
           </div>
         </Reveal>
         <div className="team-grid">
@@ -128,7 +128,7 @@ export default function AboutPage() {
         <Reveal>
           <div className="section-head">
             <p className="section-eyebrow">Project timeline</p>
-            <h2 id="project-timeline">HOW IT GOT HERE</h2>
+            <h2 id="project-timeline">How it got here</h2>
             <p className="muted">
               Every step below actually happened — dates and outcomes as
               recorded in the project history.
@@ -142,7 +142,7 @@ export default function AboutPage() {
             <p>
               Requirements, technology stack and system architecture agreed:
               Docker sandbox, neural-network detection on 78 flow features,
-              FastAPI backend and a Next.js SOC dashboard.
+              FastAPI backend and a Next.js dashboard.
             </p>
           </Reveal>
           <Reveal as="li" delay={90}>
@@ -158,27 +158,25 @@ export default function AboutPage() {
             <span className="timeline-date">14 Dec 2026</span>
             <h3>Phase 5 — Implementation complete</h3>
             <p>
-              Backend with JWT auth and roles, ML detection, WebSocket live feed
-              and the full dashboard built, tested end to end and deployed to
-              Vercel.
+              Backend with JWT auth and roles, ML detection, live feed and the
+              full dashboard built, tested end to end and deployed to Vercel.
             </p>
           </Reveal>
           <Reveal as="li" delay={270}>
             <span className="timeline-date">Dec 2026</span>
             <h3>Design refinements</h3>
             <p>
-              Premium SOC look, modern app-shell layout and a command-centre
-              dashboard — severity breakdown, top threats, critical alerts, AI
-              insights and system health — all driven by real data.
+              Minimal light theme, fixed-width layout and a plain dashboard —
+              severity breakdown, top threats, critical alerts, AI insights and
+              system health — all driven by real data.
             </p>
           </Reveal>
           <Reveal as="li" className="tone-soon" delay={360}>
             <span className="timeline-date">Next</span>
             <h3>Backend hosting, CICIDS2017 retrain, Docker verification</h3>
             <p>
-              Host the FastAPI backend, retrain the model on CICIDS2017 to
-              replace the synthetic-only model, and verify the Docker sandbox on
-              a machine with Docker.
+              Retrain the model on CICIDS2017 to replace the synthetic-only
+              model, and verify the Docker sandbox on a machine with Docker.
             </p>
           </Reveal>
         </ol>
@@ -188,15 +186,14 @@ export default function AboutPage() {
         <Reveal>
           <div className="section-head">
             <p className="section-eyebrow">Status</p>
-            <h2 id="status">WHERE THE PROJECT STANDS</h2>
+            <h2 id="status">Where the project stands</h2>
             <p className="muted">
               Phase 5 integration is complete: JWT auth with roles, flow scoring
               with per-flow explanations, alerts with triage, the scenario
-              library, sandbox control, the live WebSocket feed and the
-              dashboard are all implemented against the real FastAPI backend.
-              The dashboard shows honest loading, empty and error states —
-              including a single “Backend offline” banner — for anything that is
-              not live.
+              library, sandbox control, the live feed and the dashboard are all
+              implemented against the real FastAPI backend. The dashboard shows
+              honest loading, empty and error states — including a single
+              “Backend offline” banner — for anything that is not live.
             </p>
           </div>
         </Reveal>
@@ -204,8 +201,8 @@ export default function AboutPage() {
           <Reveal as="li" className="tone-ok">
             <h3>Phase 5 — complete</h3>
             <p>
-              Backend, auth and RBAC, ML detection, WebSocket live feed and the
-              full dashboard, tested end to end and deployed.
+              Backend, auth and RBAC, ML detection, live feed and the full
+              dashboard, tested end to end and deployed.
             </p>
           </Reveal>
           <Reveal as="li" className="tone-soon" delay={90}>
@@ -232,13 +229,13 @@ export default function AboutPage() {
         <Reveal>
           <div className="section-head">
             <p className="section-eyebrow">Deployment</p>
-            <h2 id="deployment">FRONTEND ON VERCEL, BACKEND ELSEWHERE</h2>
+            <h2 id="deployment">One deployment</h2>
             <p className="muted">
-              This frontend is deployed on Vercel (see
-              docs/vercel-deployment.md). Vercel hosts only the frontend: the
-              FastAPI backend, the Docker sandbox and the ML engine run
-              elsewhere, and the dashboard says so — with a “Backend offline”
-              banner — whenever the API is unreachable.
+              The frontend and the backend deploy together on Vercel: the
+              FastAPI backend runs as serverless functions at same-origin /api,
+              so no separate backend host is needed. The Docker sandbox and the
+              ML engine still run elsewhere, and the dashboard says so — with a
+              “Backend offline” banner — whenever the API is unreachable.
             </p>
           </div>
           <p>

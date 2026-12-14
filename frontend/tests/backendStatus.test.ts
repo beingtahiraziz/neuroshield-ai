@@ -57,7 +57,7 @@ describe("backendTargetDescription", () => {
     );
   });
 
-  it("explains the unconfigured case honestly", () => {
-    expect(backendTargetDescription("")).toContain("NEXT_PUBLIC_API_URL");
+  it("explains the unconfigured case honestly (same-origin /api)", () => {
+    expect(backendTargetDescription("")).toContain("same-origin /api");
   });
 });

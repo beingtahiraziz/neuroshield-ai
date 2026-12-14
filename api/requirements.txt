@@ -1,0 +1,13 @@
+# Light dependencies ONLY for the Vercel serverless Python function.
+# No ML libraries here: numpy / scipy / scikit-learn / pandas / joblib /
+# tensorflow exceed Vercel's 250 MB serverless function limit, so the
+# backend's inference engine must be pure stdlib (see api/index.py).
+# No uvicorn (Vercel serves the ASGI app) and no psycopg (SQLite only).
+fastapi
+pydantic
+pydantic-settings
+email-validator
+sqlalchemy
+alembic
+python-jose[cryptography]
+bcrypt

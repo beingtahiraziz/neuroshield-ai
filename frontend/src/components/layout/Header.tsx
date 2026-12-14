@@ -41,7 +41,7 @@ export function Header() {
             strokeLinejoin="round"
           />
         </svg>
-        NEUROSHIELD AI
+        NeuroShield AI
       </Link>
       <span className="env-chip" aria-label="Project phase">
         PHASE 5

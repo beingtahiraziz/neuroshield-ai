@@ -23,6 +23,7 @@ function sectionFromPathname(pathname: string): DashboardSection {
   if (pathname.startsWith("/dashboard/alerts")) return "alerts";
   if (pathname.startsWith("/dashboard/scenarios")) return "scenarios";
   if (pathname.startsWith("/dashboard/sandbox")) return "sandbox";
+  if (pathname.startsWith("/dashboard/users")) return "users";
   return "overview";
 }
 
@@ -46,13 +47,17 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const liveLabel =
     liveStatus === "connected"
       ? "Live feed: connected"
-      : liveStatus === "reconnecting"
-        ? "Live feed: reconnecting…"
-        : liveStatus === "unavailable"
-          ? "Live feed: unavailable (backend down or /ws/live not implemented)"
-          : liveStatus === "idle"
-            ? "Live feed: sign in to connect"
-            : `Live feed: ${liveStatus}`;
+      : liveStatus === "polling"
+        ? "Live feed: polling every 2 seconds"
+        : liveStatus === "reconnecting"
+          ? "Live feed: reconnecting…"
+          : liveStatus === "unavailable"
+            ? "Live feed: unavailable (backend down)"
+            : liveStatus === "idle"
+              ? "Live feed: sign in to connect"
+              : `Live feed: ${liveStatus}`;
+
+  const liveOn = liveStatus === "connected" || liveStatus === "polling";
 
   return (
     <div className={`app-shell${sidebarOpen ? " sidebar-open" : ""}`}>
@@ -60,6 +65,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         active={sectionFromPathname(pathname)}
         onNavigate={() => setSidebarOpen(false)}
         backendOffline={backendOffline}
+        isAdmin={user?.role === "admin"}
       />
       <div
         className="app-backdrop"
@@ -85,24 +91,18 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           <span
             className="topbar-dot"
             role="status"
-            aria-label={
-              liveStatus === "connected"
-                ? "Live feed connected"
-                : "Live feed offline — sign in to connect"
-            }
+            aria-label={liveOn ? "Live feed connected" : "Live feed offline"}
             title={liveLabel}
           >
             <span
-              className={`status-dot ${liveStatus === "connected" ? "live" : "down"}`}
+              className={`status-dot ${liveOn ? "live" : "down"}`}
               aria-hidden="true"
             />
           </span>
-          <span className="topbar-title">SOC Dashboard</span>
+          <span className="topbar-title">Dashboard</span>
           <span className="topbar-tag">Phase 5</span>
           <span className="topbar-live">
-            <span
-              className={`status-dot ${liveStatus === "connected" ? "live" : "down"}`}
-            />
+            <span className={`status-dot ${liveOn ? "live" : "down"}`} />
             {liveLabel}
             {` · ${flows.length} flows loaded`}
             {updatedAt ? ` · updated ${updatedAt}` : ""}
@@ -137,13 +137,11 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           {backendOffline ? (
             <div className="banner offline-banner" role="alert">
               <strong>Backend offline</strong> —{" "}
-              {backendTargetDescription(getApiBaseUrl())} is not reachable, so
-              the backend is not hosted right now. Flows, alerts, scenarios and
-              the sandbox are all unavailable until it is — none of them is
-              individually missing, which is why there is only this one banner
-              instead of an error per section. Deploy the FastAPI backend, set{" "}
-              <code>NEXT_PUBLIC_API_URL</code> in the Vercel project settings
-              (see docs/vercel-deployment.md), then press Refresh.
+              {backendTargetDescription(getApiBaseUrl())} is not reachable.
+              Flows, alerts, scenarios and the sandbox are all unavailable until
+              it answers — none of them is individually missing, which is why
+              there is only this one banner instead of an error per section.
+              Check the deployment, then press Refresh.
             </div>
           ) : null}
 
@@ -161,8 +159,8 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           {children}
 
           <p className="app-foot">
-            <span>NEUROSHIELD AI · PHASE 5</span>
-            <span>FREE &amp; OPEN-SOURCE · NO DEMO DATA</span>
+            <span>NeuroShield AI · Phase 5</span>
+            <span>Free &amp; open source · No demo data</span>
           </p>
         </main>
       </div>

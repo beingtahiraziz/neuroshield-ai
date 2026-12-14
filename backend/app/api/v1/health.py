@@ -84,12 +84,17 @@ def _model_status() -> dict:
                 "model registry unreadable (%s); reporting unknown backend", exc
             )
     loaded_in_process = False
+    active_engine = None
     try:
         from app.services import detection_service
 
-        loaded_in_process = (
-            detection_service._engine is not None and detection_service._engine.loaded
-        )
+        engine = detection_service._engine
+        loaded_in_process = engine is not None and engine.loaded
+        if loaded_in_process:
+            # Which engine is actually answering scores in this process
+            # ("sklearn", "tensorflow" or "light"). The registry "backend"
+            # above only says how the artefact was trained.
+            active_engine = getattr(engine, "backend", None)
     except Exception:  # noqa: BLE001 - health must never raise
         loaded_in_process = False
     return {
@@ -100,6 +105,7 @@ def _model_status() -> dict:
         "version": version,
         "data_source": data_source,
         "loaded_in_process": loaded_in_process,
+        "active_engine": active_engine,
     }
 
 

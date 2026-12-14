@@ -5,7 +5,7 @@ export function Footer() {
     <footer className="footer">
       <div className="footer-inner">
         <div>
-          <h3>NEUROSHIELD AI</h3>
+          <h3>NeuroShield AI</h3>
           <p className="muted">
             Neural-Net Intrusion Detection Sandbox for Cyber Warfare Training.
           </p>
@@ -30,8 +30,8 @@ export function Footer() {
         </div>
       </div>
       <div className="footer-bottom">
-        <span>PHASE 5 · FREE &amp; OPEN-SOURCE</span>
-        <span>NO DEMO DATA — THE DASHBOARD SAYS WHEN THE BACKEND IS DOWN</span>
+        <span>Phase 5 · Free &amp; open source</span>
+        <span>No demo data — the dashboard says when the backend is down</span>
       </div>
     </footer>
   );

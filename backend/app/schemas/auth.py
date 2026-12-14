@@ -1,5 +1,7 @@
 """Auth schemas — Pydantic v2 models (login request / token response)."""
 
+from datetime import datetime
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.models.user import Role
@@ -32,9 +34,28 @@ class UserCreate(BaseModel):
 
 
 class UserRead(BaseModel):
+    """Output model — ``email`` is plain ``str`` on purpose: a stored
+    address can be the seed placeholder ``<username>@neuroshield.local``,
+    which email-validator rejects as a reserved name, so re-validating
+    it here would 500 every /me call for a username-seeded admin.
+    Input validation stays on :class:`UserCreate` (EmailStr)."""
+
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    email: EmailStr
+    email: str
     username: str | None = None
     role: Role
+
+
+class UserListRead(BaseModel):
+    """One row of the admin user list (GET /auth/users). Same fields as
+    :class:`UserRead` plus ``created_at``."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    email: str  # plain str, same reason as UserRead (seed placeholder)
+    username: str | None = None
+    role: Role
+    created_at: datetime

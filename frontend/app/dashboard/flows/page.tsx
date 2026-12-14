@@ -49,7 +49,7 @@ export default function FlowsPage() {
         <Reveal delay={80}>
           <Card
             title="Live verdict feed"
-            subtitle="Newest first, from the live WebSocket feed"
+            subtitle="Newest first, from the live feed"
             action={
               liveStatus === "connected" ? (
                 <span className="live-pill">● Live</span>

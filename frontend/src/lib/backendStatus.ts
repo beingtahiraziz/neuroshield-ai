@@ -7,9 +7,9 @@
 //  - network error (ApiError status 0) — the configured API host cannot
 //    be reached at all;
 //  - HTTP 404 when NO api base URL is configured — the request went
-//    same-origin to the Vercel frontend itself (which has no /health or
-//    /api/v1/* routes), so the 404 says "no backend is hosted", not
-//    "this resource is missing".
+//    same-origin to this deployment, which serves the backend at /api
+//    (serverless functions); a 404 there says "no backend function
+//    answered", not "this resource is missing".
 // A 404 against a *configured* API URL is different: the backend host
 // answered, so the resource really may be missing — that stays a
 // per-section error, not an offline banner.
@@ -30,5 +30,5 @@ export function isBackendOfflineError(
 export function backendTargetDescription(apiBaseUrl: string): string {
   const base = apiBaseUrl.trim();
   if (base.length > 0) return `the API at ${base}`;
-  return "the API (NEXT_PUBLIC_API_URL is not set, so the frontend makes same-origin requests to this Vercel deployment, which hosts no backend)";
+  return "the API at same-origin /api (the backend runs as serverless functions under /api on this deployment)";
 }

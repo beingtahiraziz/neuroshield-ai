@@ -4,18 +4,18 @@
 // no accuracy numbers, no demo data, no invented results. The live
 // backend status is probed at runtime (see BackendStatus) and the
 // dashboard states plainly when the backend is not hosted. The hero
-// terminal panel is a labelled design illustration, not live data.
+// preview panel is a labelled design illustration, not live data.
 
 import Link from "next/link";
 import { Fragment } from "react";
 import { BackendStatus } from "@/components/landing/BackendStatus";
-import { TerminalPanel } from "@/components/landing/TerminalPanel";
+import { PreviewPanel } from "@/components/landing/PreviewPanel";
 import { Reveal } from "@/components/ui/Reveal";
 
 // Every number in the stats strip below is verifiable from the project
 // itself: 78 flow features (ml/features/schema_78.json), 5 traffic
 // classes (src/constants CLASSES), 3 attack generators that report as
-// unavailable (see the honest-status section), 90 backend tests passing
+// unavailable (see the honest-status section), 114 backend tests passing
 // (backend pytest suite, green in CI). Nothing here is invented.
 const STATS = [
   {
@@ -34,7 +34,7 @@ const STATS = [
     sub: "SYN flood, brute force, packet injection — never implemented.",
   },
   {
-    value: "90",
+    value: "114",
     label: "Backend tests passing",
     sub: "Full pytest suite, green in CI on every push.",
   },
@@ -86,7 +86,7 @@ const FEATURE_ICONS: Record<string, React.ReactNode> = {
       />
     </svg>
   ),
-  "LIVE SOC": (
+  LIVE: (
     <svg
       width="20"
       height="20"
@@ -182,10 +182,10 @@ const FEATURES = [
     text: "Traffic is turned into 78 CICFlowMeter flow features and classified as BENIGN, PortScan, SYNFlood, BruteForce or PacketInjection. Every verdict ships with a per-flow explanation of the features behind it.",
   },
   {
-    tag: "LIVE SOC",
+    tag: "LIVE",
     tone: "ok",
     title: "Live verdicts, not replays",
-    text: "FastAPI and WebSocket stream verdicts, alerts and metrics to the SOC dashboard as traffic is classified. When the backend is down, the dashboard says so — it never shows invented numbers.",
+    text: "FastAPI streams verdicts, alerts and metrics to the dashboard as traffic is classified — over a WebSocket when one is available, or by polling the API every 2 seconds when it is not. When the backend is down, the dashboard says so — it never shows invented numbers.",
   },
   {
     tag: "ROLES",
@@ -197,7 +197,7 @@ const FEATURES = [
     tag: "TRIAGE",
     tone: "warn",
     title: "Alert triage built in",
-    text: "Alerts can be acknowledged and resolved with notes, searched and filtered, and exported as CSV — the workflow a real SOC analyst expects.",
+    text: "Alerts can be acknowledged and resolved with notes, searched and filtered, and exported as CSV — the workflow a SOC analyst expects.",
   },
   {
     tag: "OPEN",
@@ -246,7 +246,7 @@ export default function LandingPage() {
                 NeuroShield AI is a neural-net intrusion detection sandbox for
                 cyber warfare training: launch a real attack inside an isolated
                 Docker network, watch a neural network classify the traffic, and
-                triage the alerts on a live SOC dashboard.
+                triage the alerts on the live dashboard.
               </p>
             </Reveal>
             <Reveal delay={180}>
@@ -266,11 +266,11 @@ export default function LandingPage() {
               <ul className="hero-meta">
                 <li>Docker sandbox</li>
                 <li>78 flow features</li>
-                <li>Live WebSocket feed</li>
+                <li>Live feed</li>
               </ul>
             </Reveal>
           </div>
-          <TerminalPanel />
+          <PreviewPanel />
         </section>
 
         <Reveal>
@@ -293,7 +293,7 @@ export default function LandingPage() {
           <Reveal>
             <div className="section-head">
               <p className="section-eyebrow">How it works</p>
-              <h2 id="how-it-works">THREE STEPS, END TO END</h2>
+              <h2 id="how-it-works">Three steps, end to end</h2>
               <p className="muted">
                 Attack, detect, respond — every step runs against the real
                 backend, never a recording.
@@ -324,7 +324,7 @@ export default function LandingPage() {
           <Reveal>
             <div className="section-head">
               <p className="section-eyebrow">What you get</p>
-              <h2 id="features">A TRAINING PLATFORM, NOT A SLIDE DECK</h2>
+              <h2 id="features">A training platform, not a slide deck</h2>
               <p className="muted">
                 Every feature below is implemented against the real backend.
               </p>
@@ -357,7 +357,7 @@ export default function LandingPage() {
           <Reveal>
             <div className="section-head">
               <p className="section-eyebrow">Honest status</p>
-              <h2 id="honest-status">WHAT IS DONE — AND WHAT IS NOT</h2>
+              <h2 id="honest-status">What is done — and what is not</h2>
               <p className="muted">
                 Stated plainly, with nothing glossed over.
               </p>
@@ -372,9 +372,8 @@ export default function LandingPage() {
                 <h3>Implemented</h3>
                 <p>
                   JWT auth with roles, flow scoring with explanations, alert
-                  triage, scenario library, sandbox control, live WebSocket
-                  feed, search/filter and CSV export, model registry, rate
-                  limiting.
+                  triage, scenario library, sandbox control, live feed,
+                  search/filter and CSV export, model registry, rate limiting.
                 </p>
               </article>
             </Reveal>
@@ -410,7 +409,7 @@ export default function LandingPage() {
         <Reveal>
           <section className="cta-band" aria-labelledby="cta">
             <div>
-              <h2 id="cta">See the SOC dashboard for yourself</h2>
+              <h2 id="cta">See the dashboard for yourself</h2>
               <p>
                 Open the dashboard to check the live backend status, or read the
                 full project status first. When the backend is down, the

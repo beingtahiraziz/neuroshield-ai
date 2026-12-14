@@ -131,6 +131,27 @@ def test_login_wrong_password_401_and_audit_logged(client, db, admin_user):
     assert entry.target == "admin@example.com"
 
 
+def test_me_with_placeholder_local_email_works(client, db):
+    """Regression: a username-seeded admin's placeholder address
+    (``admin@neuroshield.local``) must not 500 /me — output schemas
+    must not re-validate stored emails with EmailStr."""
+    from app.core.security import hash_password
+    from app.models.user import Role, User
+
+    user = User(
+        email="admin@neuroshield.local",
+        username="admin",
+        password_hash=hash_password("Password123"),
+        role=Role.ADMIN,
+    )
+    db.add(user)
+    db.commit()
+    token = login(client, "admin")
+    resp = client.get("/api/v1/auth/me", headers=auth_headers(token))
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["email"] == "admin@neuroshield.local"
+
+
 def test_login_unknown_email_401(client, db):
     resp = client.post(
         "/api/v1/auth/login",

@@ -1,8 +1,11 @@
 """Detection service — Phase 5.
 
-Wraps ``ml.inference.engine``: loads the trained model lazily, scores flow
-rows, returns verdicts, records scored flows, and creates alerts for
-high-confidence attacks.
+Wraps ``ml.inference.engine`` (sklearn) with a pure-stdlib fallback:
+when numpy / sklearn cannot be imported — or NEUROSHIELD_LIGHT_ENGINE=1
+is set — the light engine (``ml.inference.light_engine``, weights JSON)
+scores instead, with the same output contract. Loads the trained model
+lazily, scores flow rows, returns verdicts, records scored flows, and
+creates alerts for high-confidence attacks.
 
 Hard rules:
 * No model -> :class:`ModelNotAvailableError` (the API layer turns this
@@ -35,7 +38,33 @@ _REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from ml.inference.engine import DetectionEngine, ModelNotLoadedError
+from ml.inference.light_engine import (
+    LightDetectionEngine,
+    LightModelNotLoadedError,
+)
+
+# The sklearn engine needs numpy / joblib / scikit-learn. On Vercel
+# serverless those cannot be installed (250 MB function limit), so the
+# import is optional: when it fails the light engine (pure stdlib,
+# weights JSON) is used instead. The light engine is also forced with
+# NEUROSHIELD_LIGHT_ENGINE=1 — see get_engine().
+try:
+    from ml.inference.engine import DetectionEngine, ModelNotLoadedError
+except Exception as exc:  # noqa: BLE001 - any import failure means "no sklearn here"
+    logger.warning(
+        "sklearn inference engine unavailable (%s); "
+        "falling back to the pure-stdlib light engine",
+        exc,
+    )
+    DetectionEngine = None  # type: ignore[assignment]
+    ModelNotLoadedError = None  # type: ignore[assignment]
+
+# Exceptions meaning "no model loaded" from either engine. Built
+# dynamically because the sklearn one may be None (see above); an
+# empty tuple simply never matches.
+_NOT_LOADED_EXCEPTIONS: tuple[type[BaseException], ...] = tuple(
+    exc for exc in (ModelNotLoadedError, LightModelNotLoadedError) if exc is not None
+)
 
 try:
     from ml.explain import explain_flow as _explain_flow
@@ -65,15 +94,41 @@ class ModelNotAvailableError(RuntimeError):
     """No trained model is available — scoring must fail, never fake."""
 
 
+def _light_engine_forced() -> bool:
+    """NEUROSHIELD_LIGHT_ENGINE=1 forces the pure-stdlib engine (testing /
+    serverless). Read at call time so tests can toggle it per test."""
+    return os.environ.get("NEUROSHIELD_LIGHT_ENGINE", "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
+
+
 def get_engine() -> DetectionEngine:
-    """Lazily load the singleton engine; raise ModelNotAvailableError if absent."""
+    """Lazily load the singleton engine; raise ModelNotAvailableError if absent.
+
+    Engine choice: the sklearn engine first, unless
+    NEUROSHIELD_LIGHT_ENGINE=1 is set or the sklearn engine could not be
+    imported (no numpy / sklearn in this runtime — e.g. Vercel
+    serverless), in which case the pure-stdlib light engine is used.
+    """
     global _engine
     if _engine is None:
-        engine = DetectionEngine()
-        try:
-            engine.load(model="dnn")
-        except FileNotFoundError as exc:
-            raise ModelNotAvailableError(str(exc)) from exc
+        if _light_engine_forced() or DetectionEngine is None:
+            engine = LightDetectionEngine()
+            try:
+                engine.load()
+            except FileNotFoundError as exc:
+                raise ModelNotAvailableError(str(exc)) from exc
+            logger.info("detection engine: light (pure stdlib)")
+        else:
+            engine = DetectionEngine()
+            try:
+                engine.load(model="dnn")
+            except FileNotFoundError as exc:
+                raise ModelNotAvailableError(str(exc)) from exc
+            logger.info("detection engine: sklearn")
         _engine = engine
     return _engine
 
@@ -98,7 +153,21 @@ def explain_scored_flow(features, engine: DetectionEngine) -> dict[str, Any]:
         "top_features": [],
         "note": "no explanation available for this flow",
     }
-    if _explain_flow is None or engine is None or not engine.loaded:
+    if engine is None or not engine.loaded:
+        return dict(empty)
+    if getattr(engine, "is_light", False):
+        # Light engine: first-layer weight magnitude, computed in pure
+        # stdlib — same method ml/explain.py uses for the sklearn MLP.
+        try:
+            explained = engine.explain(features, top_k=5)
+            return {
+                "method": explained.get("explanation_method"),
+                "top_features": explained.get("top_features", []),
+            }
+        except Exception as exc:  # noqa: BLE001 - explanation must never fail scoring
+            logger.warning("light explainability failed for a scored flow (%s)", exc)
+            return dict(empty)
+    if _explain_flow is None:
         return dict(empty)
     try:
         explained = _explain_flow(features, engine=engine, top_k=5)
@@ -146,13 +215,16 @@ def _persist_flow_db(
     try:
         meta = flow_meta or {}
         raw = None
-        if isinstance(features, dict):
+        # Feature keys come from ml.preprocessing when the scientific
+        # stack is present; in light mode (no numpy/sklearn) the
+        # stdlib light engine reads the same canonical schema JSON.
+        try:
             from ml.preprocessing import feature_keys
-
+        except Exception:  # noqa: BLE001 - light runtimes have no ml.preprocessing
+            from ml.inference.light_engine import feature_keys
+        if isinstance(features, dict):
             raw = {k: float(features.get(k, 0.0)) for k in feature_keys()}
         elif isinstance(features, (list, tuple)):
-            from ml.preprocessing import feature_keys
-
             raw = {k: float(v) for k, v in zip(feature_keys(), features)}
         flow = Flow(
             captured_at=datetime.now(UTC),
@@ -270,7 +342,7 @@ def score_flow(
     engine = get_engine()
     try:
         result = engine.score(features)
-    except ModelNotLoadedError as exc:
+    except _NOT_LOADED_EXCEPTIONS as exc:
         raise ModelNotAvailableError(str(exc)) from exc
     flow_id = flow_id or str(uuid.uuid4())
     meta = flow_meta or {}

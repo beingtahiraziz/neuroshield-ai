@@ -21,10 +21,11 @@ jobs:
           # Flat layout: files sit directly in /tmp/project. If the archive
           # instead contains a single top-level folder, use that folder.
           if [ "$(ls -A /tmp/project | wc -l)" = "1" ] && [ -d "/tmp/project/$(ls -A /tmp/project)" ]; then
-            echo "EXTRACT_DIR=/tmp/project/$(ls -A /tmp/project)" >> "$GITHUB_ENV"
+            EXTRACT_DIR="/tmp/project/$(ls -A /tmp/project)"
           else
-            echo "EXTRACT_DIR=/tmp/project" >> "$GITHUB_ENV"
+            EXTRACT_DIR="/tmp/project"
           fi
+          echo "EXTRACT_DIR=$EXTRACT_DIR" >> "$GITHUB_ENV"
           ls -la "$EXTRACT_DIR"
 
       - name: Sync extracted tree onto main

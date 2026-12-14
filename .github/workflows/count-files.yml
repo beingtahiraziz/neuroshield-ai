@@ -1,0 +1,19 @@
+name: Count tracked files
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Count tracked files
+        run: |
+          echo "Tracked files: $(git ls-files | wc -l)"
+          git ls-files | wc -l

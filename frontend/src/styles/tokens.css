@@ -2136,6 +2136,12 @@ input[type="range"] {
   gap: 0.6rem;
   flex: none;
 }
+/* Mobile-only live-status dot: hidden on desktop, shown at <=720px where the
+ * full live-feed line is hidden, so the feed state stays visible. */
+.app-topbar .topbar-dot {
+  display: none;
+  align-items: center;
+}
 .app-topbar .user-chip {
   display: inline-flex;
   align-items: center;
@@ -2307,6 +2313,16 @@ input[type="range"] {
 @media (max-width: 1080px) {
   .app-shell {
     grid-template-columns: minmax(0, 1fr);
+    /* Safety guard: no child may ever widen the page sideways on mobile.
+     * overflow-x: clip (not hidden) creates no scroll container, so the
+     * sticky topbar keeps working; the off-canvas sidebar is fixed and
+     * viewport-relative, so the drawer keeps working too. */
+    min-width: 0;
+    overflow-x: clip;
+  }
+  .app-main {
+    min-width: 0;
+    overflow-x: clip;
   }
   .app-sidebar {
     position: fixed;
@@ -2352,12 +2368,30 @@ input[type="range"] {
   .app-topbar {
     padding: 0 1rem;
     gap: 0.6rem;
+    /* The row must fit 390px: toggle + truncating title + compact actions.
+     * The "Phase 5" tag and the long live-feed line are hidden here; the
+     * feed status survives as a single dot so the state stays visible. */
+    min-width: 0;
   }
   .app-topbar h1 {
     font-size: 0.95rem;
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .app-topbar .topbar-tag {
+    display: none;
   }
   .app-topbar .topbar-live {
     display: none;
+  }
+  .app-topbar .topbar-dot {
+    display: inline-flex;
+    flex: none;
+  }
+  .app-topbar .topbar-actions {
+    gap: 0.5rem;
   }
   .app-topbar .user-chip {
     display: none;
@@ -2388,9 +2422,13 @@ input[type="range"] {
   .kpi-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+  .app-topbar {
+    padding: 0 0.75rem;
+    gap: 0.5rem;
+  }
   .app-topbar .topbar-actions .btn {
-    padding: 0.45rem 0.7rem;
-    font-size: 0.82rem;
+    padding: 0.45rem 0.6rem;
+    font-size: 0.8rem;
   }
   .hero-actions .btn {
     width: 100%;

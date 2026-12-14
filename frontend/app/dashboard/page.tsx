@@ -476,6 +476,21 @@ export default function DashboardPage() {
               <span />
             </span>
           </button>
+          <span
+            className="topbar-dot"
+            role="status"
+            aria-label={
+              liveStatus === "connected"
+                ? "Live feed connected"
+                : "Live feed offline — sign in to connect"
+            }
+            title={liveLabel}
+          >
+            <span
+              className={`status-dot ${liveStatus === "connected" ? "live" : "down"}`}
+              aria-hidden="true"
+            />
+          </span>
           <h1>SOC Dashboard</h1>
           <span className="topbar-tag">Phase 5</span>
           <span className="topbar-live">

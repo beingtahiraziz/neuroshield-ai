@@ -1,0 +1,51 @@
+name: Extract project archive
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+
+      - name: Extract staging archive
+        run: |
+          rm -rf /tmp/project
+          mkdir -p /tmp/project
+          unzip -o neuroshield-ai-export.zip -d /tmp/project
+          # Flat layout: files sit directly in /tmp/project. If the archive
+          # instead contains a single top-level folder, use that folder.
+          if [ "$(ls -A /tmp/project | wc -l)" = "1" ] && [ -d "/tmp/project/$(ls -A /tmp/project)" ]; then
+            echo "EXTRACT_DIR=/tmp/project/$(ls -A /tmp/project)" >> "$GITHUB_ENV"
+          else
+            echo "EXTRACT_DIR=/tmp/project" >> "$GITHUB_ENV"
+          fi
+          ls -la "$EXTRACT_DIR"
+
+      - name: Sync extracted tree onto main
+        run: |
+          rsync -a --delete \
+            --exclude='.git' \
+            --exclude='.github/workflows' \
+            --exclude='.gitignore' \
+            --exclude='neuroshield-ai-export.zip' \
+            "$EXTRACT_DIR"/ ./
+          rm -f neuroshield-ai-export.zip
+          git status --short | head -n 100
+
+      - name: Commit and push
+        run: |
+          git config user.name "beingtahiraziz"
+          git config user.email "beingtahiraziz@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "Flaky-test fix: make tampered-JWT test deterministic - flip a signature byte instead of trailing base64url chars (backend/tests/unit/test_auth.py)"
+          git push

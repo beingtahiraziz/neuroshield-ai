@@ -1,10 +1,11 @@
 // Dashboard sidebar navigation — inline SVG icons, active states, and a
 // mobile overlay drawer (the shell adds the backdrop and the open class).
 //
-// Links are anchors into the single dashboard page (#overview, #flows,
-// #alerts, #scenarios, #sandbox); About is a real page. Nothing here
-// invents data: the only badge is the honest count of attack generators
-// that report as unavailable.
+// Links are real routes under /dashboard (Overview, Flows, Alerts,
+// Scenarios, Sandbox), so each page is a page — not an anchor into one
+// long page. About and Home are real pages too. Nothing here invents
+// data: the only badge is the honest count of attack generators that
+// report as unavailable.
 
 "use client";
 
@@ -140,11 +141,11 @@ const ICONS: Record<DashboardSection, React.ReactNode> = {
 };
 
 const SECTIONS: { id: DashboardSection; label: string; href: string }[] = [
-  { id: "overview", label: "Overview", href: "#overview" },
-  { id: "flows", label: "Flows", href: "#flows" },
-  { id: "alerts", label: "Alerts", href: "#alerts" },
-  { id: "scenarios", label: "Scenarios", href: "#scenarios" },
-  { id: "sandbox", label: "Sandbox", href: "#sandbox" },
+  { id: "overview", label: "Overview", href: "/dashboard" },
+  { id: "flows", label: "Flows", href: "/dashboard/flows" },
+  { id: "alerts", label: "Alerts", href: "/dashboard/alerts" },
+  { id: "scenarios", label: "Scenarios", href: "/dashboard/scenarios" },
+  { id: "sandbox", label: "Sandbox", href: "/dashboard/sandbox" },
 ];
 
 export function Sidebar({
@@ -153,7 +154,9 @@ export function Sidebar({
   backendOffline,
 }: {
   active: DashboardSection;
-  onNavigate: (section: DashboardSection) => void;
+  /** Called when a link is tapped — the shell uses it to close the
+   *  mobile drawer. Navigation itself is the Link's real href. */
+  onNavigate?: () => void;
   /** Real backend state from the dashboard's /health probe. When the
    *  dashboard has not probed yet the block is omitted entirely. */
   backendOffline?: boolean;
@@ -193,16 +196,16 @@ export function Sidebar({
         <p className="side-group-label">Monitor</p>
         <div className="side-nav">
           {SECTIONS.slice(0, 3).map((item) => (
-            <a
+            <Link
               key={item.id}
               href={item.href}
-              aria-current={active === item.id ? "true" : undefined}
+              aria-current={active === item.id ? "page" : undefined}
               className={active === item.id ? "active" : undefined}
-              onClick={() => onNavigate(item.id)}
+              onClick={onNavigate}
             >
               {ICONS[item.id]}
               {item.label}
-            </a>
+            </Link>
           ))}
         </div>
         <p className="side-group-label" style={{ marginTop: "1.25rem" }}>
@@ -210,12 +213,12 @@ export function Sidebar({
         </p>
         <div className="side-nav">
           {SECTIONS.slice(3).map((item) => (
-            <a
+            <Link
               key={item.id}
               href={item.href}
-              aria-current={active === item.id ? "true" : undefined}
+              aria-current={active === item.id ? "page" : undefined}
               className={active === item.id ? "active" : undefined}
-              onClick={() => onNavigate(item.id)}
+              onClick={onNavigate}
             >
               {ICONS[item.id]}
               {item.label}
@@ -227,14 +230,14 @@ export function Sidebar({
                   3 unavailable
                 </span>
               ) : null}
-            </a>
+            </Link>
           ))}
         </div>
         <p className="side-group-label" style={{ marginTop: "1.25rem" }}>
           Product
         </p>
         <div className="side-nav">
-          <a href="/about">
+          <Link href="/about" onClick={onNavigate}>
             <svg
               width="18"
               height="18"
@@ -258,8 +261,8 @@ export function Sidebar({
               <circle cx="12" cy="7.5" r="1" fill="currentColor" />
             </svg>
             About
-          </a>
-          <a href="/">
+          </Link>
+          <Link href="/" onClick={onNavigate}>
             <svg
               width="18"
               height="18"
@@ -276,7 +279,7 @@ export function Sidebar({
               />
             </svg>
             Home
-          </a>
+          </Link>
         </div>
       </nav>
       <div className="side-foot">

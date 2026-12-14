@@ -36,7 +36,11 @@ export interface User {
 }
 
 export interface LoginRequest {
-  email: string;
+  /** Email OR username — the backend looks the user up by either.
+   *  Sent exactly as typed; there is no client-side email-format
+   *  validation on this field, so a username like @Tahir123 passes
+   *  through as-is. */
+  identifier: string;
   password: string;
 }
 

@@ -2,6 +2,11 @@
 // The backend implements JWT auth (Phase 5); failures here are wrong
 // credentials or an unreachable backend, shown as an error state on this
 // page — nothing is faked.
+//
+// The identifier is an email OR a username (e.g. @Tahir123): the backend
+// looks the user up by either, so the field carries no email-format
+// validation and the value is posted as-is in { identifier, password }.
+// No credentials are prefilled, hardcoded or stored anywhere here.
 
 "use client";
 
@@ -13,7 +18,7 @@ import { Button } from "@/components/ui/Button";
 export default function LoginPage() {
   const { user, loading, error, login, clearError } = useAuth();
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -24,7 +29,7 @@ export default function LoginPage() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    const ok = await login(email.trim(), password);
+    const ok = await login(identifier.trim(), password);
     setSubmitting(false);
     if (ok) router.replace("/dashboard");
   };
@@ -88,14 +93,15 @@ export default function LoginPage() {
           ) : null}
           <form className="form" onSubmit={(e) => void submit(e)}>
             <label>
-              Email
+              Email or username
               <input
-                type="email"
-                autoComplete="email"
+                type="text"
+                autoComplete="username"
+                placeholder="@Tahir123 or you@example.com"
                 required
-                value={email}
+                value={identifier}
                 onChange={(e) => {
-                  setEmail(e.target.value);
+                  setIdentifier(e.target.value);
                   clearError();
                 }}
               />
@@ -118,6 +124,7 @@ export default function LoginPage() {
             </Button>
           </form>
           <p className="muted">
+            Sign in with your email address or your username — either works.
             Sign-in works only when the FastAPI backend is hosted and reachable
             — the JWT auth endpoint is implemented in the backend. Right now the
             backend is not hosted, so sign-in will fail with a connection error,

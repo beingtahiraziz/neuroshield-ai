@@ -15,7 +15,7 @@ const SEVERITY_COLORS: Record<string, string> = {
   critical: "#ff263f",
   high: "#e50924",
   medium: "#f59e0b",
-  low: "#71717a",
+  low: "#8a8a92",
 };
 
 const SEVERITY_LABELS: Record<string, string> = {
@@ -52,8 +52,8 @@ export function SeverityDonut({ alerts }: { alerts: Alert[] }) {
                 name,
               ]}
               contentStyle={{
-                background: "#15171d",
-                border: "1px solid #292b34",
+                background: "#0a0a0b",
+                border: "1px solid #1e1e20",
                 borderRadius: "8px",
                 color: "#f5f5f7",
                 fontFamily: "JetBrains Mono, monospace",

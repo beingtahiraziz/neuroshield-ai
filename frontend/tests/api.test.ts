@@ -77,14 +77,14 @@ describe("ApiError", () => {
 });
 
 describe("login", () => {
-  it("POSTs credentials to /api/v1/auth/login and returns the token", async () => {
+  it("POSTs { identifier, password } to /api/v1/auth/login and returns the token", async () => {
     const fetchMock = mockFetch(200, {
       access_token: "tok-123",
       token_type: "bearer",
     });
     vi.stubGlobal("fetch", fetchMock);
     const token = await login({
-      email: "admin@example.com",
+      identifier: "admin@example.com",
       password: "secret",
     });
     expect(token).toEqual({ access_token: "tok-123", token_type: "bearer" });
@@ -93,7 +93,26 @@ describe("login", () => {
       expect.objectContaining({
         method: "POST",
         body: JSON.stringify({
-          email: "admin@example.com",
+          identifier: "admin@example.com",
+          password: "secret",
+        }),
+      }),
+    );
+  });
+
+  it("sends a username identifier as-is, with no email-format requirement", async () => {
+    const fetchMock = mockFetch(200, {
+      access_token: "tok-456",
+      token_type: "bearer",
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    await login({ identifier: "@Tahir123", password: "secret" });
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${TEST_API_URL}/api/v1/auth/login`,
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({
+          identifier: "@Tahir123",
           password: "secret",
         }),
       }),

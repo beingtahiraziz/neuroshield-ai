@@ -57,23 +57,23 @@ export default function AboutPage() {
           {[
             {
               tag: "SANDBOX",
-              title: "Generate red-team traffic, safely",
-              text: "Nmap, Scapy and tcpreplay traffic is generated inside a Docker sandbox only — an isolated internal network, behind a safety gate on every attack launch.",
+              title: "Start the sandbox",
+              text: "Press Start sandbox on the Sandbox page. A Docker-isolated vulnerable web server comes up on its own internal network — attacks run only inside it, never against real systems, behind a safety gate on every launch.",
             },
             {
               tag: "DETECTION",
-              title: "Classify every flow",
-              text: "CICFlowMeter extracts 78 flow features and a neural network classifies each one, with a per-flow explanation of the features behind the verdict.",
+              title: "Launch a scenario",
+              text: "Pick PortScan on the Scenarios page, set intensity and duration, and confirm. CICFlowMeter turns the captured traffic into 78 flow features and the neural network classifies each one, with a per-flow explanation of the features behind the verdict.",
             },
             {
               tag: "SOC",
-              title: "Watch it live",
-              text: "Verdicts, alerts and detection metrics stream to the SOC dashboard over FastAPI and WebSocket, with alert triage, search/filter and CSV export.",
+              title: "Watch the verdicts live",
+              text: "Open Flows and watch each verdict arrive in the live feed as it is scored. Then open Alerts and acknowledge or resolve what the model flagged — with search, filter and CSV export.",
             },
             {
               tag: "ROLES",
-              title: "Control who can do what",
-              text: "Admin, Instructor and Trainee roles with JWT authentication — attack launches are restricted, and every launch is audit-logged.",
+              title: "Sign in with your role",
+              text: "Admin, Instructor or Trainee — sign in with your email or username. Attack launches are restricted to operators, and every launch is audit-logged on the backend.",
             },
           ].map((card, i) => (
             <Reveal key={card.title} delay={(i % 3) * 90}>

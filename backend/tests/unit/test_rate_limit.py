@@ -38,11 +38,12 @@ def test_login_rate_limited_after_small_limit(client, db, admin_user, monkeypatc
     for _ in range(2):
         r = client.post(
             "/api/v1/auth/login",
-            json={"email": "admin@example.com", "password": "wrong"},
+            json={"identifier": "admin@example.com", "password": "wrong"},
         )
         assert r.status_code == 401
     r = client.post(
-        "/api/v1/auth/login", json={"email": "admin@example.com", "password": "wrong"}
+        "/api/v1/auth/login",
+        json={"identifier": "admin@example.com", "password": "wrong"},
     )
     assert r.status_code == 429, r.text
     assert r.headers.get("Retry-After")

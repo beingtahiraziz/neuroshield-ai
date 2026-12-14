@@ -10,6 +10,7 @@
 """
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.core.audit import log_audit
@@ -35,15 +36,24 @@ _CurrentUser = Depends(get_current_user)
     dependencies=[Depends(rate_limit("auth_login"))],
 )
 def login(payload: LoginRequest, db: Session = _Db) -> TokenResponse:
-    """Authenticate with email + password; return a JWT access token."""
-    user = db.query(User).filter(User.email == payload.email).first()
+    """Authenticate with email or username + password; return a JWT token."""
+    user = (
+        db.query(User)
+        .filter(
+            or_(
+                User.email == payload.identifier,
+                User.username == payload.identifier,
+            )
+        )
+        .first()
+    )
     if user is None or not verify_password(payload.password, user.password_hash):
-        # Same response either way: do not leak whether the email exists.
-        log_audit(db, action="login_failed", actor_id=None, target=payload.email)
+        # Same response either way: do not leak whether the identifier exists.
+        log_audit(db, action="login_failed", actor_id=None, target=payload.identifier)
         db.commit()
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect email or password",
+            detail="Incorrect email/username or password",
         )
     log_audit(db, action="login_success", actor_id=user.id, target=user.email)
     db.commit()
@@ -65,8 +75,16 @@ def register(
             status_code=status.HTTP_409_CONFLICT,
             detail="A user with this email already exists",
         )
+    if payload.username is not None:
+        clash = db.query(User).filter(User.username == payload.username).first()
+        if clash is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="A user with this username already exists",
+            )
     user = User(
         email=payload.email,
+        username=payload.username,
         password_hash=hash_password(payload.password),
         role=payload.role,
     )

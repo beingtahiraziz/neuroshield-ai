@@ -1,0 +1,34 @@
+# NeuroShield AI — Render blueprint (free tier)
+# Deploy from the Render dashboard: New + -> Blueprint -> pick the
+# beingtahiraziz/neuroshield-ai repo. Render reads this file and creates
+# the web service. No database is provisioned on purpose: the backend
+# falls back to SQLite (see backend/app/config.py), which keeps the free
+# tier free forever — but the SQLite file lives on Render's ephemeral
+# disk, so users/flows/alerts do NOT survive a redeploy or a restart.
+# That is fine for the FYP demo; a free Postgres (expires after 30 days)
+# can be added later by setting DATABASE_URL.
+services:
+  - type: web
+    name: neuroshield-backend
+    runtime: docker
+    dockerfilePath: ./infrastructure/docker/backend.Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      # Secret key for JWT signing — Render generates a random value.
+      - key: SECRET_KEY
+        generateValue: true
+      # First admin account — Render asks for these when you apply the
+      # blueprint. Pick a real email and a strong password; these are the
+      # credentials you sign in with on the dashboard. Sign-in accepts
+      # the email OR the username handle.
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Allow the Vercel frontend to call this API from the browser.
+      - key: CORS_ORIGINS
+        value: https://neuroshield-ai-tahir-1da1.vercel.app

@@ -31,7 +31,7 @@ interface AuthContextValue {
   loading: boolean;
   /** Last login error message, or null. */
   error: string | null;
-  login: (email: string, password: string) => Promise<boolean>;
+  login: (identifier: string, password: string) => Promise<boolean>;
   logout: () => void;
   clearError: () => void;
 }
@@ -69,10 +69,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback(
-    async (email: string, password: string): Promise<boolean> => {
+    async (identifier: string, password: string): Promise<boolean> => {
       setError(null);
       try {
-        await apiLogin({ email, password });
+        await apiLogin({ identifier, password });
         const me = await getMe();
         setUser(me);
         return true;

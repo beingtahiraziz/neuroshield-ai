@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     # credentials in code. The seeded account has role "admin".
     admin_email: str | None = None
     admin_password: str | None = None
+    # Optional handle for the seeded admin (e.g. "@Tahir123") — sign-in
+    # accepts the email OR the username.
+    admin_username: str | None = None
 
     class Config:
         env_file = ".env"

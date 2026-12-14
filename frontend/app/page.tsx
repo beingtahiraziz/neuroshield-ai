@@ -210,18 +210,18 @@ const FEATURES = [
 const PIPELINE = [
   {
     num: "STEP 01",
-    title: "Sandbox",
-    text: "A Docker-isolated vulnerable web server. Port scan is available now; SYN flood, brute force and packet injection report as unavailable — their generators were never implemented and generate no traffic.",
+    title: "Start the sandbox",
+    text: "Open the dashboard, go to Sandbox and press Start sandbox. You will see “Sandbox: running”. The port scan is the scenario that runs; SYN flood, brute force and packet injection are labelled unavailable — their generators were never implemented and generate no traffic.",
   },
   {
     num: "STEP 02",
-    title: "Detection",
-    text: "CICFlowMeter extracts 78 flow features and the neural network classifies each flow. The current model trains on labelled synthetic flows; retraining on CICIDS2017 is planned.",
+    title: "Launch the attack",
+    text: "Go to Scenarios, pick PortScan, set intensity and duration, press Start attack and confirm. CICFlowMeter turns the captured traffic into 78 flow features and the neural network classifies each flow. The current model trains on labelled synthetic flows; retraining on CICIDS2017 is planned.",
   },
   {
     num: "STEP 03",
-    title: "SOC dashboard",
-    text: "FastAPI and WebSocket stream live verdicts, alerts and metrics to this dashboard, where analysts triage what the model found.",
+    title: "Watch and triage",
+    text: "Open Flows and watch verdicts arrive live in the feed, then open Alerts and press Acknowledge or Resolve on what the model flagged. Every triage applies only after the API confirms it.",
   },
 ] as const;
 

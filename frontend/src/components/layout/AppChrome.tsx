@@ -11,7 +11,7 @@ import { Footer } from "@/components/layout/Footer";
 
 export function AppChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const isDashboard = pathname === "/dashboard";
+  const isDashboard = pathname?.startsWith("/dashboard") ?? false;
   return (
     <>
       {isDashboard ? null : <Header />}

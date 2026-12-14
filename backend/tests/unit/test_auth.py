@@ -111,6 +111,7 @@ def test_login_success_returns_token_and_me_works(client, db, admin_user):
     assert resp.json() == {
         "id": admin_user.id,
         "email": "admin@example.com",
+        "username": None,
         "role": "admin",
     }
     # Successful login is audit-logged.
@@ -122,7 +123,7 @@ def test_login_success_returns_token_and_me_works(client, db, admin_user):
 def test_login_wrong_password_401_and_audit_logged(client, db, admin_user):
     resp = client.post(
         "/api/v1/auth/login",
-        json={"email": "admin@example.com", "password": "WrongPassword1"},
+        json={"identifier": "admin@example.com", "password": "WrongPassword1"},
     )
     assert resp.status_code == 401
     entry = db.query(AuditLog).filter_by(action="login_failed").one()
@@ -133,10 +134,39 @@ def test_login_wrong_password_401_and_audit_logged(client, db, admin_user):
 def test_login_unknown_email_401(client, db):
     resp = client.post(
         "/api/v1/auth/login",
-        json={"email": "nobody@example.com", "password": "Whatever123"},
+        json={"identifier": "nobody@example.com", "password": "Whatever123"},
     )
     assert resp.status_code == 401
     assert db.query(AuditLog).filter_by(action="login_failed").count() == 1
+
+
+def test_login_by_username_works(client, db):
+    """Sign-in accepts a username handle as well as an email."""
+    from app.core.security import hash_password
+    from app.models.user import Role, User
+
+    user = User(
+        email="handle@example.com",
+        username="@Tahir123",
+        password_hash=hash_password("Password123"),
+        role=Role.ADMIN,
+    )
+    db.add(user)
+    db.commit()
+    token = login(client, "@Tahir123")
+    assert token
+    resp = client.get("/api/v1/auth/me", headers=auth_headers(token))
+    assert resp.status_code == 200
+    assert resp.json()["username"] == "@Tahir123"
+    assert resp.json()["email"] == "handle@example.com"
+
+
+def test_login_unknown_username_401(client, db):
+    resp = client.post(
+        "/api/v1/auth/login",
+        json={"identifier": "@nobody", "password": "Whatever123"},
+    )
+    assert resp.status_code == 401
 
 
 def test_me_without_token_401(client):

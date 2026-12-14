@@ -1,22 +1,23 @@
-/* Elite design system — BLACK + DEEP RED + WHITE (master prompt).
- * Background #08090C, card #15171D, elevated #1C1E26, red #E50924 /
- * bright #FF263F, border #292B34, text #F5F5F7, secondary #A1A1AA,
- * muted #71717A, success #22C55E, warning #F59E0B, critical #FF263F.
- * Red is used strategically (threats, active nav, primary actions,
- * alerts) — never as a whole-surface fill. */
+/* Pure black + confident red (redesign).
+ * Background #000000, panels #0A0A0B / #101012, elevated #1A1A1C,
+ * red #E50924 / bright #FF263F, border #1E1E20, text #F5F5F7,
+ * secondary #C7C7CE, muted #A8A8B0, success #22C55E, warning #F59E0B,
+ * critical #FF263F. Depth comes from layered surfaces and hairline
+ * borders, not gradients or glow: red is used with intent (threats,
+ * active nav, primary actions, key numbers) — never as a wash. */
 :root {
-  --bg: #08090c;
-  --surface: #15171d;
-  --surface-2: #1c1e26;
-  --surface-3: #232833;
+  --bg: #000000;
+  --surface: #0a0a0b;
+  --surface-2: #101012;
+  --surface-3: #1a1a1c;
   --accent: #e50924;
   --accent-bright: #ff263f;
   --accent-dark: #8b0000;
   --text: #f5f5f7;
-  --text-2: #a1a1aa;
-  --muted: #a1a1aa;
-  --text-3: #71717a;
-  --border: #292b34;
+  --text-2: #c7c7ce;
+  --muted: #a8a8b0;
+  --text-3: #8a8a92;
+  --border: #1e1e20;
   --ok: #22c55e;
   --warn: #f59e0b;
   --critical: #ff263f;
@@ -32,7 +33,7 @@
   );
   --font-sans: var(
     --font-sans-next,
-    "Inter",
+    "Outfit",
     system-ui,
     -apple-system,
     "Segoe UI",
@@ -61,9 +62,9 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
 }
-/* Headings: Space Grotesk. Interface: Inter. Buttons use the interface
- * font at semibold weight — monospace is reserved for technical labels,
- * status, metrics, logs and terminal output. */
+/* Headings: Space Grotesk, larger and tighter. Body, labels, buttons,
+ * tables and cards: Outfit. Monospace is reserved for technical
+ * strings — IPs, logs, IDs, metrics, terminal output. */
 h1,
 h2,
 h3 {
@@ -197,8 +198,8 @@ a {
 .header nav a {
   color: var(--muted);
   text-decoration: none;
-  font-family: var(--font-mono);
   font-size: 0.9rem;
+  font-weight: 500;
 }
 .header nav a:hover {
   color: var(--text);
@@ -209,7 +210,6 @@ a {
 .header .who {
   color: var(--muted);
   font-size: 0.85rem;
-  font-family: var(--font-mono);
 }
 .form {
   display: flex;
@@ -221,8 +221,8 @@ a {
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 .form input,
 .form select {
@@ -231,7 +231,6 @@ a {
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 0.6rem;
-  font-family: var(--font-mono);
 }
 .form input:focus,
 .form select:focus {
@@ -251,7 +250,6 @@ a {
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 0.45rem 0.6rem;
-  font-family: var(--font-mono);
 }
 .table-wrap {
   overflow-x: auto;
@@ -269,9 +267,11 @@ table.data td {
   white-space: nowrap;
 }
 table.data th {
-  font-family: var(--font-mono);
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 table.data td.mono,
 table.data th.mono {
@@ -281,8 +281,8 @@ table.data th.mono {
   display: inline-block;
   padding: 0.1rem 0.5rem;
   border-radius: 4px;
-  font-family: var(--font-mono);
   font-size: 0.8rem;
+  font-weight: 600;
   border: 1px solid var(--border);
 }
 .badge-attack {
@@ -390,8 +390,8 @@ table.data th.mono {
   justify-content: space-between;
 }
 .footer h3 {
-  font-family: var(--font-mono);
   font-size: 0.85rem;
+  font-weight: 600;
   letter-spacing: 0.08em;
   margin: 0 0 0.5rem;
 }
@@ -407,7 +407,6 @@ table.data th.mono {
 .footer nav a {
   color: var(--muted);
   text-decoration: none;
-  font-family: var(--font-mono);
   font-size: 0.85rem;
 }
 .footer nav a:hover {
@@ -425,8 +424,8 @@ table.data th.mono {
   margin: 3rem 0;
 }
 .section > h2 {
-  font-size: 1.25rem;
-  letter-spacing: 0.06em;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  letter-spacing: -0.01em;
   margin-bottom: 0.25rem;
 }
 .section > p {
@@ -444,17 +443,17 @@ table.data th.mono {
   border-bottom: 1px solid var(--border);
 }
 .hero-eyebrow {
-  font-family: var(--font-mono);
   font-size: 0.8rem;
+  font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--accent);
   margin: 0 0 1rem;
 }
 .hero h1 {
-  font-size: clamp(2rem, 6vw, 3.25rem);
-  line-height: 1.05;
-  letter-spacing: 0.02em;
+  font-size: clamp(2.75rem, 6.5vw, 4.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
   margin: 0 0 1rem;
 }
 .hero h1 .accent {
@@ -473,8 +472,7 @@ table.data th.mono {
   text-decoration: none;
 }
 .hero-note {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
 }
 
 /* --- Status pill ---------------------------------------------------------- */
@@ -486,8 +484,8 @@ table.data th.mono {
   background: var(--surface);
   border-radius: 999px;
   padding: 0.4rem 0.9rem;
-  font-family: var(--font-mono);
   font-size: 0.85rem;
+  font-weight: 500;
   margin: 0.5rem 0;
   max-width: 100%;
 }
@@ -538,8 +536,7 @@ table.data th.mono {
   letter-spacing: 0.12em;
 }
 .pipeline-step h3 {
-  font-family: var(--font-mono);
-  font-size: 1rem;
+  font-size: 1.15rem;
   margin: 0.4rem 0 0.5rem;
 }
 .pipeline-step p {
@@ -569,8 +566,7 @@ table.data th.mono {
   padding: 1.25rem;
 }
 .feature-card h3 {
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
+  font-size: 1.05rem;
   margin: 0 0 0.5rem;
 }
 .feature-card p {
@@ -580,8 +576,8 @@ table.data th.mono {
 }
 .feature-card .tag {
   display: inline-block;
-  font-family: var(--font-mono);
   font-size: 0.75rem;
+  font-weight: 600;
   letter-spacing: 0.1em;
   color: var(--accent);
   margin-bottom: 0.5rem;
@@ -702,8 +698,8 @@ select:focus-visible {
   --dur-slow: 700ms;
   --ease-out: cubic-bezier(0.22, 0.9, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --surface-2: #1b1b1b;
-  --surface-3: #222;
+  --surface-2: #101012;
+  --surface-3: #1a1a1c;
   --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.45);
   --radius-lg: 12px;
 }
@@ -880,7 +876,7 @@ html.anim-on .reveal.is-visible {
 /* --- Header: active link, mobile menu ------------------------------------ */
 .header {
   backdrop-filter: blur(10px);
-  background: rgba(20, 20, 20, 0.88);
+  background: rgba(0, 0, 0, 0.88);
 }
 .header nav a {
   padding: 0.35rem 0.55rem;
@@ -940,8 +936,8 @@ html.anim-on .reveal.is-visible {
   margin-bottom: 1.5rem;
 }
 .section-eyebrow {
-  font-family: var(--font-mono);
   font-size: 0.78rem;
+  font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--accent);
@@ -967,9 +963,9 @@ html.anim-on .reveal.is-visible {
   margin-bottom: 1rem;
 }
 .hero-copy h1 {
-  font-size: clamp(2.1rem, 5.2vw, 3.4rem);
-  line-height: 1.04;
-  letter-spacing: 0.01em;
+  font-size: clamp(2.75rem, 6.5vw, 4.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
   margin: 0 0 1.1rem;
 }
 .hero-copy h1 .accent {
@@ -985,8 +981,8 @@ html.anim-on .reveal.is-visible {
   margin: 1.25rem 0 0;
   padding: 0;
   list-style: none;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 500;
   color: var(--muted);
 }
 .hero-meta li::before {
@@ -996,7 +992,7 @@ html.anim-on .reveal.is-visible {
 
 /* --- Terminal illustration panel (design illustration, NOT live data) ----- */
 .terminal {
-  background: #0b0c10;
+  background: #050506;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
@@ -1148,8 +1144,7 @@ html.anim-on .reveal.is-visible {
   box-shadow: var(--shadow-card);
 }
 .status-card h3 {
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
+  font-size: 1rem;
   margin: 0.5rem 0;
 }
 .status-card p {
@@ -1235,8 +1230,8 @@ html.anim-on .reveal.is-visible {
   list-style: none;
 }
 .chip-row li {
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: 0.85rem;
+  font-weight: 500;
   border: 1px solid var(--border);
   background: var(--surface);
   border-radius: 999px;
@@ -1269,13 +1264,12 @@ html.anim-on .reveal.is-visible {
   box-shadow: var(--shadow-card);
 }
 .team-card h3 {
-  font-family: var(--font-mono);
-  font-size: 1rem;
+  font-size: 1.05rem;
   margin: 0 0 0.25rem;
 }
 .team-card .role {
-  font-family: var(--font-mono);
   font-size: 0.8rem;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent);
@@ -1295,8 +1289,7 @@ html.anim-on .reveal.is-visible {
   border: 1px solid var(--border);
   border-left: 3px solid var(--accent);
   border-radius: var(--radius-lg);
-  background: linear-gradient(120deg, rgba(229, 9, 36, 0.12), transparent 55%),
-    var(--surface);
+  background: var(--surface);
   display: flex;
   flex-wrap: wrap;
   gap: 1rem 2rem;
@@ -1304,7 +1297,8 @@ html.anim-on .reveal.is-visible {
   justify-content: space-between;
 }
 .cta-band h2 {
-  font-size: 1.25rem;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  letter-spacing: -0.01em;
   margin: 0 0 0.4rem;
 }
 .cta-band p {
@@ -1355,7 +1349,7 @@ html.anim-on .reveal.is-visible {
   overflow: hidden;
 }
 .metric strong {
-  font-size: 1.75rem;
+  font-size: 2rem;
 }
 .metric-bar {
   display: block;
@@ -1444,8 +1438,7 @@ html.anim-on .reveal.is-visible {
 }
 .auth-brand p {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   color: var(--muted);
 }
 .auth-card {
@@ -1468,8 +1461,7 @@ html.anim-on .reveal.is-visible {
   margin: 1.75rem auto 0;
   padding-top: 1rem;
   border-top: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   letter-spacing: 0.06em;
   color: var(--muted);
   display: flex;
@@ -1535,7 +1527,7 @@ html.anim-on .reveal.is-visible {
     padding: 1rem 0.85rem;
   }
   .hero-copy h1 {
-    font-size: 1.9rem;
+    font-size: 2.2rem;
   }
   .hero-actions .btn {
     width: 100%;
@@ -1667,8 +1659,8 @@ html.anim-on .reveal.is-visible {
   --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.55);
   --sidebar-w: 248px;
   --topbar-h: 60px;
-  --text-2: #a1a1aa;
-  --text-3: #71717a;
+  --text-2: #c7c7ce;
+  --text-3: #8a8a92;
 }
 
 html {
@@ -1722,8 +1714,8 @@ h2 {
   color: var(--muted);
 }
 .card-action {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 500;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -1773,8 +1765,8 @@ input[type="range"] {
 .header {
   height: 60px;
   padding: 0 1.25rem;
-  background: rgba(12, 12, 12, 0.9);
-  border-bottom: 1px solid #1f1f1f;
+  background: rgba(0, 0, 0, 0.9);
+  border-bottom: 1px solid #1e1e20;
 }
 .header .brand {
   font-size: 0.95rem;
@@ -1788,20 +1780,11 @@ input[type="range"] {
 .hero-grid {
   padding: 4.5rem 0 3.5rem;
   gap: 3rem;
-  background: radial-gradient(
-      640px 320px at 85% -10%,
-      rgba(229, 9, 36, 0.09),
-      transparent 70%
-    ),
-    radial-gradient(
-      480px 260px at -5% 110%,
-      rgba(229, 9, 36, 0.05),
-      transparent 70%
-    );
 }
 .hero-copy h1 {
-  font-size: clamp(2.4rem, 5.6vw, 3.9rem);
+  font-size: clamp(2.75rem, 6.5vw, 4.75rem);
   line-height: 1.02;
+  letter-spacing: -0.03em;
 }
 .hero-copy .lead {
   font-size: 1.15rem;
@@ -1812,8 +1795,8 @@ input[type="range"] {
   margin: 4rem 0;
 }
 .section-head h2 {
-  font-size: 1.5rem;
-  letter-spacing: 0.04em;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  letter-spacing: -0.01em;
 }
 .section-head p {
   font-size: 1rem;
@@ -1852,8 +1835,8 @@ input[type="range"] {
 .stat-cell .stat-label {
   display: block;
   margin-top: 0.55rem;
-  font-family: var(--font-mono);
   font-size: 0.82rem;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -1908,15 +1891,11 @@ input[type="range"] {
   padding: 3rem 0 2.5rem;
   border-bottom: 1px solid var(--border);
   margin-bottom: 0.5rem;
-  background: radial-gradient(
-    560px 260px at 90% -20%,
-    rgba(229, 9, 36, 0.08),
-    transparent 70%
-  );
 }
 .about-hero h1 {
-  font-size: clamp(2rem, 4.5vw, 2.9rem);
-  line-height: 1.06;
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
   margin: 0 0 1rem;
 }
 .about-hero .lead {
@@ -1942,8 +1921,9 @@ input[type="range"] {
   margin-bottom: 1.25rem;
 }
 .auth-side h1 {
-  font-size: clamp(1.9rem, 3.6vw, 2.6rem);
-  line-height: 1.08;
+  font-size: clamp(2rem, 3.8vw, 2.9rem);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
   margin: 0 0 1rem;
 }
 .auth-side h1 .accent {
@@ -1998,7 +1978,7 @@ input[type="range"] {
   top: 0;
   height: 100vh;
   overflow-y: auto;
-  background: #0b0c10;
+  background: #050506;
   border-right: 1px solid var(--border);
   padding: 1.25rem 0.9rem;
   display: flex;
@@ -2020,8 +2000,8 @@ input[type="range"] {
   text-decoration: none;
 }
 .side-group-label {
-  font-family: var(--font-mono);
   font-size: 0.7rem;
+  font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--text-3);
@@ -2069,8 +2049,8 @@ input[type="range"] {
 }
 .side-nav a .side-badge {
   margin-left: auto;
-  font-family: var(--font-mono);
   font-size: 0.7rem;
+  font-weight: 600;
   color: var(--warn);
   border: 1px solid var(--warn);
   border-radius: 999px;
@@ -2086,8 +2066,7 @@ input[type="range"] {
 }
 .side-foot .who {
   color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   overflow-wrap: anywhere;
 }
 .app-backdrop {
@@ -2107,15 +2086,18 @@ input[type="range"] {
   align-items: center;
   gap: 1rem;
   padding: 0 1.5rem;
-  background: rgba(8, 8, 8, 0.92);
+  background: rgba(0, 0, 0, 0.92);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
 }
-.app-topbar h1 {
-  font-size: 1.05rem;
-  letter-spacing: 0.04em;
+.app-topbar .topbar-title {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   margin: 0;
   white-space: nowrap;
+  color: var(--text);
 }
 .app-topbar .topbar-live {
   display: flex;
@@ -2146,8 +2128,8 @@ input[type="range"] {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.82rem;
+  font-weight: 500;
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border);
@@ -2179,8 +2161,7 @@ input[type="range"] {
   margin: 0.5rem 0 0;
   padding-top: 1rem;
   border-top: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   letter-spacing: 0.06em;
   color: var(--muted);
   display: flex;
@@ -2233,8 +2214,8 @@ input[type="range"] {
   gap: 0.75rem;
 }
 .kpi-label {
-  font-family: var(--font-mono);
   font-size: 0.78rem;
+  font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
@@ -2373,7 +2354,7 @@ input[type="range"] {
      * feed status survives as a single dot so the state stays visible. */
     min-width: 0;
   }
-  .app-topbar h1 {
+  .app-topbar .topbar-title {
     font-size: 0.95rem;
     min-width: 0;
     flex: 1 1 auto;
@@ -2455,10 +2436,10 @@ input[type="range"] {
  * per-component character. Later rules win over the base ones above. */
 
 :root {
-  --surface-raised: #171a21;
-  --surface-sunken: #0a0b0f;
-  --border-soft: #1f2129;
-  --border-strong: #343743;
+  --surface-raised: #0d0d0f;
+  --surface-sunken: #000000;
+  --border-soft: #1c1c1f;
+  --border-strong: #2e2e33;
 }
 
 /* --- Base text layering: body copy secondary, headings pure white ---------- */
@@ -2541,8 +2522,8 @@ h1 {
   gap: 1rem;
 }
 .header .env-chip {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
+  font-weight: 600;
   letter-spacing: 0.14em;
   color: var(--muted);
   border: 1px solid var(--border);
@@ -2574,8 +2555,8 @@ h1 {
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  font-size: 1.4rem;
-  letter-spacing: 0.03em;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  letter-spacing: -0.01em;
 }
 .section-head h2::before {
   content: "";
@@ -2620,23 +2601,14 @@ h1 {
     grid-column: 1 / -1;
   }
   .features-grid > .reveal:first-child .feature-card {
-    background: linear-gradient(
-        135deg,
-        rgba(229, 9, 36, 0.1),
-        rgba(229, 9, 36, 0) 55%
-      ),
-      var(--surface-raised);
+    background: var(--surface-raised);
+    border-color: rgba(229, 9, 36, 0.45);
   }
 }
 
 /* --- Stat strip: one integrated panel, tabular figures ------------------------ */
 .stat-strip {
-  background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.025),
-      transparent 60%
-    ),
-    var(--surface-raised);
+  background: var(--surface-raised);
   border-color: var(--border-soft);
 }
 .stat-cell {
@@ -2700,16 +2672,16 @@ h1 {
 }
 .side-status-label {
   display: block;
-  font-family: var(--font-mono);
   font-size: 0.68rem;
+  font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-3);
 }
 .side-status-value {
   display: block;
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
+  font-size: 0.88rem;
+  font-weight: 600;
   color: var(--text);
 }
 .side-nav a.active {
@@ -2722,8 +2694,8 @@ h1 {
   gap: 1rem;
 }
 .app-topbar .topbar-tag {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
+  font-weight: 600;
   letter-spacing: 0.14em;
   color: var(--muted);
   border: 1px solid var(--border);
@@ -2736,32 +2708,30 @@ h1 {
 }
 .kpi-card strong {
   letter-spacing: -0.02em;
-  font-size: 1.9rem;
+  font-size: 2.25rem;
   font-variant-numeric: tabular-nums;
 }
 .kpi-card.tone-danger {
-  background: linear-gradient(
-      180deg,
-      rgba(229, 9, 36, 0.07),
-      rgba(229, 9, 36, 0) 60%
-    ),
-    var(--surface-raised);
+  background: var(--surface-raised);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 2px 0 0 var(--accent),
+    var(--shadow-sm);
 }
 .kpi-card.tone-ok {
-  background: linear-gradient(
-      180deg,
-      rgba(34, 197, 94, 0.06),
-      rgba(34, 197, 94, 0) 60%
-    ),
-    var(--surface-raised);
+  background: var(--surface-raised);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 2px 0 0 var(--ok),
+    var(--shadow-sm);
 }
 .metric-bar {
   margin-top: 0.55rem;
 }
 .live-pill {
   color: var(--ok);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 600;
 }
 table.data tbody tr {
   transition: background-color var(--dur-fast) var(--ease-out);
@@ -3073,5 +3043,161 @@ table.data tbody tr:hover {
 @media (prefers-reduced-motion: reduce) {
   .insight-bar {
     transition: none !important;
+  }
+}
+
+/* === Multi-page dashboard: page heads + simulation walkthrough ========== */
+/* Each /dashboard route opens with a page head: a Space Grotesk heading
+ * one clear step bigger than card titles, a one-line description, and
+ * room for a primary action on the right. */
+
+.dash-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 0.5rem 0 0.25rem;
+}
+.dash-page-head h1 {
+  font-size: clamp(1.7rem, 3.2vw, 2.15rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.4rem;
+  color: var(--text);
+}
+.dash-page-head p {
+  margin: 0;
+  max-width: 640px;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.dash-page-head .btn {
+  flex: none;
+  text-decoration: none;
+}
+
+/* --- Simulation walkthrough: numbered DO steps ---------------------------- */
+.sim-steps {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0 0;
+  display: grid;
+  gap: 0;
+}
+.sim-step {
+  display: flex;
+  gap: 1rem;
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--border-soft);
+}
+.sim-step:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+.sim-step:last-child {
+  padding-bottom: 0;
+}
+.sim-num {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.sim-body {
+  min-width: 0;
+  flex: 1;
+}
+.sim-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.4rem;
+}
+.sim-head h3 {
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: var(--text);
+}
+.sim-status {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  white-space: nowrap;
+}
+.sim-status-done {
+  color: var(--ok);
+  border-color: rgba(34, 197, 94, 0.45);
+  background: rgba(34, 197, 94, 0.08);
+}
+.sim-status-ready {
+  color: var(--accent-bright);
+  border-color: rgba(229, 9, 36, 0.45);
+  background: rgba(229, 9, 36, 0.08);
+}
+.sim-status-waiting {
+  color: var(--warn);
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.08);
+}
+.sim-status-blocked {
+  color: var(--muted);
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+.sim-body p {
+  margin: 0 0 0.45rem;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.sim-body p strong {
+  color: var(--text);
+}
+.sim-link {
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.sim-link:hover {
+  text-decoration: underline;
+}
+.sim-note {
+  margin: 1.25rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-soft);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 720px) {
+  .dash-page-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .dash-page-head .btn {
+    align-self: flex-start;
+  }
+  .sim-step {
+    gap: 0.75rem;
+  }
+  .sim-num {
+    width: 32px;
+    height: 32px;
+    font-size: 0.95rem;
   }
 }

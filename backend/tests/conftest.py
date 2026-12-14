@@ -92,9 +92,9 @@ def trainee_user(db):
     return make_user(db, "trainee@example.com", Role.TRAINEE)
 
 
-def login(client, email: str, password: str = "Password123") -> str:
+def login(client, identifier: str, password: str = "Password123") -> str:
     resp = client.post(
-        "/api/v1/auth/login", json={"email": email, "password": password}
+        "/api/v1/auth/login", json={"identifier": identifier, "password": password}
     )
     assert resp.status_code == 200, resp.text
     return resp.json()["access_token"]

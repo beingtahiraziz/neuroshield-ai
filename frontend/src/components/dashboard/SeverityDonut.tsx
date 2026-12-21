@@ -12,10 +12,10 @@ import { formatInt, pct } from "@/lib/format";
 import { EmptyState } from "@/components/ui/EmptyState";
 
 const SEVERITY_COLORS: Record<string, string> = {
-  critical: "#ff263f",
-  high: "#e50924",
-  medium: "#f59e0b",
-  low: "#8a8a92",
+  critical: "#EF4444",
+  high: "#F97316",
+  medium: "#F5B942",
+  low: "#525A75",
 };
 
 const SEVERITY_LABELS: Record<string, string> = {
@@ -52,10 +52,10 @@ export function SeverityDonut({ alerts }: { alerts: Alert[] }) {
                 name,
               ]}
               contentStyle={{
-                background: "#ffffff",
-                border: "1px solid #E5E5E5",
-                borderRadius: "8px",
-                color: "#111111",
+                background: "#111426",
+                border: "1px solid #252B45",
+                borderRadius: "6px",
+                color: "#F1F3FA",
                 fontFamily: "JetBrains Mono, monospace",
                 fontSize: "12px",
               }}

@@ -9,16 +9,30 @@ import { useDashboard } from "@/components/dashboard/DashboardProvider";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
+import { useAuth } from "@/store/auth";
 
 export default function SandboxPage() {
   const {
     sandbox,
+    health,
     backendOffline,
     sandboxBusy,
     startSandboxNow,
     stopSandboxNow,
     resetSandboxNow,
   } = useDashboard();
+
+  // Honest Docker state, from the live /health document: the sandbox has
+  // never run live — Docker was not installed on the build machine — so
+  // when the backend reports docker_available: false the page says so
+  // plainly instead of implying a running range.
+  const dockerAvailable = health?.sandbox?.docker_available;
+  const dockerError = health?.sandbox?.error;
+
+  // The provider skips the auth-gated sandbox-status call when no token
+  // is stored, so a null sandbox with a live backend means "signed out",
+  // not "backend not reached" — say so instead of implying an outage.
+  const { user } = useAuth();
 
   return (
     <>
@@ -44,12 +58,23 @@ export default function SandboxPage() {
             <strong>
               {sandbox
                 ? `Sandbox: ${sandbox.status}`
-                : "Sandbox: unknown — backend not reached"}
+                : user
+                  ? "Sandbox: unknown — backend not reached"
+                  : "Sandbox: unknown — sign in to see the status"}
             </strong>
             {sandbox?.detail ? (
               <span className="detail">{sandbox.detail}</span>
             ) : null}
           </div>
+          {dockerAvailable === false ? (
+            <div className="banner banner-muted" role="note">
+              Docker sandbox never run live — defined in Docker Compose only.
+              The backend reports no Docker daemon available
+              {dockerError ? ` (${dockerError})` : ""}, so start / stop /
+              reset cannot run a real range until Docker is installed on the
+              host machine.
+            </div>
+          ) : null}
           <p className="muted">
             The sandbox hosts the vulnerable web server that attacks run
             against. It starts stopped; launching a scenario starts it, and
@@ -88,7 +113,9 @@ export default function SandboxPage() {
             ) : null}
             {sandbox === null && !backendOffline ? (
               <span className="muted">
-                Status appears once the backend answers.
+                {user
+                  ? "Status appears once the backend answers."
+                  : "Sign in to see the sandbox status."}
               </span>
             ) : null}
           </div>

@@ -10,8 +10,8 @@ import { shortTime } from "@/lib/format";
 import { EmptyState } from "@/components/ui/EmptyState";
 
 const SEVERITY_DOT: Record<string, string> = {
-  critical: "#ff263f",
-  high: "#e50924",
+  critical: "#EF4444",
+  high: "#F97316",
 };
 
 function timeOf(alert: Alert): number {

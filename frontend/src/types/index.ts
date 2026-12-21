@@ -163,13 +163,36 @@ export interface SandboxStatus {
   detail?: string | null;
 }
 
-/** Model score — assumed endpoint (see header comment). All fields optional:
- *  the backend may not expose any of them yet. */
+/** Model score — GET /api/v1/score returns the recorded evaluation
+ *  metrics from ml/models/dnn_metrics.json (synthetic held-out
+ *  evaluation). All fields optional: the backend may not expose any
+ *  of them yet. The recorded values are labelled synthetic — never
+ *  real CICIDS2017 results. */
 export interface ModelScore {
   model_version?: string;
   detection_rate?: number;
   false_positive_rate?: number;
   latency_ms?: number;
+  /** Recorded accuracy from dnn_metrics.json (synthetic evaluation). */
+  accuracy?: number;
+  /** Recorded macro F1 from dnn_metrics.json (synthetic evaluation). */
+  macro_f1?: number;
+  /** Always "synthetic" for the recorded metrics. */
+  data_source?: string;
+  /** Number of flows the recorded metrics were evaluated on. */
+  n_samples?: number;
+  /** Per-class precision / recall / F1 / support, when recorded. */
+  per_class?: Record<string, PerClassScore>;
+  /** Honesty note carried by the endpoint (synthetic labelling). */
+  note?: string;
+}
+
+/** One class's recorded precision / recall / F1 / support. */
+export interface PerClassScore {
+  precision: number;
+  recall: number;
+  f1: number;
+  support: number;
 }
 
 /** Messages broadcast on WS /ws/live. The verdict message carries the

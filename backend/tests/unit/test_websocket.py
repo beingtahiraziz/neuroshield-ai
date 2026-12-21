@@ -54,13 +54,15 @@ def test_live_router_serves_ws_live_at_root():
 
 
 def test_ws_receives_verdict_on_score(
-    client, score_row, clean_detection_state, model_available
+    client, authed, score_row, clean_detection_state, model_available
 ):
     with client.websocket_connect("/ws/live") as ws:
         ws.send_text('{"type": "ping"}')
         assert ws.receive_json() == {"type": "pong"}
         posted = client.post(
-            "/api/v1/flows/score", json={"features": score_row("BENIGN")}
+            "/api/v1/flows/score",
+            json={"features": score_row("BENIGN")},
+            headers=authed,
         )
         assert posted.status_code == 200
         msg = ws.receive_json()

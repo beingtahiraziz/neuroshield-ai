@@ -1,176 +1,120 @@
-// Dashboard sidebar navigation — inline SVG icons, active states, and a
-// mobile overlay drawer (the shell adds the backdrop and the open class).
+// Dashboard sidebar navigation — lucide-react icons, active states, and
+// a mobile overlay drawer (the shell adds the backdrop and the open
+// class).
 //
-// Links are real routes under /dashboard (Overview, Flows, Alerts,
-// Scenarios, Sandbox), so each page is a page — not an anchor into one
-// long page. About and Home are real pages too. Nothing here invents
-// data: the only badge is the honest count of attack generators that
-// report as unavailable.
+// Links are real routes under /dashboard. Threats, Analytics, AI Model,
+// Dataset, Reports and Settings are built in parallel — the links point
+// at them anyway; this file creates no stub pages. About and Home are
+// real pages too. Nothing here invents data: the only badge is the
+// honest count of attack generators that report as unavailable.
 
 "use client";
 
 import Link from "next/link";
+import {
+  BarChart3,
+  Bell,
+  Boxes,
+  BrainCircuit,
+  Database,
+  FileText,
+  Home,
+  Info,
+  LayoutDashboard,
+  Network,
+  Play,
+  Settings,
+  ShieldAlert,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 
 export type DashboardSection =
   | "overview"
+  | "threats"
   | "flows"
   | "alerts"
+  | "analytics"
   | "scenarios"
   | "sandbox"
-  | "users";
+  | "model"
+  | "dataset"
+  | "users"
+  | "reports"
+  | "settings";
 
-const ICONS: Record<DashboardSection, React.ReactNode> = {
-  overview: (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect
-        x="3"
-        y="3"
-        width="7"
-        height="9"
-        rx="1.5"
-        stroke="currentColor"
-        strokeWidth="1.7"
-      />
-      <rect
-        x="14"
-        y="3"
-        width="7"
-        height="5"
-        rx="1.5"
-        stroke="currentColor"
-        strokeWidth="1.7"
-      />
-      <rect
-        x="14"
-        y="12"
-        width="7"
-        height="9"
-        rx="1.5"
-        stroke="currentColor"
-        strokeWidth="1.7"
-      />
-      <rect
-        x="3"
-        y="16"
-        width="7"
-        height="5"
-        rx="1.5"
-        stroke="currentColor"
-        strokeWidth="1.7"
-      />
-    </svg>
-  ),
-  flows: (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M4 6h16M4 12h10M4 18h7"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-      />
-      <circle cx="19" cy="12" r="2" fill="currentColor" />
-    </svg>
-  ),
-  alerts: (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M12 3a6 6 0 0 0-6 6c0 4-1.5 5.5-1.5 5.5h15S18 13 18 9a6 6 0 0 0-6-6Z"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M10 19a2 2 0 0 0 4 0"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-      />
-    </svg>
-  ),
-  scenarios: (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.7" />
-      <path d="M10 8.5 15.5 12 10 15.5Z" fill="currentColor" />
-    </svg>
-  ),
-  sandbox: (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M12 2.5 21 7v10l-9 4.5L3 17V7l9-4.5Z"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M3 7l9 4.5L21 7M12 11.5V21"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinejoin="round"
-      />
-    </svg>
-  ),
-  users: (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <circle cx="9" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.7" />
-      <path
-        d="M2.5 20a6.5 6.5 0 0 1 13 0"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-      />
-      <path
-        d="M16 8.5h5M18.5 6v5"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-      />
-    </svg>
-  ),
-};
+interface NavItem {
+  id: DashboardSection;
+  label: string;
+  href: string;
+  icon: LucideIcon;
+}
 
-const SECTIONS: { id: DashboardSection; label: string; href: string }[] = [
-  { id: "overview", label: "Overview", href: "/dashboard" },
-  { id: "flows", label: "Flows", href: "/dashboard/flows" },
-  { id: "alerts", label: "Alerts", href: "/dashboard/alerts" },
-  { id: "scenarios", label: "Scenarios", href: "/dashboard/scenarios" },
-  { id: "sandbox", label: "Sandbox", href: "/dashboard/sandbox" },
+const MONITOR: NavItem[] = [
+  { id: "overview", label: "Overview", href: "/dashboard", icon: LayoutDashboard },
+  { id: "threats", label: "Threats", href: "/dashboard/threats", icon: ShieldAlert },
+  { id: "flows", label: "Network Data", href: "/dashboard/flows", icon: Network },
+  { id: "alerts", label: "Alerts", href: "/dashboard/alerts", icon: Bell },
+  { id: "analytics", label: "Analytics", href: "/dashboard/analytics", icon: BarChart3 },
 ];
+
+const CONTROL: NavItem[] = [
+  { id: "scenarios", label: "Scenarios", href: "/dashboard/scenarios", icon: Play },
+  { id: "sandbox", label: "Sandbox", href: "/dashboard/sandbox", icon: Boxes },
+  { id: "model", label: "AI Model", href: "/dashboard/model", icon: BrainCircuit },
+  { id: "dataset", label: "Dataset", href: "/dashboard/dataset", icon: Database },
+];
+
+const MANAGE: NavItem[] = [
+  { id: "users", label: "Users", href: "/dashboard/users", icon: Users },
+  { id: "reports", label: "Reports", href: "/dashboard/reports", icon: FileText },
+  { id: "settings", label: "Settings", href: "/dashboard/settings", icon: Settings },
+];
+
+function NavGroup({
+  label,
+  items,
+  active,
+  onNavigate,
+}: {
+  label: string;
+  items: NavItem[];
+  active: DashboardSection;
+  onNavigate?: () => void;
+}) {
+  return (
+    <>
+      <p className="side-group-label" style={{ marginTop: "1.25rem" }}>
+        {label}
+      </p>
+      <div className="side-nav">
+        {items.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.id}
+              href={item.href}
+              aria-current={active === item.id ? "page" : undefined}
+              className={active === item.id ? "active" : undefined}
+              onClick={onNavigate}
+            >
+              <Icon size={18} aria-hidden="true" />
+              {item.label}
+              {item.id === "scenarios" ? (
+                <span
+                  className="side-badge"
+                  title="3 attack generators report as unavailable"
+                >
+                  3 unavailable
+                </span>
+              ) : null}
+            </Link>
+          );
+        })}
+      </div>
+    </>
+  );
+}
 
 export function Sidebar({
   active,
@@ -185,7 +129,7 @@ export function Sidebar({
   /** Real backend state from the dashboard's /health probe. When the
    *  dashboard has not probed yet the block is omitted entirely. */
   backendOffline?: boolean;
-  /** Admins only: the Users link is hidden for everyone else. */
+  /** Admins only: the Manage group is hidden for everyone else. */
   isAdmin?: boolean;
 }) {
   return (
@@ -204,14 +148,14 @@ export function Sidebar({
         >
           <path
             d="M12 2 20 5v6c0 5-3.5 9.3-8 11-4.5-1.7-8-6-8-11V5l8-3Z"
-            stroke="#E50914"
+            stroke="#4268D5"
             strokeWidth="1.8"
-            fill="#8B0000"
-            fillOpacity="0.35"
+            fill="#4268D5"
+            fillOpacity="0.25"
           />
           <path
             d="M8.5 12.5 11 15l4.5-5"
-            stroke="#fff"
+            stroke="#F1F3FA"
             strokeWidth="1.8"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -222,107 +166,46 @@ export function Sidebar({
       <nav aria-label="Dashboard sections">
         <p className="side-group-label">Monitor</p>
         <div className="side-nav">
-          {SECTIONS.slice(0, 3).map((item) => (
-            <Link
-              key={item.id}
-              href={item.href}
-              aria-current={active === item.id ? "page" : undefined}
-              className={active === item.id ? "active" : undefined}
-              onClick={onNavigate}
-            >
-              {ICONS[item.id]}
-              {item.label}
-            </Link>
-          ))}
-        </div>
-        <p className="side-group-label" style={{ marginTop: "1.25rem" }}>
-          Control
-        </p>
-        <div className="side-nav">
-          {SECTIONS.slice(3).map((item) => (
-            <Link
-              key={item.id}
-              href={item.href}
-              aria-current={active === item.id ? "page" : undefined}
-              className={active === item.id ? "active" : undefined}
-              onClick={onNavigate}
-            >
-              {ICONS[item.id]}
-              {item.label}
-              {item.id === "scenarios" ? (
-                <span
-                  className="side-badge"
-                  title="3 attack generators report as unavailable"
-                >
-                  3 unavailable
-                </span>
-              ) : null}
-            </Link>
-          ))}
-        </div>
-        {isAdmin ? (
-          <>
-            <p className="side-group-label" style={{ marginTop: "1.25rem" }}>
-              Manage
-            </p>
-            <div className="side-nav">
+          {MONITOR.map((item) => {
+            const Icon = item.icon;
+            return (
               <Link
-                href="/dashboard/users"
-                aria-current={active === "users" ? "page" : undefined}
-                className={active === "users" ? "active" : undefined}
+                key={item.id}
+                href={item.href}
+                aria-current={active === item.id ? "page" : undefined}
+                className={active === item.id ? "active" : undefined}
                 onClick={onNavigate}
               >
-                {ICONS.users}
-                Users
+                <Icon size={18} aria-hidden="true" />
+                {item.label}
               </Link>
-            </div>
-          </>
+            );
+          })}
+        </div>
+        <NavGroup
+          label="Control"
+          items={CONTROL}
+          active={active}
+          onNavigate={onNavigate}
+        />
+        {isAdmin ? (
+          <NavGroup
+            label="Manage"
+            items={MANAGE}
+            active={active}
+            onNavigate={onNavigate}
+          />
         ) : null}
         <p className="side-group-label" style={{ marginTop: "1.25rem" }}>
           Product
         </p>
         <div className="side-nav">
           <Link href="/about" onClick={onNavigate}>
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-            >
-              <circle
-                cx="12"
-                cy="12"
-                r="9"
-                stroke="currentColor"
-                strokeWidth="1.7"
-              />
-              <path
-                d="M12 11v5"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-              />
-              <circle cx="12" cy="7.5" r="1" fill="currentColor" />
-            </svg>
+            <Info size={18} aria-hidden="true" />
             About
           </Link>
           <Link href="/" onClick={onNavigate}>
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M3 11.5 12 4l9 7.5M5 10v10h14V10"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <Home size={18} aria-hidden="true" />
             Home
           </Link>
         </div>

@@ -1,44 +1,54 @@
-/* Minimal light theme.
- * Background #FAFAF9 / white surfaces, text #111111, hairline #E5E5E5
- * borders, ONE red accent (#E50924) used sparingly — alerts, destructive
- * actions and the primary call to action only. No glow, no terminal
- * aesthetic, no hacker clichés. One font for everything (Outfit);
- * JetBrains Mono only for technical strings (IDs, IPs, log values). */
+/* Dark-navy SOC theme.
+ * Background #080A13 / #0D1020, surfaces #111426 / #171A2E, ONE blue
+ * accent (#4268D5, hi #668BFF). Red / yellow / green / cyan are reserved
+ * for severity and status only — never for decoration. Small radii
+ * (6px cards, 8px max), thin 1px #252B45 borders, no glow, no gradients,
+ * no generic AI-template look. Space Grotesk for headings, Inter for
+ * body, JetBrains Mono only for technical strings (IDs, IPs, log
+ * values). All fonts are SELF-HOSTED (variable woff2 in src/fonts,
+ * loaded with next/font/local) — the build never fetches Google Fonts. */
 
 :root {
-  --bg: #fafaf9;
-  --surface: #ffffff;
-  --surface-2: #f5f5f4;
-  --accent: #e50924;
-  --accent-soft: rgba(229, 9, 36, 0.07);
-  --accent-border: rgba(229, 9, 36, 0.35);
-  --text: #111111;
-  --text-2: #44403c;
-  --muted: #78716c;
-  --border: #e5e5e5;
-  --ok: #15803d;
-  --ok-soft: rgba(21, 128, 61, 0.08);
-  --warn: #b45309;
-  --warn-soft: rgba(180, 83, 9, 0.08);
-  --critical: #e50924;
+  --bg: #080a13;
+  --bg-2: #0d1020;
+  --surface: #111426;
+  --surface-2: #171a2e;
+  --accent: #4268d5;
+  --accent-2: #3155a8;
+  --accent-hi: #668bff;
+  --accent-soft: rgba(66, 104, 213, 0.14);
+  --accent-border: rgba(66, 104, 213, 0.4);
+  --text: #f1f3fa;
+  --text-2: #9299b0;
+  --muted: #9299b0;
+  --border: #252b45;
+  --ok: #20c997;
+  --ok-soft: rgba(32, 201, 151, 0.12);
+  --warn: #f5b942;
+  --warn-soft: rgba(245, 185, 66, 0.12);
+  --critical: #ef4444;
+  --critical-soft: rgba(239, 68, 68, 0.12);
+  --info: #38bdf8;
+  --info-soft: rgba(56, 189, 248, 0.12);
   --font-sans: var(
     --font-sans-next,
-    "Outfit",
+    "Inter",
     system-ui,
     -apple-system,
     "Segoe UI",
     sans-serif
   );
   --font-display: var(
-    --font-sans-next,
-    "Outfit",
+    --font-display-next,
+    "Space Grotesk",
+    "Inter",
     system-ui,
     -apple-system,
     "Segoe UI",
     sans-serif
   );
   --font-mono: var(--font-mono-next, "JetBrains Mono", monospace);
-  --radius: 10px;
+  --radius: 6px;
   --sidebar-w: 232px;
   --topbar-h: 56px;
   --dur-fast: 160ms;
@@ -67,7 +77,7 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.2;
@@ -111,7 +121,7 @@ a:hover {
 }
 
 .accent {
-  color: var(--accent);
+  color: var(--accent-hi);
 }
 
 .lead {
@@ -132,7 +142,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-hi);
   outline-offset: 2px;
 }
 
@@ -225,7 +235,7 @@ a:hover {
   color: #fff;
   border: 1px solid var(--accent);
   padding: 0.6rem 1.1rem;
-  border-radius: 8px;
+  border-radius: 6px;
   cursor: pointer;
   font-family: var(--font-sans);
   font-size: 0.95rem;
@@ -235,8 +245,8 @@ a:hover {
 }
 
 .btn:hover {
+  background: var(--accent-2);
   text-decoration: none;
-  opacity: 0.92;
 }
 
 .btn:disabled {
@@ -251,24 +261,60 @@ a:hover {
 }
 
 .btn-secondary:hover {
+  background: var(--surface-2);
   border-color: var(--text-2);
-  opacity: 1;
 }
 
 .btn-danger {
   background: var(--surface);
-  color: var(--accent);
-  border-color: var(--accent-border);
+  color: var(--critical);
+  border-color: rgba(239, 68, 68, 0.4);
 }
 
 .btn-danger:hover {
-  background: var(--accent-soft);
-  opacity: 1;
+  background: var(--critical-soft);
 }
 
 .btn-small {
   padding: 0.4rem 0.75rem;
   font-size: 0.85rem;
+}
+
+/* Small square icon button (notification bell, map zoom). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--text-2);
+  position: relative;
+}
+
+.icon-btn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.icon-btn .icon-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--critical);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
 }
 
 .banner {
@@ -290,6 +336,12 @@ a:hover {
   border-color: var(--border);
 }
 
+/* The consolidated offline banner — red, because the backend is down. */
+.offline-banner {
+  background: var(--critical-soft);
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
 .empty {
   color: var(--muted);
   font-size: 0.92rem;
@@ -297,7 +349,7 @@ a:hover {
 }
 
 .error-text {
-  color: var(--accent);
+  color: var(--critical);
   font-size: 0.9rem;
 }
 
@@ -317,27 +369,27 @@ a:hover {
 }
 
 .badge-attack {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
-  color: var(--accent);
+  background: var(--critical-soft);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: var(--critical);
 }
 
 .badge-benign {
   background: var(--ok-soft);
-  border-color: rgba(21, 128, 61, 0.3);
+  border-color: rgba(32, 201, 151, 0.35);
   color: var(--ok);
 }
 
 .badge-severity-critical,
 .badge-severity-high {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
-  color: var(--accent);
+  background: var(--critical-soft);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: var(--critical);
 }
 
 .badge-severity-medium {
   background: var(--warn-soft);
-  border-color: rgba(180, 83, 9, 0.3);
+  border-color: rgba(245, 185, 66, 0.35);
   color: var(--warn);
 }
 
@@ -351,7 +403,7 @@ a:hover {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #a8a29e;
+  background: #525a75;
   flex: none;
 }
 
@@ -360,7 +412,7 @@ a:hover {
 }
 
 .status-dot.down {
-  background: var(--accent);
+  background: var(--critical);
 }
 
 .status-pill {
@@ -377,8 +429,8 @@ a:hover {
 }
 
 .status-pill.is-down {
-  border-color: var(--accent-border);
-  color: var(--accent);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: var(--critical);
 }
 
 .status-pill .detail {
@@ -448,9 +500,9 @@ a:hover {
   font: inherit;
   font-size: 0.95rem;
   color: var(--text);
-  background: var(--surface);
+  background: var(--bg-2);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 6px;
   padding: 0.6rem 0.75rem;
   width: 100%;
 }
@@ -472,9 +524,9 @@ a:hover {
   font: inherit;
   font-size: 0.9rem;
   color: var(--text);
-  background: var(--surface);
+  background: var(--bg-2);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 6px;
   padding: 0.45rem 0.65rem;
 }
 
@@ -508,6 +560,14 @@ table.data th {
 
 table.data tr:last-child td {
   border-bottom: none;
+}
+
+table.data tbody tr.row-clickable {
+  cursor: pointer;
+}
+
+table.data tbody tr.row-clickable:hover td {
+  background: var(--surface-2);
 }
 
 /* --- Header / footer (marketing pages) ------------------------------------- */
@@ -571,8 +631,8 @@ table.data tr:last-child td {
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.06em;
-  color: var(--muted);
-  border: 1px solid var(--border);
+  color: var(--accent-hi);
+  border: 1px solid var(--accent-border);
   border-radius: 999px;
   padding: 0.2rem 0.6rem;
   white-space: nowrap;
@@ -586,7 +646,7 @@ table.data tr:last-child td {
   height: 40px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 6px;
   cursor: pointer;
   color: var(--text);
   margin-left: auto;
@@ -815,21 +875,21 @@ table.data tr:last-child td {
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 9px;
+  border-radius: 6px;
   background: var(--accent-soft);
   border: 1px solid var(--accent-border);
-  color: var(--accent);
+  color: var(--accent-hi);
 }
 
 .feature-icon.tone-ok {
   background: var(--ok-soft);
-  border-color: rgba(21, 128, 61, 0.3);
+  border-color: rgba(32, 201, 151, 0.35);
   color: var(--ok);
 }
 
 .feature-icon.tone-warn {
   background: var(--warn-soft);
-  border-color: rgba(180, 83, 9, 0.3);
+  border-color: rgba(245, 185, 66, 0.35);
   color: var(--warn);
 }
 
@@ -884,8 +944,8 @@ table.data tr:last-child td {
 }
 
 .mark.no {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--critical-soft);
+  color: var(--critical);
 }
 
 .cta-band {
@@ -1071,7 +1131,7 @@ table.data tr:last-child td {
   display: flex;
   align-items: stretch;
   min-height: 100vh;
-  background: var(--surface);
+  background: var(--bg);
   border-left: 1px solid var(--border);
   border-right: 1px solid var(--border);
   overflow-x: clip;
@@ -1085,7 +1145,7 @@ table.data tr:last-child td {
   gap: 1rem;
   padding: 1.25rem 1rem;
   border-right: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--bg-2);
   position: sticky;
   top: 0;
   height: 100vh;
@@ -1124,7 +1184,7 @@ table.data tr:last-child td {
   align-items: center;
   gap: 0.6rem;
   padding: 0.5rem;
-  border-radius: 8px;
+  border-radius: 6px;
   color: var(--text-2);
   text-decoration: none;
   font-size: 0.93rem;
@@ -1137,8 +1197,8 @@ table.data tr:last-child td {
 }
 
 .side-nav a.active {
-  background: var(--surface-2);
-  color: var(--text);
+  background: var(--accent-soft);
+  color: var(--accent-hi);
   font-weight: 600;
 }
 
@@ -1147,7 +1207,7 @@ table.data tr:last-child td {
   font-size: 0.7rem;
   font-weight: 600;
   color: var(--warn);
-  border: 1px solid rgba(180, 83, 9, 0.35);
+  border: 1px solid rgba(245, 185, 66, 0.4);
   border-radius: 999px;
   padding: 0.05rem 0.45rem;
   white-space: nowrap;
@@ -1207,7 +1267,7 @@ table.data tr:last-child td {
   align-items: center;
   gap: 1rem;
   padding: 0 1.5rem;
-  background: var(--surface);
+  background: var(--bg);
   border-bottom: 1px solid var(--border);
   min-width: 0;
 }
@@ -1278,7 +1338,7 @@ table.data tr:last-child td {
 }
 
 .app-topbar .user-chip .role {
-  color: var(--accent);
+  color: var(--accent-hi);
 }
 
 .app-content {
@@ -1317,7 +1377,7 @@ table.data tr:last-child td {
   flex: none;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 6px;
   cursor: pointer;
   color: var(--text);
 }
@@ -1415,11 +1475,26 @@ table.data tr:last-child td {
   gap: 1rem;
 }
 
+/* Five KPI cards across the overview (reference layout). */
+.kpi-grid-5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
+}
+
 .kpi-card {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
   padding: 1.25rem;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.kpi-card:hover {
+  border-color: #323a5e;
+  transform: translateY(-1px);
 }
 
 .kpi-top {
@@ -1444,21 +1519,21 @@ table.data tr:last-child td {
   width: 36px;
   height: 36px;
   flex: none;
-  border-radius: 9px;
+  border-radius: 6px;
   background: var(--surface-2);
   border: 1px solid var(--border);
   color: var(--muted);
 }
 
 .kpi-card.tone-danger .kpi-icon {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
-  color: var(--accent);
+  background: var(--critical-soft);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: var(--critical);
 }
 
 .kpi-card.tone-ok .kpi-icon {
   background: var(--ok-soft);
-  border-color: rgba(21, 128, 61, 0.3);
+  border-color: rgba(32, 201, 151, 0.35);
   color: var(--ok);
 }
 
@@ -1489,7 +1564,7 @@ table.data tr:last-child td {
 }
 
 .kpi-card.tone-danger .metric-bar span {
-  background: var(--accent);
+  background: var(--critical);
 }
 
 .kpi-card.tone-ok .metric-bar span {
@@ -1522,6 +1597,317 @@ table.data tr:last-child td {
   flex-wrap: wrap;
   gap: 0.75rem;
   align-items: center;
+}
+
+/* --- SOC overview grid: three columns (left / centre / right) ------------- */
+.soc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.soc-col {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  min-width: 0;
+}
+
+/* --- Time-range selector (overview header) --------------------------------- */
+.time-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.time-range .range-btn {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.45rem 0.75rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.time-range .range-btn:hover {
+  color: var(--text);
+  border-color: var(--text-2);
+}
+
+.time-range .range-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-hi);
+}
+
+.time-range label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.time-range input[type="date"] {
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--text);
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.4rem 0.55rem;
+  color-scheme: dark;
+}
+
+/* --- Threat map panel ------------------------------------------------------- */
+.map-panel {
+  position: relative;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.map-panel svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.map-toolbar .map-toggle {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.4rem 0.7rem;
+  cursor: pointer;
+}
+
+.map-toolbar .map-toggle.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-hi);
+}
+
+.map-toolbar .map-zoom {
+  margin-left: auto;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.map-note {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0.75rem 0 0;
+}
+
+/* --- Status rings ----------------------------------------------------------- */
+.status-ring {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  text-align: center;
+  min-width: 0;
+}
+
+.status-ring .ring-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.status-ring .ring-state {
+  font-size: 0.78rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.ring-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+/* --- Topbar search + notification panel ------------------------------------- */
+.nav-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.35rem 0.6rem;
+  min-width: 0;
+  width: 220px;
+  color: var(--muted);
+}
+
+.nav-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+  outline: none;
+  padding: 0;
+}
+
+.nav-search input::placeholder {
+  color: var(--muted);
+}
+
+.notif-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.notif-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: default;
+}
+
+.notif-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 50;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  max-height: 380px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.75rem;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+.notif-panel h2 {
+  font-size: 0.95rem;
+  margin: 0 0 0.5rem;
+}
+
+.notif-panel .notif-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+
+.notif-panel .notif-list a {
+  text-decoration: none;
+}
+
+.notif-panel .notif-list a:hover .rail-title {
+  color: var(--accent-hi);
+}
+
+/* --- Flow detail slide-over panel ------------------------------------------- */
+.detail-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(4, 6, 12, 0.6);
+  border: none;
+  padding: 0;
+  cursor: default;
+}
+
+.detail-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  width: min(430px, 94vw);
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 1.25rem;
+}
+
+.detail-panel h2 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.detail-panel .detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.detail-rows {
+  display: grid;
+  gap: 0;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.detail-rows li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.detail-rows li:last-child {
+  border-bottom: none;
+}
+
+.detail-rows .detail-key {
+  color: var(--muted);
+  flex: none;
+}
+
+.detail-rows .detail-value {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Synthetic-metrics label — the model numbers are illustrative only. */
+.synthetic-note {
+  font-size: 0.82rem;
+  color: var(--warn);
+  background: var(--warn-soft);
+  border: 1px solid rgba(245, 185, 66, 0.35);
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+  margin: 0.75rem 0 0;
 }
 
 /* --- Live feed ------------------------------------------------------------- */
@@ -1560,7 +1946,7 @@ table.data tr:last-child td {
 }
 
 .feed-row-attack {
-  background: var(--accent-soft);
+  background: var(--critical-soft);
   margin: 0 -1.25rem;
   padding-left: 1.25rem;
   padding-right: 1.25rem;
@@ -1645,7 +2031,7 @@ table.data tr:last-child td {
   width: 64px;
   height: 6px;
   border-radius: 999px;
-  background: var(--text-2);
+  background: var(--accent);
 }
 
 .rail-list {
@@ -1741,12 +2127,12 @@ table.data tr:last-child td {
 .insight-bar {
   display: block;
   height: 100%;
-  background: var(--text-2);
+  background: var(--accent-hi);
   border-radius: 999px;
 }
 
 .insight-bar.negative {
-  background: var(--accent);
+  background: var(--critical);
 }
 
 .health-rows {
@@ -1857,7 +2243,7 @@ table.data tr:last-child td {
 
 .sim-status-done {
   background: var(--ok-soft);
-  border-color: rgba(21, 128, 61, 0.3);
+  border-color: rgba(32, 201, 151, 0.35);
   color: var(--ok);
 }
 
@@ -1872,9 +2258,9 @@ table.data tr:last-child td {
 }
 
 .sim-status-blocked {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
-  color: var(--accent);
+  background: var(--critical-soft);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: var(--critical);
 }
 
 .sim-link {
@@ -1914,8 +2300,31 @@ html.anim-on .reveal:not(.is-visible) {
 /* --- Users page -------------------------------------------------------------- */
 .users-layout {
   display: grid;
+  /* minmax(0, 1fr) + min-width: 0 on the items: grid items default to
+   * min-width: auto, so the users table's wide min-content (long email
+   * addresses + delete buttons) stretched the single implicit track
+   * past the viewport at 390px (cards rendered 506px wide). The track
+   * now stays at the viewport width and .table-wrap scrolls the table
+   * internally instead. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   align-items: start;
+}
+
+.users-layout > * {
+  min-width: 0;
+}
+
+/* The users table's Actions header holds an .sr-only span, which is
+ * position: absolute. With no positioned ancestor its containing
+ * block is the viewport, so .table-wrap's overflow-x: auto cannot
+ * clip it — it sat at x=465 inside the wide table and stretched
+ * documentElement.scrollWidth to 466 even though the table itself
+ * scrolls internally. Making the wrap the containing block keeps
+ * the span (and any other abs-pos table content) inside the scroll
+ * container. */
+.users-layout .table-wrap {
+  position: relative;
 }
 
 .users-form {
@@ -1963,7 +2372,7 @@ html.anim-on .reveal:not(.is-visible) {
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(17, 17, 17, 0.45);
+    background: rgba(4, 6, 12, 0.6);
     z-index: 25;
   }
 
@@ -1973,6 +2382,21 @@ html.anim-on .reveal:not(.is-visible) {
 
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kpi-grid-5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* Tablet SOC grid: the map column goes full width on top, the two
+   * side columns share the row below it. */
+  .soc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .soc-col-center {
+    grid-column: 1 / -1;
+    grid-row: 1;
   }
 
   .dash-charts,
@@ -2091,7 +2515,7 @@ html.anim-on .reveal:not(.is-visible) {
     gap: 0.6rem;
     /* The row must fit 390px: toggle + truncating title + compact actions.
      * The "Phase 5" tag and the long live-feed line are hidden here; the
-     * feed status survives as a single dot so the state stays visible. */
+     * feed state survives as a single dot so the state stays visible. */
     min-width: 0;
   }
 
@@ -2124,6 +2548,12 @@ html.anim-on .reveal:not(.is-visible) {
     display: none;
   }
 
+  /* The topbar search only filters dashboard tables; on small screens
+   * the tables are still readable unfiltered, so it hides here. */
+  .nav-search {
+    display: none;
+  }
+
   .app-content {
     padding: 1rem;
     gap: 1rem;
@@ -2134,13 +2564,36 @@ html.anim-on .reveal:not(.is-visible) {
     gap: 0.75rem;
   }
 
+  .soc-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .soc-col-center {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .kpi-grid-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ring-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .users-form .form-row {
-    grid-template-columns: 1fr;
+    /* minmax(0, 1fr) so a long input's min-content can never push the
+     * stacked row (and its card) past the viewport at small widths. */
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 390px) {
   .kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kpi-grid-5 {
     grid-template-columns: minmax(0, 1fr);
   }
 

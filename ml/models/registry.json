@@ -105,7 +105,7 @@
       "version": "v0.1.0-synthetic",
       "backend": "sklearn",
       "artefact": "neuroshield_rf.pkl",
-      "sha256": "08f75cc6732321c7a6c9f88a17530abdf1470c264a7c21aa774b8c68030791b6",
+      "sha256": "da293ff79865c83259e9f6fb850a72b8583afe9379d54639a71dc7c625d78cbf",
       "data_source": "synthetic",
       "metrics": {
         "accuracy": 1.0,

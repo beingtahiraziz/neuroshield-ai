@@ -4,20 +4,23 @@
 
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { recentActivity } from "@/lib/stats";
 import { useDashboard } from "@/components/dashboard/DashboardProvider";
 import { useLiveFeed } from "@/store/live";
 import { Card } from "@/components/ui/Card";
 import { Reveal } from "@/components/ui/Reveal";
 import { FlowTable } from "@/features/flows/FlowTable";
+import { FlowDetailPanel } from "@/components/dashboard/FlowDetailPanel";
 import { VerdictFeed } from "@/components/dashboard/VerdictFeed";
+import type { Flow } from "@/types";
 
 const FLOW_LIMIT = 500;
 
 export default function FlowsPage() {
   const { flows, loading } = useDashboard();
   const { status: liveStatus, verdicts: liveVerdicts } = useLiveFeed();
+  const [selectedFlow, setSelectedFlow] = useState<Flow | null>(null);
   // The flows table is the recent-activity surface: newest first, capped
   // at the same FLOW_LIMIT the API load uses, so search/export still
   // cover exactly the loaded set.
@@ -43,7 +46,11 @@ export default function FlowsPage() {
             subtitle="Recent activity — newest first; search and export apply to these rows"
             action={`${flows.length} loaded`}
           >
-            <FlowTable flows={activity} loading={loading} />
+            <FlowTable
+              flows={activity}
+              loading={loading}
+              onSelect={setSelectedFlow}
+            />
           </Card>
         </Reveal>
         <Reveal delay={80}>
@@ -62,6 +69,12 @@ export default function FlowsPage() {
           </Card>
         </Reveal>
       </div>
+      {selectedFlow ? (
+        <FlowDetailPanel
+          flow={selectedFlow}
+          onClose={() => setSelectedFlow(null)}
+        />
+      ) : null}
     </>
   );
 }

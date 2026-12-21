@@ -195,8 +195,123 @@ export function recentActivity(flows: Flow[], limit = 8): Flow[] {
     .slice(0, limit);
 }
 
+export interface OverviewKpis {
+  /** Every flow loaded. */
+  totalFlows: number;
+  /** Flows with verdict = attack. */
+  detectedThreats: number;
+  /** Attack flows classified PortScan. */
+  portScanEvents: number;
+  /** Attack flows classified as anything other than PortScan — the
+   *  "suspicious" remainder once port scans are counted separately. */
+  suspiciousTraffic: number;
+  /** Flows with verdict = benign. */
+  benignTraffic: number;
+}
+
+/** The five overview KPIs, computed from real flows only. Zero flows
+ *  means all zeros — never an invented number. */
+export function computeOverviewKpis(flows: Flow[]): OverviewKpis {
+  const totalFlows = flows.length;
+  const attacks = flows.filter((f) => f.verdict === "attack");
+  const portScanEvents = attacks.filter(
+    (f) => f.predicted_class === "PortScan",
+  ).length;
+  return {
+    totalFlows,
+    detectedThreats: attacks.length,
+    portScanEvents,
+    suspiciousTraffic: attacks.length - portScanEvents,
+    benignTraffic: totalFlows - attacks.length,
+  };
+}
+
+const CLASS_ORDER: TrafficClass[] = [
+  "BENIGN",
+  "PortScan",
+  "SYNFlood",
+  "BruteForce",
+  "PacketInjection",
+];
+
+/** Count flows per predicted class in fixed class order, always with
+ *  all five classes present (zero counts included) so the bar chart
+ *  never implies a class does not exist. */
+export function classBreakdown(flows: Flow[]): ClassCount[] {
+  const counts = new Map<TrafficClass, number>();
+  for (const flow of flows) {
+    counts.set(
+      flow.predicted_class,
+      (counts.get(flow.predicted_class) ?? 0) + 1,
+    );
+  }
+  return CLASS_ORDER.map((predicted_class) => ({
+    predicted_class,
+    count: counts.get(predicted_class) ?? 0,
+  }));
+}
+
+export type TimeRangeMode = "all" | "today" | "last24h" | "custom";
+
+export interface TimeRangeBounds {
+  /** ISO-8601 lower bound on captured_at, or null for "no lower bound". */
+  from: string | null;
+  /** ISO-8601 upper bound on captured_at, or null for "no upper bound". */
+  to: string | null;
+}
+
+function startOfDay(d: Date): Date {
+  const copy = new Date(d);
+  copy.setHours(0, 0, 0, 0);
+  return copy;
+}
+
+function endOfDay(d: Date): Date {
+  const copy = new Date(d);
+  copy.setHours(23, 59, 59, 999);
+  return copy;
+}
+
+/**
+ * Resolve a dashboard time range to the from/to bounds sent to the
+ * flows API. "all" means no bounds (every loaded flow). "today" is
+ * midnight → now (local time); "last24h" is now − 24h → now; "custom"
+ * spans whole days from `customFrom` to `customTo` (YYYY-MM-DD dates,
+ * either end may be omitted). An invalid custom date falls back to no
+ * bound on that end rather than inventing one.
+ */
+export function timeRangeBounds(
+  mode: TimeRangeMode,
+  customFrom?: string,
+  customTo?: string,
+  now: Date = new Date(),
+): TimeRangeBounds {
+  if (mode === "all") return { from: null, to: null };
+  if (mode === "today") {
+    return { from: startOfDay(now).toISOString(), to: now.toISOString() };
+  }
+  if (mode === "last24h") {
+    return {
+      from: new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString(),
+      to: now.toISOString(),
+    };
+  }
+  const fromDate = customFrom ? new Date(`${customFrom}T00:00:00`) : null;
+  const toDate = customTo ? new Date(`${customTo}T00:00:00`) : null;
+  return {
+    from:
+      fromDate !== null && Number.isFinite(fromDate.getTime())
+        ? startOfDay(fromDate).toISOString()
+        : null,
+    to:
+      toDate !== null && Number.isFinite(toDate.getTime())
+        ? endOfDay(toDate).toISOString()
+        : null,
+  };
+}
+
 export interface FlowSearch {
-  /** Free text matched against id, class, and port. */
+  /** Free text matched against id, class, port, and source/destination IP. */
   text?: string;
   predicted_class?: TrafficClass | "all";
   verdict?: Verdict | "all";
@@ -218,7 +333,7 @@ export function filterFlows(flows: Flow[], search: FlowSearch): Flow[] {
     if (port.length > 0 && String(flow.dst_port) !== port) return false;
     if (needle.length > 0) {
       const haystack =
-        `${flow.id} ${flow.predicted_class} ${flow.dst_port}`.toLowerCase();
+        `${flow.id} ${flow.predicted_class} ${flow.dst_port} ${flow.src_ip ?? ""} ${flow.dst_ip ?? ""}`.toLowerCase();
       if (!haystack.includes(needle)) return false;
     }
     return true;

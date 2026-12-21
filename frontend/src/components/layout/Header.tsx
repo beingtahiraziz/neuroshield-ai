@@ -28,14 +28,14 @@ export function Header() {
         >
           <path
             d="M12 2 20 5v6c0 5-3.5 9.3-8 11-4.5-1.7-8-6-8-11V5l8-3Z"
-            stroke="#E50914"
+            stroke="#4268D5"
             strokeWidth="1.8"
-            fill="#8B0000"
-            fillOpacity="0.35"
+            fill="#4268D5"
+            fillOpacity="0.25"
           />
           <path
             d="M8.5 12.5 11 15l4.5-5"
-            stroke="#fff"
+            stroke="#F1F3FA"
             strokeWidth="1.8"
             strokeLinecap="round"
             strokeLinejoin="round"

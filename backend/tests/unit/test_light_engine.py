@@ -116,7 +116,7 @@ def test_get_engine_forces_light_with_env_flag(monkeypatch):
 
 
 def test_light_mode_api_returns_same_verdicts(
-    client, score_row, clean_detection_state, model_available, monkeypatch
+    client, authed, score_row, clean_detection_state, model_available, monkeypatch
 ):
     """End-to-end: with the flag forced, POST /flows/score returns the
     same verdicts as the sklearn path, backend labelled "light", and a
@@ -124,7 +124,11 @@ def test_light_mode_api_returns_same_verdicts(
     monkeypatch.setenv("NEUROSHIELD_LIGHT_ENGINE", "1")
     detection_service.reset_engine()
     for label in CLASSES:
-        r = client.post("/api/v1/flows/score", json={"features": score_row(label)})
+        r = client.post(
+            "/api/v1/flows/score",
+            json={"features": score_row(label)},
+            headers=authed,
+        )
         assert r.status_code == 200, r.text
         body = r.json()
         assert body["backend"] == "light"

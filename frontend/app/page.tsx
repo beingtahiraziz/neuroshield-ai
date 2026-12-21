@@ -1,4 +1,4 @@
-// Landing page — premium product page for NeuroShield AI.
+// Landing page — dark-navy SOC product page for NeuroShield AI.
 //
 // Everything stated here is verifiable from the project itself:
 // no accuracy numbers, no demo data, no invented results. The live
@@ -14,9 +14,11 @@ import { Reveal } from "@/components/ui/Reveal";
 
 // Every number in the stats strip below is verifiable from the project
 // itself: 78 flow features (ml/features/schema_78.json), 5 traffic
-// classes (src/constants CLASSES), 3 attack generators that report as
-// unavailable (see the honest-status section), 114 backend tests passing
-// (backend pytest suite, green in CI). Nothing here is invented.
+// classes (src/constants CLASSES), 1 of 4 attack generators implemented
+// (only the port-scan generator exists — the other three are documented
+// skeletons behind a safety flag), and synthetic-only model metrics
+// (no model metric has been measured on real CICIDS2017 data). Nothing
+// here is invented.
 const STATS = [
   {
     value: "78",
@@ -29,14 +31,14 @@ const STATS = [
     sub: "BENIGN, PortScan, SYNFlood, BruteForce, PacketInjection.",
   },
   {
-    value: "3",
-    label: "Generators unavailable",
-    sub: "SYN flood, brute force, packet injection — never implemented.",
+    value: "1 of 4",
+    label: "Attack generators implemented",
+    sub: "Only the port-scan generator is implemented — the other three are not.",
   },
   {
-    value: "114",
-    label: "Backend tests passing",
-    sub: "Full pytest suite, green in CI on every push.",
+    value: "Synthetic",
+    label: "Model metrics",
+    sub: "All model metrics are synthetic-only — not measured on real CICIDS2017 data.",
   },
 ] as const;
 
@@ -179,13 +181,13 @@ const FEATURES = [
     tag: "DETECTION",
     tone: "neutral",
     title: "Neural-network classification",
-    text: "Traffic is turned into 78 CICFlowMeter flow features and classified as BENIGN, PortScan, SYNFlood, BruteForce or PacketInjection. Every verdict ships with a per-flow explanation of the features behind it.",
+    text: "A scikit-learn MLP — not TensorFlow — turns traffic into 78 CICFlowMeter flow features and classifies each flow as BENIGN, PortScan, SYNFlood, BruteForce or PacketInjection. Every verdict ships with a per-flow explanation of the features behind it.",
   },
   {
     tag: "LIVE",
     tone: "ok",
     title: "Live verdicts, not replays",
-    text: "FastAPI streams verdicts, alerts and metrics to the dashboard as traffic is classified — over a WebSocket when one is available, or by polling the API every 2 seconds when it is not. When the backend is down, the dashboard says so — it never shows invented numbers.",
+    text: "The dashboard polls the API every 2 seconds for new verdicts — WebSocket streaming does not work on this serverless hosting. When the backend is down, the dashboard says so — it never shows invented numbers.",
   },
   {
     tag: "ROLES",
@@ -221,7 +223,7 @@ const PIPELINE = [
   {
     num: "STEP 03",
     title: "Watch and triage",
-    text: "Open Flows and watch verdicts arrive live in the feed, then open Alerts and press Acknowledge or Resolve on what the model flagged. Every triage applies only after the API confirms it.",
+    text: "Open Flows and watch verdicts arrive in the feed, then open Alerts and press Acknowledge or Resolve on what the model flagged. Every triage applies only after the API confirms it.",
   },
 ] as const;
 
@@ -266,7 +268,7 @@ export default function LandingPage() {
               <ul className="hero-meta">
                 <li>Docker sandbox</li>
                 <li>78 flow features</li>
-                <li>Live feed</li>
+                <li>Polling feed · 2s</li>
               </ul>
             </Reveal>
           </div>
@@ -372,8 +374,9 @@ export default function LandingPage() {
                 <h3>Implemented</h3>
                 <p>
                   JWT auth with roles, flow scoring with explanations, alert
-                  triage, scenario library, sandbox control, live feed,
-                  search/filter and CSV export, model registry, rate limiting.
+                  triage, scenario library, sandbox control, 2-second polling
+                  feed, search/filter and CSV export, model registry, rate
+                  limiting.
                 </p>
               </article>
             </Reveal>
@@ -384,9 +387,8 @@ export default function LandingPage() {
                 </span>
                 <h3>Outstanding</h3>
                 <p>
-                  Docker verification on a machine with Docker, TensorFlow
-                  retraining, and CICIDS2017 retraining to replace the
-                  synthetic-only model.
+                  Docker verification on a machine with Docker, and
+                  CICIDS2017 retraining to replace the synthetic-only model.
                 </p>
               </article>
             </Reveal>

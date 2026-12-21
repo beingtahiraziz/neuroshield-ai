@@ -23,14 +23,15 @@ ml/models/*.keras
 ml/models/*.h5
 ml/models/*.pkl
 ml/models/*.joblib
-# Track ml/data/*.py source (CI runs python -m ml.data.generate_synthetic);
-# generated data files under ml/data/ stay ignored.
 ml/data/*
+# Exception: the ml/data Python sources are code, not data — CI needs
+# ml/data/generate_synthetic.py to regenerate the gitignored CSV.
 !ml/data/*.py
 *.pcap
 *.pcapng
 *.csv.gz
 # Docker / DB
+neuroshield.db
 postgres-data/
 *.log
 # OS / editor

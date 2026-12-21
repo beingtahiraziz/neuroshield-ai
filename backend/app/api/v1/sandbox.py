@@ -14,8 +14,13 @@ staff-only (admin, instructor) and rate-limited (10/min per client);
 status is readable by any authenticated role.
 
 Docker: Docker is NOT installed in this VM. When Docker is missing the
-service raises DockerUnavailableError and every endpoint below returns
-HTTP 503 with a clear error — never a faked "started"/"running" answer.
+service raises DockerUnavailableError. GET /status answers that as
+HTTP 200 with an honest unavailable state (``status: "error"``,
+``docker_available: false``) — the dashboard polls status on every
+page, so a 503 there logged a console error on every dashboard load
+for an expected state. Start/stop/reset are actions that cannot run
+without Docker, so they still return HTTP 503 — never a faked
+"started"/"running" answer.
 """
 
 from __future__ import annotations
@@ -48,11 +53,30 @@ def _docker_unavailable(exc: DockerUnavailableError) -> HTTPException:
 
 @router.get("/status", dependencies=[Depends(REQUIRE_ANY_ROLE)])
 def sandbox_status() -> dict:
-    """Current sandbox state. 503 when Docker is not installed."""
+    """Current sandbox state. Always HTTP 200 for an authenticated
+    caller: a missing Docker is an expected, honest state, reported as
+    ``{"status": "error", "detail": "Docker unavailable: ...",
+    "docker_available": false, "running": false}`` — the same shape
+    /health already reports — instead of a 503 that logged a console
+    error on every dashboard page load. The success body carries the
+    frontend's ``status`` field (``"running"`` / ``"stopped"``) plus
+    the raw ``running`` / ``containers`` fields, so consumers never
+    see an undefined status."""
     try:
-        return sandbox_service.get_status()
+        result = sandbox_service.get_status()
+        return {
+            "status": "running" if result.get("running") else "stopped",
+            "docker_available": True,
+            "running": result.get("running", False),
+            "containers": result.get("containers", []),
+        }
     except DockerUnavailableError as exc:
-        raise _docker_unavailable(exc) from exc
+        return {
+            "status": "error",
+            "detail": f"Docker unavailable: {exc}",
+            "docker_available": False,
+            "running": False,
+        }
     except SandboxError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 

@@ -8,12 +8,14 @@ from app.services import detection_service
 
 
 @pytest.fixture()
-def scored(client, score_row, clean_detection_state, model_available, monkeypatch):
+def scored(
+    client, authed, score_row, clean_detection_state, model_available, monkeypatch
+):
     """Score one BENIGN, one PortScan and one SYNFlood flow (alert on)."""
     monkeypatch.setattr(detection_service, "ALERT_CONFIDENCE_THRESHOLD", 0.5)
     out = {}
     out["benign"] = client.post(
-        "/api/v1/flows/score", json={"features": score_row("BENIGN")}
+        "/api/v1/flows/score", json={"features": score_row("BENIGN")}, headers=authed
     ).json()
     out["portscan"] = client.post(
         "/api/v1/flows/score",
@@ -23,6 +25,7 @@ def scored(client, score_row, clean_detection_state, model_available, monkeypatc
             "src_ip": "172.30.0.5",
             "dst_ip": "172.30.0.10",
         },
+        headers=authed,
     ).json()
     out["syn"] = client.post(
         "/api/v1/flows/score",
@@ -32,6 +35,7 @@ def scored(client, score_row, clean_detection_state, model_available, monkeypatc
             "src_ip": "172.30.0.5",
             "dst_ip": "172.30.0.10",
         },
+        headers=authed,
     ).json()
     return out
 
@@ -112,7 +116,7 @@ def test_score_response_includes_explanation(client, scored):
 
 
 def test_score_still_succeeds_with_honest_empty_explanation(
-    client, score_row, clean_detection_state, model_available, monkeypatch
+    client, authed, score_row, clean_detection_state, model_available, monkeypatch
 ):
     """If explainability itself fails, scoring still returns 200 with an
     explicitly empty explanation — never invented features."""
@@ -121,7 +125,9 @@ def test_score_still_succeeds_with_honest_empty_explanation(
         "_explain_flow",
         lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")),
     )
-    r = client.post("/api/v1/flows/score", json={"features": score_row("BENIGN")})
+    r = client.post(
+        "/api/v1/flows/score", json={"features": score_row("BENIGN")}, headers=authed
+    )
     assert r.status_code == 200
     expl = r.json()["explanation"]
     assert expl["top_features"] == []

@@ -17,11 +17,11 @@ import type { ClassCount } from "@/lib/stats";
 import { EmptyState } from "@/components/ui/EmptyState";
 
 const CLASS_COLORS: Record<string, string> = {
-  BENIGN: "#22c55e",
-  PortScan: "#ff263f",
-  SYNFlood: "#e50924",
-  BruteForce: "#f59e0b",
-  PacketInjection: "#8a8a92",
+  BENIGN: "#20C997",
+  PortScan: "#EF4444",
+  SYNFlood: "#F97316",
+  BruteForce: "#F5B942",
+  PacketInjection: "#38BDF8",
 };
 
 export function ClassChart({ distribution }: { distribution: ClassCount[] }) {
@@ -35,24 +35,24 @@ export function ClassChart({ distribution }: { distribution: ClassCount[] }) {
           data={distribution}
           margin={{ top: 8, right: 8, left: -16, bottom: 0 }}
         >
-          <CartesianGrid stroke="#E5E5E5" strokeDasharray="3 3" />
+          <CartesianGrid stroke="#252B45" strokeDasharray="3 3" />
           <XAxis
             dataKey="predicted_class"
-            stroke="#78716C"
+            stroke="#9299B0"
             tick={{ fontFamily: "JetBrains Mono, monospace", fontSize: 11 }}
           />
           <YAxis
-            stroke="#78716C"
+            stroke="#9299B0"
             allowDecimals={false}
             tick={{ fontFamily: "JetBrains Mono, monospace", fontSize: 11 }}
           />
           <Tooltip
-            cursor={{ fill: "rgba(0, 0, 0, 0.03)" }}
+            cursor={{ fill: "rgba(66, 104, 213, 0.08)" }}
             contentStyle={{
-              background: "#ffffff",
-              border: "1px solid #E5E5E5",
-              borderRadius: "8px",
-              color: "#111111",
+              background: "#111426",
+              border: "1px solid #252B45",
+              borderRadius: "6px",
+              color: "#F1F3FA",
               fontFamily: "JetBrains Mono, monospace",
               fontSize: "12px",
             }}

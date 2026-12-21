@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ApiError,
+  getSandboxStatus,
   listAlerts,
   listFlows,
   listScenarios,
@@ -213,6 +214,43 @@ describe("listAlerts / listScenarios", () => {
         body: JSON.stringify({ status: "triaged" }),
       }),
     );
+  });
+});
+
+describe("getSandboxStatus", () => {
+  it("resolves the Docker-unavailable 200 error state instead of throwing (BUG-2)", async () => {
+    // GET /status answers 200 with status "error" when Docker is
+    // missing — an expected state the dashboard polls on every page,
+    // so it must resolve (no ApiError, no console error), not 503.
+    vi.stubGlobal(
+      "fetch",
+      mockFetch(200, {
+        status: "error",
+        detail: "Docker unavailable: Docker is not installed",
+        docker_available: false,
+        running: false,
+      }),
+    );
+    await expect(getSandboxStatus()).resolves.toEqual({
+      status: "error",
+      detail: "Docker unavailable: Docker is not installed",
+      docker_available: false,
+      running: false,
+    });
+  });
+
+  it("resolves the running state with the UI status field", async () => {
+    vi.stubGlobal(
+      "fetch",
+      mockFetch(200, {
+        status: "running",
+        docker_available: true,
+        running: true,
+        containers: [],
+      }),
+    );
+    const status = await getSandboxStatus();
+    expect(status.status).toBe("running");
   });
 });
 

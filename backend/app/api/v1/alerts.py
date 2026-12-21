@@ -17,13 +17,19 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel
 
+from app.dependencies import get_current_user
+from app.models.user import User
 from app.services import detection_service
 
 router = APIRouter(prefix="/alerts", tags=["alerts"])
+
+# Module-level dependency singleton (B008: Depends() calls must not
+# sit in parameter defaults).
+_CurrentUser = Depends(get_current_user)
 
 
 class TriageRequest(BaseModel):
@@ -162,7 +168,12 @@ def get_alert(alert_id: str) -> dict[str, Any]:
 
 
 @router.post("/{alert_id}/triage")
-def triage_alert(alert_id: str, payload: TriageRequest) -> dict[str, Any]:
+def triage_alert(
+    alert_id: str, payload: TriageRequest, user: User = _CurrentUser
+) -> dict[str, Any]:
+    """Triage an alert. Authenticated users only (any role): triage is a
+    state change on a security record, so anonymous writes are refused
+    with 401 (F-1, review 2026-12-21)."""
     if payload.status not in VALID_STATUSES:
         raise HTTPException(
             status_code=422,

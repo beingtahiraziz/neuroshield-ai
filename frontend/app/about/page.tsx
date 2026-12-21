@@ -7,9 +7,12 @@ import { Reveal } from "@/components/ui/Reveal";
 
 const STACK = [
   "Docker / Docker Compose",
-  "FastAPI + live feed",
+  // The model is the scikit-learn MLP fallback — the TensorFlow/Keras
+  // path exists in code but was never run (the wheel could not be
+  // installed), so the stack must not list TensorFlow as the model.
+  "FastAPI + 2-second polling feed",
   "PostgreSQL",
-  "TensorFlow / Scikit-Learn",
+  "Scikit-Learn MLP (TensorFlow path ready, never run)",
   "Next.js 14 + React + TypeScript",
 ] as const;
 

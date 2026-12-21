@@ -1,13 +1,15 @@
-// Traffic-over-time chart (Recharts, already a dependency).
-// Renders nothing but an empty state when there are no buckets.
+// Threat trends over time — a line chart (Recharts) over the loaded
+// flows bucketed by time. Renders nothing but an empty state when there
+// are no buckets. Respects the dashboard time filter, because the
+// buckets are computed from the already-filtered flow list.
 
 "use client";
 
 import {
-  Area,
-  AreaChart,
   CartesianGrid,
   Legend,
+  Line,
+  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -25,28 +27,28 @@ export function TrafficChart({ buckets }: { buckets: TimeBucket[] }) {
   return (
     <div style={{ width: "100%", height: 280 }}>
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart
+        <LineChart
           data={buckets}
           margin={{ top: 8, right: 8, left: -16, bottom: 0 }}
         >
-          <CartesianGrid stroke="#E5E5E5" strokeDasharray="3 3" />
+          <CartesianGrid stroke="#252B45" strokeDasharray="3 3" />
           <XAxis
             dataKey="label"
-            stroke="#78716C"
+            stroke="#9299B0"
             tick={{ fontFamily: "JetBrains Mono, monospace", fontSize: 11 }}
           />
           <YAxis
-            stroke="#78716C"
+            stroke="#9299B0"
             allowDecimals={false}
             tick={{ fontFamily: "JetBrains Mono, monospace", fontSize: 11 }}
           />
           <Tooltip
-            cursor={{ fill: "rgba(0, 0, 0, 0.03)" }}
+            cursor={{ stroke: "#252B45" }}
             contentStyle={{
-              background: "#ffffff",
-              border: "1px solid #E5E5E5",
-              borderRadius: "8px",
-              color: "#111111",
+              background: "#111426",
+              border: "1px solid #252B45",
+              borderRadius: "6px",
+              color: "#F1F3FA",
               fontFamily: "JetBrains Mono, monospace",
               fontSize: "12px",
             }}
@@ -58,25 +60,23 @@ export function TrafficChart({ buckets }: { buckets: TimeBucket[] }) {
               fontSize: 11,
             }}
           />
-          <Area
+          <Line
             type="monotone"
             dataKey="benign"
-            stackId="1"
-            stroke="#22c55e"
-            fill="#22c55e"
-            fillOpacity={0.25}
+            stroke="#20C997"
+            strokeWidth={2}
+            dot={false}
             name="Benign"
           />
-          <Area
+          <Line
             type="monotone"
             dataKey="attacks"
-            stackId="1"
-            stroke="#ff263f"
-            fill="#ff263f"
-            fillOpacity={0.45}
+            stroke="#EF4444"
+            strokeWidth={2}
+            dot={false}
             name="Attacks"
           />
-        </AreaChart>
+        </LineChart>
       </ResponsiveContainer>
     </div>
   );

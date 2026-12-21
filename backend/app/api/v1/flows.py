@@ -22,7 +22,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.dependencies import get_db
+from app.dependencies import get_current_user, get_db
+from app.models.user import User
 from app.services import detection_service
 from app.services.detection_service import ModelNotAvailableError
 from app.websockets.broadcaster import broadcaster
@@ -34,6 +35,7 @@ router = APIRouter(prefix="/flows", tags=["flows"])
 # Module-level dependency singleton (B008: Depends() calls must not
 # sit in parameter defaults).
 _Db = Depends(get_db)
+_CurrentUser = Depends(get_current_user)
 
 
 class FlowScoreRequest(BaseModel):
@@ -156,8 +158,13 @@ def _flows_csv(flows: list[dict[str, Any]]) -> str:
 
 @router.post("/score", response_model=FlowScoreResponse)
 async def score_flow_endpoint(
-    payload: FlowScoreRequest, db: Session = _Db
+    payload: FlowScoreRequest, db: Session = _Db, user: User = _CurrentUser
 ) -> FlowScoreResponse:
+    """Score one flow. Authenticated users only (any role): scoring
+    persists flows and can raise alerts, so anonymous writes are
+    refused with 401 (F-2, review 2026-12-21). The dashboard Model
+    demo calls this signed-in via the API client, which attaches the
+    stored Bearer <redacted> when one exists."""
     if payload.features is not None and payload.feature_dict is not None:
         raise HTTPException(
             status_code=422, detail="supply exactly one of features / feature_dict"

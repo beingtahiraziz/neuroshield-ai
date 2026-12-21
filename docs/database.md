@@ -2,8 +2,9 @@
 
 ## Entities (implemented, Phase 5)
 
-- `users` — id, email (unique), password_hash (bcrypt), role
-  (admin/instructor/trainee), created_at, updated_at
+- `users` — id, email (unique), username (unique, nullable — the
+  `@handle` login accepts email **or** username), password_hash (bcrypt),
+  role (admin/instructor/trainee), created_at, updated_at
 - `flows` — id, captured_at, src_ip, dst_ip, dst_port, predicted_class,
   confidence, verdict (benign/attack), model_version_id, raw_features
   (JSON, 78 schema-keyed floats)
@@ -35,6 +36,12 @@ Scored flows and alerts live in **two** places by design:
 Consequence: restarting the backend clears the list endpoints (the DB
 rows remain and are the durable record). Unifying the list endpoints
 onto DB reads is Phase 6 work.
+
+On Vercel serverless the database is SQLite in `/tmp` and is
+**per-invocation**: flows/alerts persist only while the function
+container stays warm, and history resets between cold starts. The
+lifespan hook creates the tables and seeds the admin on every cold
+start, so the seeded admin always exists.
 
 ## Rules
 

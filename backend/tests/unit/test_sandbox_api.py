@@ -74,6 +74,10 @@ def test_status_ok_as_admin(client, admin_headers):
     r = client.get("/api/v1/sandbox/status", headers=admin_headers)
     assert r.status_code == 200, r.text
     assert r.json()["running"] is True
+    # The success body carries the UI's status field, not just the raw
+    # service fields — consumers render sandbox.status verbatim.
+    assert r.json()["status"] == "running"
+    assert r.json()["docker_available"] is True
 
 
 def test_status_ok_as_trainee(client, trainee_headers):
@@ -109,15 +113,38 @@ def test_start_requires_auth(client):
     assert client.post("/api/v1/sandbox/start").status_code == 401
 
 
-def test_docker_missing_returns_503(client, admin_headers, monkeypatch):
+def test_status_docker_missing_returns_200_error_state(
+    client, admin_headers, monkeypatch
+):
+    """BUG-2 regression: GET /status with Docker missing is an expected,
+    honest state, not a server failure — it answers 200 with
+    status "error" + docker_available false, so the dashboard polling
+    it on every page no longer logs a 503 console error."""
+
     def _missing():
         raise DockerUnavailableError("Docker is not installed")
 
-    for name in ("get_status", "start", "stop", "reset"):
+    monkeypatch.setattr(sandbox_service, "get_status", _missing)
+    r = client.get("/api/v1/sandbox/status", headers=admin_headers)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["status"] == "error"
+    assert body["docker_available"] is False
+    assert body["running"] is False
+    assert "Docker unavailable" in body["detail"]
+
+
+def test_start_stop_reset_docker_missing_returns_503(
+    client, admin_headers, monkeypatch
+):
+    """Start/stop/reset are actions that cannot run without Docker, so
+    they still 503 — only the status read changed to 200."""
+
+    def _missing():
+        raise DockerUnavailableError("Docker is not installed")
+
+    for name in ("start", "stop", "reset"):
         monkeypatch.setattr(sandbox_service, name, _missing)
-    assert (
-        client.get("/api/v1/sandbox/status", headers=admin_headers).status_code == 503
-    )
     assert (
         client.post("/api/v1/sandbox/start", headers=admin_headers).status_code == 503
     )
@@ -125,8 +152,6 @@ def test_docker_missing_returns_503(client, admin_headers, monkeypatch):
     assert (
         client.post("/api/v1/sandbox/reset", headers=admin_headers).status_code == 503
     )
-    r = client.get("/api/v1/sandbox/status", headers=admin_headers)
-    assert "Docker unavailable" in r.json()["detail"]
 
 
 def test_compose_failure_returns_502(client, admin_headers, monkeypatch):

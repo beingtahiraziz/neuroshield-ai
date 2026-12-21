@@ -5,11 +5,14 @@
 import { describe, expect, it } from "vitest";
 import {
   bucketFlowsByTime,
+  classBreakdown,
   classDistribution,
   computeDashboardMetrics,
+  computeOverviewKpis,
   filterFlows,
   recentActivity,
   severityDistribution,
+  timeRangeBounds,
   topThreats,
 } from "@/lib/stats";
 import type { Alert, Flow } from "@/types";
@@ -128,6 +131,27 @@ describe("filterFlows", () => {
     expect(filterFlows(flows, { text: "zzz" })).toHaveLength(0);
   });
 
+  it("matches free text against source and destination IP", () => {
+    const withIps = [
+      flow({
+        id: "ip-1",
+        src_ip: "10.0.0.5",
+        dst_ip: "172.30.0.10",
+        dst_port: 80,
+      }),
+      flow({
+        id: "ip-2",
+        src_ip: "10.0.0.9",
+        dst_ip: "172.30.0.11",
+        dst_port: 443,
+      }),
+    ];
+    expect(filterFlows(withIps, { text: "10.0.0.5" })).toHaveLength(1);
+    expect(filterFlows(withIps, { text: "172.30.0.11" })).toHaveLength(1);
+    expect(filterFlows(withIps, { text: "10.0.0" })).toHaveLength(2);
+    expect(filterFlows(withIps, { text: "192.168" })).toHaveLength(0);
+  });
+
   it("combines filters", () => {
     expect(filterFlows(flows, { verdict: "attack", text: "22" })).toHaveLength(
       1,
@@ -225,5 +249,106 @@ describe("recentActivity", () => {
       "old",
       "bad",
     ]);
+  });
+});
+
+describe("computeOverviewKpis", () => {
+  it("returns all zeros for zero flows", () => {
+    expect(computeOverviewKpis([])).toEqual({
+      totalFlows: 0,
+      detectedThreats: 0,
+      portScanEvents: 0,
+      suspiciousTraffic: 0,
+      benignTraffic: 0,
+    });
+  });
+
+  it("splits attacks into PortScan and the suspicious remainder", () => {
+    const flows = [
+      flow({ id: "1", verdict: "attack", predicted_class: "PortScan" }),
+      flow({ id: "2", verdict: "attack", predicted_class: "PortScan" }),
+      flow({ id: "3", verdict: "attack", predicted_class: "SYNFlood" }),
+      flow({ id: "4", verdict: "benign" }),
+      flow({ id: "5", verdict: "benign" }),
+      flow({ id: "6", verdict: "benign" }),
+    ];
+    expect(computeOverviewKpis(flows)).toEqual({
+      totalFlows: 6,
+      detectedThreats: 3,
+      portScanEvents: 2,
+      suspiciousTraffic: 1,
+      benignTraffic: 3,
+    });
+  });
+});
+
+describe("classBreakdown", () => {
+  it("returns all five classes in fixed order, zeros included", () => {
+    expect(classBreakdown([]).map((c) => c.predicted_class)).toEqual([
+      "BENIGN",
+      "PortScan",
+      "SYNFlood",
+      "BruteForce",
+      "PacketInjection",
+    ]);
+    expect(classBreakdown([]).every((c) => c.count === 0)).toBe(true);
+  });
+
+  it("counts flows per class", () => {
+    const flows = [
+      flow({ id: "1", predicted_class: "PortScan", verdict: "attack" }),
+      flow({ id: "2", predicted_class: "PortScan", verdict: "attack" }),
+      flow({ id: "3", predicted_class: "BENIGN" }),
+    ];
+    expect(classBreakdown(flows)).toEqual([
+      { predicted_class: "BENIGN", count: 1 },
+      { predicted_class: "PortScan", count: 2 },
+      { predicted_class: "SYNFlood", count: 0 },
+      { predicted_class: "BruteForce", count: 0 },
+      { predicted_class: "PacketInjection", count: 0 },
+    ]);
+  });
+});
+
+describe("timeRangeBounds", () => {
+  const now = new Date("2026-12-21T15:30:00Z");
+
+  it("returns no bounds for all time", () => {
+    expect(timeRangeBounds("all", undefined, undefined, now)).toEqual({
+      from: null,
+      to: null,
+    });
+  });
+
+  it("today spans local midnight to now", () => {
+    const start = new Date(now);
+    start.setHours(0, 0, 0, 0);
+    expect(timeRangeBounds("today", undefined, undefined, now)).toEqual({
+      from: start.toISOString(),
+      to: now.toISOString(),
+    });
+  });
+
+  it("last24h spans exactly 24 hours", () => {
+    expect(timeRangeBounds("last24h", undefined, undefined, now)).toEqual({
+      from: new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString(),
+      to: now.toISOString(),
+    });
+  });
+
+  it("custom spans whole days from start to end", () => {
+    const from = new Date("2026-12-20T00:00:00");
+    from.setHours(0, 0, 0, 0);
+    const to = new Date("2026-12-20T00:00:00");
+    to.setHours(23, 59, 59, 999);
+    expect(
+      timeRangeBounds("custom", "2026-12-20", "2026-12-20", now),
+    ).toEqual({ from: from.toISOString(), to: to.toISOString() });
+  });
+
+  it("an invalid custom date falls back to no bound on that end", () => {
+    const bounds = timeRangeBounds("custom", "not-a-date", "2026-12-20", now);
+    expect(bounds.from).toBeNull();
+    expect(bounds.to).not.toBeNull();
   });
 });

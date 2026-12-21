@@ -1,5 +1,13 @@
 # Hosting the NeuroShield AI backend on Render (free)
 
+> **Fallback only — superseded (2026-12-21).** The current plan is the
+> Vercel serverless backend (`api/`, same-origin `/api` — see
+> `docs/vercel-deployment.md`). This Render path is kept as a fallback
+> only. Note: the Render URL below is **dead** (404 on every path,
+> `x-render-routing: no-server`) — a fresh Render deploy would be needed
+> before this path could be used, and the frontend must not point at the
+> dead URL.
+
 The backend is a FastAPI app. It is **not hosted anywhere yet** — the
 live dashboard shows "Backend offline" until this is done. The free
 Render path below needs no payment and no code changes.

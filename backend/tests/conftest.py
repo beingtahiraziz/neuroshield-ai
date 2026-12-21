@@ -104,6 +104,18 @@ def auth_headers(token: str) -> dict:
     return {"Authorization": f"Bearer {token}"}
 
 
+@pytest.fixture()
+def authed(client, admin_user):
+    """Authorization headers for the test admin user.
+
+    POST /flows/score and POST /alerts/{id}/triage require an
+    authenticated user (any role) since the 2026-12-21 review fixes
+    (F-1/F-2); tests that score flows use this fixture instead of
+    posting bare.
+    """
+    return auth_headers(login(client, admin_user.email))
+
+
 # --- Detection fixtures (shared by unit + integration tests) --------
 # These used to live in tests/unit/conftest.py, which meant integration
 # tests could not use score_row / model_available. They belong here so

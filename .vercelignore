@@ -3,6 +3,7 @@
 # needs the backend code and the light model weights at runtime.
 frontend/node_modules
 frontend/.next
+node_modules
 backend/.venv
 .git
 ml/data

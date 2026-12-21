@@ -39,6 +39,7 @@ import {
   getHealth,
   getSandboxStatus,
   getScore,
+  getToken,
   listAlerts,
   listFlows,
   listScenarios,
@@ -57,6 +58,7 @@ import type {
 } from "@/types";
 import { isBackendOfflineError } from "@/lib/backendStatus";
 import { mergeAlerts } from "@/lib/livePoll";
+import { timeRangeBounds, type TimeRangeMode } from "@/lib/stats";
 import { useLiveFeed } from "@/store/live";
 import type { FlowInsight } from "@/components/dashboard/AiInsightsPanel";
 
@@ -93,6 +95,22 @@ export interface DashboardContextValue {
   sandboxError: string | null;
   sandboxBusy: boolean;
   updatedAt: string | null;
+  /** Overview time filter. "all" (the default) loads every flow, so
+   *  pages that share this provider keep their previous behaviour;
+   *  "today" / "last24h" / "custom" pass from/to to the flows API. */
+  timeRange: TimeRangeMode;
+  /** Custom-range dates (YYYY-MM-DD), used only when mode is "custom". */
+  customFrom: string;
+  customTo: string;
+  setTimeRange: (
+    mode: TimeRangeMode,
+    customFrom?: string,
+    customTo?: string,
+  ) => void;
+  /** Topbar search text — the overview's network-intel table filters
+   *  its rows on this (IPs, class, port); other pages ignore it. */
+  tableSearch: string;
+  setTableSearch: (value: string) => void;
   loadAll: () => Promise<void>;
   onAlertUpdated: (updated: Alert) => void;
   onRunStarted: (run: ScenarioRun) => void;
@@ -126,7 +144,28 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   const [sandboxError, setSandboxError] = useState<string | null>(null);
   const [sandboxBusy, setSandboxBusy] = useState(false);
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
+  const [timeRange, setTimeRangeMode] = useState<TimeRangeMode>("all");
+  const [customFrom, setCustomFrom] = useState("");
+  const [customTo, setCustomTo] = useState("");
+  const [tableSearch, setTableSearch] = useState("");
   const seenLiveIds = useRef(new Set<string>());
+
+  const setTimeRange = useCallback(
+    (mode: TimeRangeMode, from?: string, to?: string) => {
+      setTimeRangeMode(mode);
+      if (from !== undefined) setCustomFrom(from);
+      if (to !== undefined) setCustomTo(to);
+    },
+    [],
+  );
+
+  // Bounds the flows API is currently filtered to (null = no bound).
+  // Recomputed from the time range on every load; live verdicts merged
+  // below are checked against the same bounds.
+  const rangeBounds = useMemo(
+    () => timeRangeBounds(timeRange, customFrom, customTo),
+    [timeRange, customFrom, customTo],
+  );
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -165,7 +204,22 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
 
     let offline = false;
 
-    const flowsResult = await settled(listFlows({ limit: FLOW_LIMIT }));
+    // Auth-gated reads: /api/v1/scenarios and /api/v1/sandbox/status
+    // require a token, but the dashboard is intentionally viewable
+    // without sign-in. When no token is stored those two calls are
+    // skipped entirely — firing them would 401 and log a console
+    // error on every signed-out page load, and their sections already
+    // render honest signed-out empty states from empty data.
+    // Flows, alerts and score are public, so they still load.
+    const signedIn = getToken() !== null;
+
+    const flowsResult = await settled(
+      listFlows({
+        limit: FLOW_LIMIT,
+        ...(rangeBounds.from ? { from: rangeBounds.from } : {}),
+        ...(rangeBounds.to ? { to: rangeBounds.to } : {}),
+      }),
+    );
     if (!flowsResult.ok) {
       setFlows([]);
       // The flows call is the canary: when the API itself is unreachable
@@ -193,8 +247,13 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       setAlerts(alertsResult.value);
     }
 
-    const scenariosResult = await settled(listScenarios());
-    if (!scenariosResult.ok) {
+    const scenariosResult = signedIn
+      ? await settled(listScenarios())
+      : null;
+    if (scenariosResult === null) {
+      // No token stored: skipped, not failed (see signedIn above).
+      setScenarios([]);
+    } else if (!scenariosResult.ok) {
       setScenarios([]);
       if (!offline) {
         setScenariosError(
@@ -205,8 +264,13 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       setScenarios(scenariosResult.value);
     }
 
-    const sandboxResult = await settled(getSandboxStatus());
-    if (!sandboxResult.ok) {
+    const sandboxResult = signedIn
+      ? await settled(getSandboxStatus())
+      : null;
+    if (sandboxResult === null) {
+      // No token stored: skipped, not failed (see signedIn above).
+      setSandbox(null);
+    } else if (!sandboxResult.ok) {
       setSandbox(null);
       if (!offline) {
         setSandboxError(
@@ -233,19 +297,32 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     setScore(scoreResult);
     setUpdatedAt(new Date().toLocaleTimeString());
     setLoading(false);
-  }, []);
+  }, [rangeBounds]);
 
   useEffect(() => {
     void loadAll();
   }, [loadAll]);
 
   // Merge live verdicts into the flow list as they arrive (dedup by id).
+  // Verdicts outside the active time range are skipped, so a live
+  // verdict cannot reappear after the user filtered it out.
   useEffect(() => {
-    const fresh = liveVerdicts.filter((v) => !seenLiveIds.current.has(v.id));
+    const inRange = (flow: Flow): boolean => {
+      const t = new Date(flow.captured_at).getTime();
+      if (!Number.isFinite(t)) return true;
+      if (rangeBounds.from && t < new Date(rangeBounds.from).getTime())
+        return false;
+      if (rangeBounds.to && t > new Date(rangeBounds.to).getTime())
+        return false;
+      return true;
+    };
+    const fresh = liveVerdicts.filter(
+      (v) => !seenLiveIds.current.has(v.id) && inRange(v),
+    );
     if (fresh.length === 0) return;
     for (const v of fresh) seenLiveIds.current.add(v.id);
     setFlows((prev) => [...fresh, ...prev].slice(0, FLOW_LIMIT));
-  }, [liveVerdicts]);
+  }, [liveVerdicts, rangeBounds]);
 
   // Merge alerts from the polling fallback (empty while on WebSocket, so
   // this is a no-op until the feed falls back to polling).
@@ -366,6 +443,12 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       sandboxError,
       sandboxBusy,
       updatedAt,
+      timeRange,
+      customFrom,
+      customTo,
+      setTimeRange,
+      tableSearch,
+      setTableSearch,
       loadAll,
       onAlertUpdated,
       onRunStarted,
@@ -391,6 +474,11 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       sandboxError,
       sandboxBusy,
       updatedAt,
+      timeRange,
+      customFrom,
+      customTo,
+      setTimeRange,
+      tableSearch,
       loadAll,
       onAlertUpdated,
       onRunStarted,

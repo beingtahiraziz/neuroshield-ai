@@ -7,6 +7,9 @@
 // looks the user up by either, so the field carries no email-format
 // validation and the value is posted as-is in { identifier, password }.
 // No credentials are prefilled, hardcoded or stored anywhere here.
+//
+// Sign-in needs a hosted backend: the status pill below probes /health
+// and says plainly when there is no backend to sign in to.
 
 "use client";
 
@@ -14,6 +17,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/store/auth";
 import { Button } from "@/components/ui/Button";
+import { BackendStatus } from "@/components/landing/BackendStatus";
 
 export default function LoginPage() {
   const { user, loading, error, login, clearError } = useAuth();
@@ -47,14 +51,14 @@ export default function LoginPage() {
           >
             <path
               d="M12 2 20 5v6c0 5-3.5 9.3-8 11-4.5-1.7-8-6-8-11V5l8-3Z"
-              stroke="#E50914"
+              stroke="#4268D5"
               strokeWidth="1.6"
-              fill="#8B0000"
-              fillOpacity="0.35"
+              fill="#4268D5"
+              fillOpacity="0.25"
             />
             <path
               d="M8.5 12.5 11 15l4.5-5"
-              stroke="#fff"
+              stroke="#F1F3FA"
               strokeWidth="1.6"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -78,6 +82,9 @@ export default function LoginPage() {
           <li>Every launch is audit-logged on the backend.</li>
           <li>Viewing the dashboard needs no sign-in; controlling it does.</li>
         </ul>
+        <div style={{ marginTop: "1.5rem" }}>
+          <BackendStatus />
+        </div>
       </div>
       <div className="auth-wrap">
         <div className="auth-card">

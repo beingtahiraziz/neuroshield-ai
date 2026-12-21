@@ -1,10 +1,10 @@
 # Diagrams — NeuroShield AI
 
-Diagrams are **not** included in Phase 4. They will be produced in Phase 9
-from the implemented system, so they accurately reflect the code — not the
+Diagrams are **not** included yet. They will be produced from the
+implemented system, so they accurately reflect the code — not the
 proposal.
 
-Planned diagrams (drawn after Phase 6 integration):
+Planned diagrams (drawn after integration):
 
 - System architecture diagram
 - Sandbox network topology (`172.30.0.0/24`)

@@ -11,7 +11,7 @@ from app.services import detection_service
 
 
 def test_attack_to_alert_loop(
-    client, db, score_row, clean_detection_state, model_available, monkeypatch
+    client, db, authed, score_row, clean_detection_state, model_available, monkeypatch
 ):
     monkeypatch.setattr(detection_service, "ALERT_CONFIDENCE_THRESHOLD", 0.5)
     with client.websocket_connect("/ws/live") as ws:
@@ -26,6 +26,7 @@ def test_attack_to_alert_loop(
                 "dst_ip": "172.30.0.10",
                 "dst_port": 80,
             },
+            headers=authed,
         ).json()
         assert body["verdict"] == "ATTACK"
         assert body["predicted_class"] == "SYNFlood"
@@ -54,10 +55,12 @@ def test_attack_to_alert_loop(
 
 
 def test_benign_flow_produces_no_alert(
-    client, db, score_row, clean_detection_state, model_available
+    client, db, authed, score_row, clean_detection_state, model_available
 ):
     body = client.post(
-        "/api/v1/flows/score", json={"features": score_row("BENIGN")}
+        "/api/v1/flows/score",
+        json={"features": score_row("BENIGN")},
+        headers=authed,
     ).json()
     assert body["verdict"] == "BENIGN"
     assert body["alert"] is None

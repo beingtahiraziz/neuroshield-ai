@@ -2,6 +2,7 @@
 
 import { Pause, Play, RotateCcw, Square } from "lucide-react";
 import type { LabFlow, TrafficClass } from "@/lib/browserEngine";
+import { SCENARIO_BY_NAME } from "@/lib/trainingScenarios";
 
 const VISUALS: Record<TrafficClass, { title: string; subtitle: string; stage: string; signal: string; detail: string }> = {
   BENIGN: { title: "Normal service request", subtitle: "A permitted client request reaches the service.", stage: "REQUEST SERVED", signal: "Service load", detail: "The virtual firewall allows a routine flow. The service remains available." },
@@ -31,8 +32,19 @@ type Props = {
 };
 
 export default function AttackTheater({ classification, flow, scenario, scenarios, target, targets, runState, modelReady, flowCount, speed, onScenario, onTarget, onStart, onPause, onStop, onReset }: Props) {
-  const visual = VISUALS[classification];
+  const variant = SCENARIO_BY_NAME[scenario];
+  const chosen = variant?.className === classification ? variant : null;
+  const visual = { ...VISUALS[classification], ...(chosen ? { title: chosen.title, subtitle: chosen.description, stage: chosen.stage, signal: chosen.signal } : {}) };
+  const variantIndex = chosen ? chosen.sampleOffset / 8 : 0;
   const threat = classification !== "BENIGN";
+  const evidence = flow ? [
+    { label: "Destination port", value: Math.round(flow.features[0]).toLocaleString() },
+    { label: "Flow duration", value: `${(flow.features[1] / 1_000_000).toFixed(3)} s` },
+    { label: "Forward packets", value: Math.round(flow.features[2]).toLocaleString() },
+    { label: "SYN flags", value: Math.round(flow.features[44]).toLocaleString() },
+    { label: "Packets / second", value: flow.features[15].toFixed(1) },
+    { label: "Average packet size", value: `${flow.features[52].toFixed(0)} B` },
+  ] : [];
   return <div className="theater">
     <div className="theater-heading"><div><p className="lab-kicker">INTERACTIVE TRAINING / LOCAL MODEL</p><h2>Watch the attack unfold.</h2><p>Follow a synthetic flow from the virtual client to the sensor and see the modeled effect on a training service.</p></div><span className="theater-badge">NO LIVE NETWORK TRAFFIC</span></div>
     <section className="theater-console" aria-label="Attack theater controls">
@@ -49,14 +61,15 @@ export default function AttackTheater({ classification, flow, scenario, scenario
         <div className="theater-link defended"><span>{flow ? threat ? "FLAG + PROTECT" : "ALLOW" : "DECISION"}</span><i className={flow ? "theater-shield active" : "theater-shield"} /></div>
         <div className="theater-entity victim"><small>03 / TRAINING TARGET</small><div className="theater-entity-icon">T</div><strong>{flow?.destination ?? target}</strong><span>{flow ? threat ? "Protected by virtual response" : "Request served" : "Standing by"}</span></div>
       </div>
-      <div className="theater-visual"><div className="theater-visual-copy"><small>{threat ? "WHAT THE ATTACKER TRIES" : "NORMAL TRAFFIC"}</small><h3>{visual.title}</h3><p>{visual.subtitle}</p><p>{visual.detail}</p></div><div className={`theater-pattern pattern-${classification.toLowerCase()}`} aria-label={`${visual.signal} illustration`}>
-        {classification === "PortScan" ? <div className="theater-ports">{[21,22,25,53,80,110,143,443,8080].map((port, index) => <span key={port} className={flow && index % 3 === 0 ? "lit" : ""}>{port}</span>)}</div> : null}
-        {classification === "SYNFlood" ? <div className="theater-queue">{Array.from({ length: 12 }, (_, index) => <span key={index} className={flow && index < 10 ? "lit" : ""} />)}</div> : null}
+      <div className="theater-visual"><div className="theater-visual-copy"><small>{threat ? "WHAT THE ATTACKER TRIES" : "NORMAL TRAFFIC"}</small><h3>{visual.title}</h3><p>{visual.subtitle}</p><p>{visual.detail}</p></div><div className={`theater-pattern pattern-${classification.toLowerCase()} variant-${variantIndex}`} aria-label={`${visual.signal} illustration`}>
+        {classification === "PortScan" ? <div className="theater-ports">{[flow ? Math.round(flow.features[0]) : "TARGET",21,22,53,80,443,8080,8443,9000].map((port, index) => <span key={index} className={flow && (index === 0 || (index + variantIndex) % 4 === 0) ? "lit" : ""}>{port}</span>)}</div> : null}
+        {classification === "SYNFlood" ? <div className="theater-queue">{Array.from({ length: 12 }, (_, index) => <span key={index} className={flow && index < Math.min(12, Math.max(1, Math.ceil(Math.log10(Math.max(1, flow.features[44])) * 4))) ? "lit" : ""} />)}</div> : null}
         {classification === "BruteForce" ? <div className="theater-logins">{["ACCOUNT", "PASSWORD", "ACCESS"].map((item, index) => <span key={item}><b>{item}</b><i>{flow ? index === 2 ? "DENIED" : "••••••••" : "WAITING"}</i></span>)}</div> : null}
         {classification === "PacketInjection" ? <div className="theater-packets">{["HEADER", "PAYLOAD", "CHECKSUM"].map((item, index) => <span key={item} className={flow && index === 1 ? "lit" : ""}>{item}<b>{flow && index === 1 ? "ALTERED" : "VALID"}</b></span>)}</div> : null}
         {classification === "BENIGN" ? <div className="theater-health"><span>● SERVICE AVAILABLE</span><div><i /></div><strong>Normal request path</strong></div> : null}
         <small>{visual.signal.toUpperCase()} · ILLUSTRATIVE</small>
       </div></div>
+      <div className="theater-evidence"><div><small>MODEL EVIDENCE</small><strong>{flow ? `${classification} · ${(flow.confidence * 100).toFixed(1)}% confidence` : "Run a scenario to inspect the feature vector"}</strong><p>Values below come from the replayed 78-feature synthetic flow. The visual pressure and defensive response remain illustrative.</p></div><div className="theater-evidence-grid">{evidence.map((item) => <div key={item.label}><small>{item.label}</small><strong>{item.value}</strong></div>)}</div></div>
       <div className="theater-timeline"><div><small>01</small><strong>Initiate</strong><span>{flow ? "Synthetic feature vector selected" : "Waiting for replay"}</span></div><div><small>02</small><strong>Detect</strong><span>{flow ? `${classification} from local MLP` : "Model ready"}</span></div><div><small>03</small><strong>Respond</strong><span>{flow ? threat ? "Virtual target protected" : "Request allowed" : "No decision yet"}</span></div></div>
     </section>
     <p className="theater-disclaimer">Educational visualization of stored synthetic flow features. The target, pressure indicators and defensive action are simulated; no server is attacked and no firewall rule is applied.</p>

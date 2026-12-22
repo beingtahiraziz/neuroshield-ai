@@ -73,8 +73,10 @@ function importRows(text: string, format: "csv" | "json") {
     const fingerprint = JSON.stringify(features);
     if (seen.has(fingerprint)) { duplicates += 1; return []; }
     seen.add(fingerprint);
+    const started = performance.now();
     const output = predict(model!, features);
-    return [{ features, ...output, source: String(lookup.get("sourceip") ?? lookup.get("source") ?? "Imported flow"), destination: String(lookup.get("destinationip") ?? lookup.get("destination") ?? "—"), protocol: String(lookup.get("protocol") ?? "Flow"), suppliedLabel: String(lookup.get("label") ?? "") }];
+    const inferenceMs = performance.now() - started;
+    return [{ features, ...output, inferenceMs, source: String(lookup.get("sourceip") ?? lookup.get("source") ?? "Imported flow"), destination: String(lookup.get("destinationip") ?? lookup.get("destination") ?? "—"), protocol: String(lookup.get("protocol") ?? "Flow"), suppliedLabel: String(lookup.get("label") ?? "") }];
   });
   return { rows: normalized, duplicates };
 }
@@ -87,7 +89,9 @@ self.onmessage = async (event: MessageEvent) => {
       const rows = samples!.scenarios[message.scenario ?? "BENIGN"];
       if (!rows) throw new Error("Unknown scenario.");
       const features = rows[(message.index ?? 0) % rows.length];
-      self.postMessage({ type: "sample", requestId: message.requestId, result: { features, ...predict(model!, features) } });
+      const started = performance.now();
+      const output = predict(model!, features);
+      self.postMessage({ type: "sample", requestId: message.requestId, result: { features, ...output, inferenceMs: performance.now() - started } });
     } else if (message.type === "import") {
       const imported = importRows(message.text ?? "", message.format ?? "csv");
       self.postMessage({ type: "imported", requestId: message.requestId, results: imported.rows, duplicates: imported.duplicates });

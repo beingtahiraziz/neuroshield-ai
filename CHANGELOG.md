@@ -6,7 +6,7 @@ Format follows Keep a Changelog; versioning is SemVer once Phase 5 lands.
 ## [Unreleased]
 
 ### Browser Cyber Lab
-- Grouped each theater replay's path, attack graphic, nine measured flow factors, model probabilities, target profile and virtual outcome into one workspace. Added eight virtual service profiles and replay speed/volume controls to that view.
+- Grouped each theater replay's path, attack graphic, nine measured flow factors and local model inference time, model probabilities, target profile and virtual outcome into one workspace. Added eight virtual service profiles and replay speed/volume controls to that view.
 - Expanded the theater to fourteen selectable training scenarios: twelve distinct attack narratives across the four trained classes, normal traffic and mixed activity. The evidence panel now displays actual feature values from each synthetic replay.
 - Added a no-key, no-backend browser workspace that performs 78-feature MLP inference in a Web Worker, evaluates imported labeled files, saves local sessions and alerts, and exports reports.
 - Added a dedicated attack theater with distinct port scan, SYN flood, brute force, packet injection, and normal traffic illustrations. Its target and defensive responses are virtual educational representations of stored synthetic flows.

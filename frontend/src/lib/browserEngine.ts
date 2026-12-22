@@ -56,6 +56,7 @@ export type LabFlow = {
   classification: TrafficClass;
   confidence: number;
   probabilities: number[];
+  inferenceMs?: number;
   sourceKind: "synthetic replay" | "imported";
   suppliedLabel?: string;
 };

@@ -11,7 +11,7 @@ import { SCENARIO_BY_NAME, TRAINING_SCENARIOS } from "@/lib/trainingScenarios";
 import { VIRTUAL_TARGETS } from "@/lib/virtualTargets";
 
 type View = "lab" | "theater" | "traffic" | "analysis" | "alerts" | "history";
-type EngineMessage = { type: string; requestId?: number; result?: { features: number[]; classification: TrafficClass; confidence: number; probabilities: number[] }; results?: Array<{ features: number[]; classification: TrafficClass; confidence: number; probabilities: number[]; source: string; destination: string; protocol: string; suppliedLabel: string }>; duplicates?: number; message?: string; modelVersion?: string; dataSource?: string };
+type EngineMessage = { type: string; requestId?: number; result?: { features: number[]; classification: TrafficClass; confidence: number; probabilities: number[]; inferenceMs?: number }; results?: Array<{ features: number[]; classification: TrafficClass; confidence: number; probabilities: number[]; inferenceMs?: number; source: string; destination: string; protocol: string; suppliedLabel: string }>; duplicates?: number; message?: string; modelVersion?: string; dataSource?: string };
 const SCENARIOS = TRAINING_SCENARIOS.map((item) => item.name);
 const TARGETS = VIRTUAL_TARGETS.map((item) => item.name);
 const ATTACK_STORIES: Record<TrafficClass, { variants: string[]; attempt: string; response: string }> = {
@@ -53,7 +53,7 @@ function buildAlert(flow: LabFlow): LabAlert | null {
 }
 
 function createFlow(result: NonNullable<EngineMessage["result"]>, sourceKind: LabFlow["sourceKind"], index: number, extras?: { source: string; destination: string; protocol: string; suppliedLabel?: string }): LabFlow {
-  return { id: crypto.randomUUID(), timestamp: new Date().toISOString(), source: extras?.source ?? `Virtual client ${index % 3 + 1}`, destination: extras?.destination ?? "Virtual server", protocol: extras?.protocol ?? "Synthetic flow", features: result.features, classification: result.classification, confidence: result.confidence, probabilities: result.probabilities, sourceKind, suppliedLabel: extras?.suppliedLabel || undefined };
+  return { id: crypto.randomUUID(), timestamp: new Date().toISOString(), source: extras?.source ?? `Virtual client ${index % 3 + 1}`, destination: extras?.destination ?? "Virtual server", protocol: extras?.protocol ?? "Synthetic flow", features: result.features, classification: result.classification, confidence: result.confidence, probabilities: result.probabilities, inferenceMs: result.inferenceMs, sourceKind, suppliedLabel: extras?.suppliedLabel || undefined };
 }
 
 export default function LabPage() {

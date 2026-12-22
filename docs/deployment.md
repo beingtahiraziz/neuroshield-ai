@@ -10,10 +10,11 @@ function (`api/index.py`, light-only requirements, SQLite in `/tmp`),
 reached same-origin at `/api/v1/...` via the root `vercel.json` rewrite.
 The Docker sandbox and the attack generator do **not** run on Vercel.
 
-> **Deployment state (2026-12-22):** Tahir authorized one push of commit
-> `1d5086b` to `main`; Vercel deployed it successfully. Live
-> `/api/v1/health` and `/api/v1/score` returned JSON 200. A CI formatting
-> correction is prepared locally and needs a separate push authorization.
+> **Deployment state (2026-12-22):** Tahir separately authorized pushes of
+> `1d5086b` and `731cee6` to `main`; Vercel deployed both. Live
+> `/api/v1/health` and `/api/v1/score` returned JSON 200. Frontend CI and
+> Security passed. A backend CI test correction is verified locally and
+> needs a separate push authorization.
 
 ## Backend fallback (Render — not the current plan)
 

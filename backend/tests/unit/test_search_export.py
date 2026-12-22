@@ -122,6 +122,10 @@ def test_score_still_succeeds_with_honest_empty_explanation(
     explicitly empty explanation — never invented features."""
     from ml.inference.light_engine import LightDetectionEngine
 
+    # CI trains a sklearn pickle before running tests, while source archives
+    # only ship the light weights. Select the engine this test patches in both
+    # environments so it exercises the same failure path.
+    monkeypatch.setenv("NEUROSHIELD_LIGHT_ENGINE", "1")
     monkeypatch.setattr(
         LightDetectionEngine,
         "explain",

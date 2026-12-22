@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-22 (local verification)
 **Working copy:** `D:\neuroshield-ai-main\neuroshield-ai-main`, originally a GitHub ZIP.
-**GitHub status:** commit `1d5086b` pushed to `main` with Tahir's authorization; Vercel deployed it. A local CI formatting correction awaits a separate push authorization.
+**GitHub status:** commits `1d5086b` and `731cee6` pushed to `main` under separate authorizations; Vercel deployed both. A local CI test correction awaits separate push authorization.
 
 This tracker replaces the prior status snapshot as the active work plan. The
 ZIP contains extensive implementation and historical verification notes from
@@ -114,8 +114,14 @@ repository without replacing the working files.
 - GitHub Security passed. CI failed `black --check` on five backend files.
   Black reformatted those files locally; `black --check` and Ruff then passed.
   Backend tests also passed (116 passed, 3 skipped). The live login route
-  returned the expected 401 for a nonexistent account. This correction has
-  not been pushed.
+  returned the expected 401 for a nonexistent account. Commit `731cee6`
+  pushed this correction; frontend CI and GitHub Security passed, and Vercel
+  deployed it successfully.
+- The second CI run failed one test because CI trains a sklearn pickle before
+  pytest, while the test patched only the light engine. The test now forces
+  the light engine it patches. With a locally trained sklearn pickle present,
+  the targeted test and all 119 backend tests pass. This test correction is
+  committed locally only.
 
 ## Known project limits carried forward
 
@@ -129,7 +135,7 @@ repository without replacing the working files.
 - The Vercel entry point now refuses to start with a missing or development
   JWT signing key. Both reject and accept import paths were checked locally;
   a live cold start is still unverified.
-- Tahir authorized and one GitHub push was made for commit `1d5086b`.
+- Tahir separately authorized pushes for `1d5086b` and `731cee6`.
   A further push requires new authorization under the one-push rule.
 - Next.js 16 supports React 19; React 18 is deprecated on that release line.
   This work upgrades React and Recharts together and verifies build, tests,

@@ -6,11 +6,12 @@ serverless function (`api/index.py`, same origin — the dashboard calls
 unreachable the dashboard shows an honest **"Backend offline"** banner
 and empty sections, never invented data.
 
-> **Deployment state (2026-12-22):** commit `1d5086b` was pushed to `main`
-> with Tahir's authorization and Vercel reported a successful deployment.
+> **Deployment state (2026-12-22):** commits `1d5086b` and `731cee6` were
+> pushed to `main` under separate authorizations; Vercel deployed both.
 > The live `/api/v1/health` and `/api/v1/score` routes returned JSON 200;
-> health reported the bundled weights. GitHub CI failed its Black formatting
-> gate; a local follow-up fix is pending a separate push authorization.
+> health reported the bundled weights. Frontend CI and Security passed.
+> Backend CI now fails one engine-specific test; its fix passed locally with
+> a trained sklearn pickle and awaits separate push authorization.
 
 ## How the pieces fit on Vercel
 

@@ -10,10 +10,11 @@
 > (0 vulnerabilities). The frontend now uses Next.js 16.5.3, React 19 and
 > Recharts 3. See `DEVELOPMENT_STATUS.md` for current evidence and caveats.
 >
-> **Deployment state (2026-12-22):** Tahir authorized one push of commit
-> `1d5086b` to `main`. Vercel reported a successful deployment, and live
-> `/api/v1/health` and `/api/v1/score` returned JSON 200. GitHub CI failed
-> its Black formatting gate; the correction is prepared locally.
+> **Deployment state (2026-12-22):** Tahir separately authorized pushes of
+> `1d5086b` and `731cee6` to `main`. Vercel deployed both; live
+> `/api/v1/health` and `/api/v1/score` returned JSON 200. Frontend CI and
+> Security passed. Backend CI found a test that assumed the light engine
+> after CI trained a sklearn pickle; a verified test correction is local.
 > **Push rule (Tahir, 2026-12-21): do NOT push to GitHub or overwrite the
 > main branch without Tahir's explicit authorization.**
 

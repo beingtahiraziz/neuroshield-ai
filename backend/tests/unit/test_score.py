@@ -41,7 +41,9 @@ def test_score_returns_recorded_metrics():
 
 def test_score_503_when_metrics_file_absent(monkeypatch):
     monkeypatch.setattr(
-        score_module, "_METRICS_FILE", _REPO_ROOT / "ml" / "models" / "no_such_file.json"
+        score_module,
+        "_METRICS_FILE",
+        _REPO_ROOT / "ml" / "models" / "no_such_file.json",
     )
     res = client.get("/api/v1/score")
     assert res.status_code == 503

@@ -1,7 +1,8 @@
 # NeuroShield AI — Neural-Net Intrusion Detection Sandbox for Cyber Warfare Training
 
-> **Source ZIP verification (2026-12-22):** this extracted copy has no Git
-> metadata and intentionally omits pickle/Keras model binaries. Its bundled
+> **Local verification (2026-12-22):** this extracted copy originally had no
+> Git metadata and intentionally omits pickle/Keras model binaries. Git
+> history was restored from the public remote. Its bundled
 > pure-Python weights export serves the existing scikit-learn MLP locally.
 > Verified in this environment: backend **116 passed / 3 skipped**, ML
 > **30 / 3 skipped**, attack-generator **29 passed**, frontend Vitest
@@ -9,11 +10,10 @@
 > (0 vulnerabilities). The frontend now uses Next.js 16.5.3, React 19 and
 > Recharts 3. See `DEVELOPMENT_STATUS.md` for current evidence and caveats.
 >
-> **Deployment state:** the last recorded check (2026-12-21) said the live
-> site served the old black/red build and its login API answered 404. This
-> ZIP does not include deployment credentials, and that live state was not
-> rechecked during this work. Local fixes and upgrades await a reviewed Git
-> checkout and an explicitly authorized push.
+> **Deployment state (2026-12-22):** Tahir authorized one push of commit
+> `1d5086b` to `main`. Vercel reported a successful deployment, and live
+> `/api/v1/health` and `/api/v1/score` returned JSON 200. GitHub CI failed
+> its Black formatting gate; the correction is prepared locally.
 > **Push rule (Tahir, 2026-12-21): do NOT push to GitHub or overwrite the
 > main branch without Tahir's explicit authorization.**
 

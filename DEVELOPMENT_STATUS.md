@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-22 (local verification)
 **Working copy:** `D:\neuroshield-ai-main\neuroshield-ai-main`, originally a GitHub ZIP.
-**GitHub status:** history restored from the public remote; no push made.
+**GitHub status:** commit `1d5086b` pushed to `main` with Tahir's authorization; Vercel deployed it. A local CI formatting correction awaits a separate push authorization.
 
 This tracker replaces the prior status snapshot as the active work plan. The
 ZIP contains extensive implementation and historical verification notes from
@@ -19,7 +19,7 @@ are not treated as verification of this extracted copy or this environment.
 | 4 | Backend, security and integration | API behavior, auth/RBAC, validation, error handling and frontend integration verified by tests or local requests | VERIFIED BASELINE — 116 passed, 3 skipped; Ruff clean; auth, API and inference covered by suite |
 | 5 | ML and monitoring | Model/data provenance remains honest; preprocessing, inference and monitoring behavior verified; no fabricated real-data result | PARTIAL — ML suite 30 passed, 3 skipped; included light weights used as the sklearn MLP export; CICIDS2017 data absent |
 | 6 | Verification and independent QA | Available suites/builds run; failures fixed; remaining limitations recorded with evidence | PARTIAL — all locally available suites/builds pass; browser check confirms honest offline states on homepage, dashboard and scenarios |
-| 7 | Documentation and handoff | README and this tracker reflect implementation; final audit summary lists actual changes and test results | IN PROGRESS — README, architecture and deployment docs refreshed; remaining stale comments still need a focused pass |
+| 7 | Documentation and handoff | README and this tracker reflect implementation; final audit summary lists actual changes and test results | IN PROGRESS — deployment result and CI failure recorded; a formatting follow-up is local only |
 
 ## Verified changes in this work session
 
@@ -107,6 +107,15 @@ repository without replacing the working files.
 - The serverless entry point import was checked with `DATABASE_URL` unset and
   with an explicit SQLite URL; both resolved to the expected value. This is
   an import/configuration check, not a Vercel cold start.
+- GitHub `main` accepted push `8721698..1d5086b`. Vercel reported deployment
+  success and the live `/api/v1/health` and `/api/v1/score` returned JSON 200.
+  The former reported bundled model weights. Root `/health` returned 404,
+  which is expected because the Vercel rewrite exposes `/api/v1/health`.
+- GitHub Security passed. CI failed `black --check` on five backend files.
+  Black reformatted those files locally; `black --check` and Ruff then passed.
+  Backend tests also passed (116 passed, 3 skipped). The live login route
+  returned the expected 401 for a nonexistent account. This correction has
+  not been pushed.
 
 ## Known project limits carried forward
 
@@ -120,11 +129,13 @@ repository without replacing the working files.
 - The Vercel entry point now refuses to start with a missing or development
   JWT signing key. Both reject and accept import paths were checked locally;
   a live cold start is still unverified.
-- No GitHub push is authorized by this task. No remote change has been made.
+- Tahir authorized and one GitHub push was made for commit `1d5086b`.
+  A further push requires new authorization under the one-push rule.
 - Next.js 16 supports React 19; React 18 is deprecated on that release line.
   This work upgrades React and Recharts together and verifies build, tests,
   types and lint. The Next.js migration has been tested locally but the live
-  Vercel deployment has not been redeployed.
+  Vercel deployment reported success for the pushed commit; live versioned
+  API endpoints returned JSON 200.
 - The React Hooks compiler lint rule `react-hooks/set-state-in-effect` is
   disabled in the new ESLint flat config because the existing dashboard uses
   effects to load/reconcile async API state. Other configured Next/React lint
@@ -137,8 +148,9 @@ repository without replacing the working files.
    source and docs; review remaining historical phase comments for accuracy.
 2. Verify the Docker sandbox on a Docker-enabled host and real-data evaluation
    when CICIDS2017 is available; neither input exists in this environment.
-3. Verify Vercel routing and cold start after an authorized deployment; live
-   deployment remains untouched.
+3. Complete the local CI formatting correction, then push and verify CI only
+   with a new one-push authorization. The deployed API routes answer, but
+   authenticated end-to-end operation and Docker remain unverified.
 4. Re-run relevant suites after any further code changes and update this
    tracker with actual outputs.
 5. Provide a final change report. Keep all work local to this extracted folder;

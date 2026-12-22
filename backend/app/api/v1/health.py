@@ -101,7 +101,9 @@ def _model_status() -> dict:
     except Exception:  # noqa: BLE001 - health must never raise
         loaded_in_process = False
     return {
-        "artefacts_present": bool(dnn_pkl.exists() or dnn_keras.exists() or dnn_light.exists())
+        "artefacts_present": bool(
+            dnn_pkl.exists() or dnn_keras.exists() or dnn_light.exists()
+        )
         and (scaler.exists() or dnn_light.exists()),
         "artefacts": artefacts,
         "backend": backend,

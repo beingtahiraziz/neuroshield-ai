@@ -6,15 +6,11 @@ serverless function (`api/index.py`, same origin — the dashboard calls
 unreachable the dashboard shows an honest **"Backend offline"** banner
 and empty sections, never invented data.
 
-> **Deployment state (2026-12-21):** the live site
-> (https://neuroshield-ai-tahir-1da1.vercel.app) still serves the old
-> black/red build and its login API answers 404. The deploy fix
-> (`1dc150d`: root `package.json` + `/api` rewrite) and the dark-navy
-> redesign are **local-only** — the three deployments from remote main
-> `f4045fd` all ERRORed (see "Why the last deploy failed" below).
-> **Push rule (Tahir, 2026-12-21): do NOT push to GitHub without Tahir's
-> explicit authorization**, so nothing below can take effect until he
-> authorizes the push.
+> **Deployment state (2026-12-22):** commit `1d5086b` was pushed to `main`
+> with Tahir's authorization and Vercel reported a successful deployment.
+> The live `/api/v1/health` and `/api/v1/score` routes returned JSON 200;
+> health reported the bundled weights. GitHub CI failed its Black formatting
+> gate; a local follow-up fix is pending a separate push authorization.
 
 ## How the pieces fit on Vercel
 
@@ -32,7 +28,7 @@ and empty sections, never invented data.
   (branch `main`).
 - A Vercel account on the team **tahir-1da1**:
   **https://vercel.com/tahir-1da1** (Tahir connects Vercel separately;
-  no deployment is attempted from this repo).
+  the existing Git integration deployed commit `1d5086b`).
 - Nothing else: with the serverless backend there is no separate backend
   host to provision. (The earlier Render backend plan is superseded;
   `docs/RENDER_DEPLOY.md` is kept as a fallback only, and its URL is dead.)
@@ -93,30 +89,29 @@ itself, not your machine, and the dashboard would report
 ## Step 4 — Verify the serverless backend
 
 ```bash
-curl https://<deployment>/health            # full status document
 curl https://<deployment>/api/v1/health     # versioned health
 curl https://<deployment>/api/v1/score      # recorded model metrics
 ```
 
-All three must answer 200. If `/api/v1/*` returns the frontend's HTML
+Both must answer 200. Root `/health` is a local FastAPI route; the deployed
+rewrite exposes the versioned health route above. If `/api/v1/*` returns the frontend's HTML
 instead of JSON, the `/api` rewrite is not in effect (see below).
 
-## Why the last deploy failed (2026-12-14, fixed locally as `1dc150d`)
+## Why the older deploy failed (2026-12-14, superseded by `1d5086b`)
 
 The three deployments from remote main `f4045fd` are all ERROR:
 
 1. **`NEXT_NO_VERSION`** — with the project root at the repo root,
    Vercel found no `package.json` at the root and never ran the frontend
-   build. Fix (in the repo, unpushed): root `package.json` with
+   build. Fix: root `package.json` with
    next 16.5.3, matching `frontend/`.
 2. **No `/api` rewrite** — without a `vercel.json` rewrite, `/api/v1/*`
    would never reach `api/index.py` (only `/api` and `/api/index` map to
-   it by default). Fix (in the repo, unpushed): root `vercel.json`
+   it by default). Fix: root `vercel.json`
    rewriting `/api/:path*` → `/api/index`.
-3. The live site therefore still serves the ed14054-era black/red build
-   and `/api/*` returns the frontend's HTML (no backend function live).
-
-Neither fix can reach Vercel until Tahir authorizes the GitHub push.
+3. Before commit `1d5086b`, the live site served the ed14054-era build and
+   `/api/*` returned the frontend's HTML. The 2026-12-22 deployment now serves
+   the versioned API as JSON.
 
 ## How the dashboard behaves without a backend
 

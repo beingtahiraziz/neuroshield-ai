@@ -27,10 +27,13 @@ def sklearn_engine():
     if DetectionEngine is None:
         pytest.skip("sklearn engine unavailable in this environment")
     models_dir = DetectionEngine().model_dir
-    if not (models_dir / "neuroshield_dnn.pkl").exists() and not (
-        models_dir / "neuroshield_dnn.keras"
-    ).exists():
-        pytest.skip("sklearn/Keras binary is not bundled; light export is tested directly")
+    if (
+        not (models_dir / "neuroshield_dnn.pkl").exists()
+        and not (models_dir / "neuroshield_dnn.keras").exists()
+    ):
+        pytest.skip(
+            "sklearn/Keras binary is not bundled; light export is tested directly"
+        )
     return DetectionEngine().load(model="dnn")
 
 

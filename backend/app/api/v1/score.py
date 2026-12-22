@@ -111,10 +111,7 @@ def get_model_score() -> ModelScoreResponse:
         macro_f1=float(metrics.get("macro_f1", metrics["accuracy"])),
         n_samples=int(metrics.get("n_samples", 0)),
         per_class=(
-            {
-                name: PerClassMetrics(**values)
-                for name, values in per_class.items()
-            }
+            {name: PerClassMetrics(**values) for name, values in per_class.items()}
             if isinstance(per_class, dict)
             else None
         ),

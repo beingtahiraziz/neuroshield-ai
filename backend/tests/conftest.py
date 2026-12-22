@@ -152,9 +152,11 @@ def score_row(synthetic_rows):
 
 @pytest.fixture(scope="session")
 def model_available():
-    has_dnn = (MODELS_DIR / "neuroshield_dnn.pkl").exists() or (
-        MODELS_DIR / "neuroshield_dnn.keras"
-    ).exists() or (MODELS_DIR / "neuroshield_dnn_weights.json").exists()
+    has_dnn = (
+        (MODELS_DIR / "neuroshield_dnn.pkl").exists()
+        or (MODELS_DIR / "neuroshield_dnn.keras").exists()
+        or (MODELS_DIR / "neuroshield_dnn_weights.json").exists()
+    )
     if not has_dnn:
         pytest.skip(
             "no trained DNN artefacts in ml/models — run `python -m ml.train` first"

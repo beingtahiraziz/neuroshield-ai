@@ -77,7 +77,7 @@ describe("getHealth", () => {
     });
     const fetchMock = fetch as unknown as ReturnType<typeof vi.fn>;
     expect(fetchMock).toHaveBeenCalledWith(
-      "/health",
+      "/api/v1/health",
       expect.objectContaining({ method: "GET" }),
     );
   });
@@ -88,7 +88,7 @@ describe("getHealth", () => {
     await getHealth();
     const fetchMock = fetch as unknown as ReturnType<typeof vi.fn>;
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://api.example.com/health",
+      "https://api.example.com/api/v1/health",
       expect.objectContaining({ method: "GET" }),
     );
   });

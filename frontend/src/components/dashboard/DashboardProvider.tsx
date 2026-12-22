@@ -174,7 +174,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     setScenariosError(null);
     setSandboxError(null);
 
-    // Reachability probe first (GET /health). When the backend is absent
+    // Reachability probe first (GET /api/v1/health). When the backend is absent
     // — unreachable host, or no API URL configured so requests hit this
     // frontend itself — every section call would fail the same way, so
     // stop here: one banner, no per-section errors, no misleading 404s.
@@ -197,7 +197,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       setLoading(false);
       return;
     }
-    // The probe answered: keep the full /health document for the System
+    // The probe answered: keep the full /api/v1/health document for the System
     // health card (db / model / sandbox / uptime — all real values).
     if (healthResult.ok) setHealth(healthResult.value);
     else setHealth(null);

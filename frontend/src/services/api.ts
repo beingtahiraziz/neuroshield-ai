@@ -391,10 +391,10 @@ export async function deleteUser(id: string): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export async function getHealth(): Promise<HealthDoc> {
-  return apiGet<HealthDoc>("/health");
+  return apiGet<HealthDoc>("/api/v1/health");
 }
 
-/** Full /health document (backend/app/api/v1/health.py). Every field
+/** Full /api/v1/health document (backend/app/api/v1/health.py). Every field
  *  except `status` is optional: older or partial backends may omit
  *  sections, and the dashboard renders what is present. */
 export interface HealthDoc {

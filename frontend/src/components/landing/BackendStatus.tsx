@@ -1,6 +1,6 @@
 // Live backend status pill for the landing page.
 //
-// Probes GET /health once on mount and reports the truth, nothing more:
+// Probes GET /api/v1/health once on mount and reports the truth, nothing more:
 //  - online: the backend answered the health check.
 //  - offline: the backend is unreachable, or no API function answered
 //    at same-origin /api.

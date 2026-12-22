@@ -8,7 +8,9 @@
 - [x] Redesign the public landing page around the working browser experience.
 - [x] Verify desktop and mobile layouts, all scenario choices, production build and tests.
 - [x] Verify deployed model replay on the production Vercel alias; CI and security passed.
-- [ ] Deploy the subsequent virtual target state illustration after a new push authorization.
+- [x] Deploy and verify the virtual target state illustration (`cf8e165`).
+- [x] Build and locally verify a dedicated Attack theater with distinct graphics for every model class.
+- [ ] Deploy the Attack theater after a new push authorization, then verify the live workflow.
 - [ ] Commit and deploy after review of the complete change set and push authorization.
 
 The existing backend remains optional research/demo infrastructure. The browser lab must not present synthetic replay as captured traffic or heuristic output as a neural prediction.

@@ -5,6 +5,11 @@ Format follows Keep a Changelog; versioning is SemVer once Phase 5 lands.
 
 ## [Unreleased]
 
+### Browser Cyber Lab
+- Added a no-key, no-backend browser workspace that performs 78-feature MLP inference in a Web Worker, evaluates imported labeled files, saves local sessions and alerts, and exports reports.
+- Added a dedicated attack theater with distinct port scan, SYN flood, brute force, packet injection, and normal traffic illustrations. Its target and defensive responses are virtual educational representations of stored synthetic flows.
+- Redesigned the public site in the red and black theme and documented the browser workflow and its limits.
+
 ### Added
 - Phase 4 repository skeleton: full directory tree, Docker/Compose files,
   FastAPI skeleton with working `/health`, Next.js 14 skeleton, ML schema

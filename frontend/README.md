@@ -1,5 +1,11 @@
 # Frontend — NeuroShield AI
 
+## Browser Cyber Lab
+
+`/lab` is the primary no-key browser workspace. It loads the bundled MLP weights and synthetic replay samples into a Web Worker, and it saves sessions locally in IndexedDB. The Attack theater tab provides a full screen educational visualization with separate graphics for PortScan, SYNFlood, BruteForce, PacketInjection and BENIGN. Its virtual targets and defensive effects are illustrative; the browser sends no attack traffic. `/docs` describes import and evaluation limits.
+
+The `/dashboard` routes described below are the optional backend-connected SOC implementation.
+
 Next.js 16, React 19, TypeScript and Recharts 3. The application contains 15
 public and authenticated SOC routes. Shared API communication lives in
 `src/services/api.ts`; authentication and live feed state live in

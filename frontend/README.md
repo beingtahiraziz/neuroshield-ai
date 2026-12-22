@@ -2,7 +2,7 @@
 
 ## Browser Cyber Lab
 
-`/lab` is the primary no-key browser workspace. It loads the bundled MLP weights and synthetic replay samples into a Web Worker, and it saves sessions locally in IndexedDB. The Attack theater tab provides a full screen educational visualization with separate graphics for PortScan, SYNFlood, BruteForce, PacketInjection and BENIGN. Twelve named attack variants choose different stored examples of the four trained attack classes; an evidence panel shows actual feature values for each selected flow. Its virtual targets and defensive effects are illustrative; the browser sends no attack traffic. `/docs` describes import and evaluation limits.
+`/lab` is the primary no-key browser workspace. It loads the bundled MLP weights and synthetic replay samples into a Web Worker, and it saves sessions locally in IndexedDB. The Attack theater tab groups the path, distinct graphics for PortScan, SYNFlood, BruteForce, PacketInjection and BENIGN, nine measured flow factors, model probabilities, a virtual target profile, and an illustrated outcome. Twelve named attack variants choose different stored examples of the four trained attack classes. Eight virtual service profiles are available; selecting one changes the educational target context without changing model input. The browser sends no attack traffic. `/docs` describes import and evaluation limits.
 
 The `/dashboard` routes described below are the optional backend-connected SOC implementation.
 

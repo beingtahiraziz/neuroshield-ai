@@ -2994,6 +2994,28 @@ html.anim-on .reveal:not(.is-visible) {
 @media (max-width:1100px) { .theater-console { grid-template-columns:repeat(2,1fr); }.theater-actions { grid-column:1/-1; justify-content:flex-start; } }
 @media (max-width:700px) { .theater-heading { display:block; }.theater-badge { display:inline-block; margin-top:.5rem; }.theater-console { grid-template-columns:1fr; }.theater-actions { grid-column:auto; }.theater-scene { grid-template-columns:1fr; gap:.5rem; padding:1rem; }.theater-link { width:3px; height:35px; margin:0 auto; }.theater-link > span { display:none; }.theater-entity { width:100%; }.theater-entity-icon { width:42px; height:42px; margin:.5rem 0; }.theater-visual { grid-template-columns:1fr; margin:0 .8rem .8rem; padding:1rem; }.theater-evidence { grid-template-columns:1fr; margin:0 .8rem .8rem; padding:1rem; }.theater-evidence-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }.theater-timeline { grid-template-columns:1fr; }.theater-stage-top { flex-wrap:wrap; } }
 
+.theater-workspace { overflow:hidden; border:1px solid #493039; border-radius:9px; background:#0d0c0e; box-shadow:0 22px 75px #0008; }
+.theater-workspace .theater-console { grid-template-columns:repeat(4,minmax(120px,1fr)); align-items:end; border:0; border-bottom:1px solid #3c252a; border-radius:0; }
+.theater-console label strong { float:right; color:#f7f1f2; }
+.theater-console input[type=range] { display:block; width:100%; margin:.8rem 0 .45rem; accent-color:#e50914; }
+.theater-workspace .theater-actions { grid-column:1/-1; justify-content:flex-start; }
+.theater-workspace .theater-stage { border:0; border-radius:0; }
+.theater-target-status { color:#5cdda6!important; }
+.theater-board { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-areas:"visual evidence" "outcome outcome" "scores scores"; gap:.8rem; margin:0 1.4rem 1.4rem; }
+.theater-board.class-portscan { grid-template-areas:"visual visual" "evidence outcome" "scores scores"; }
+.theater-board.class-synflood { grid-template-areas:"evidence visual" "outcome outcome" "scores scores"; }
+.theater-board.class-bruteforce { grid-template-areas:"outcome outcome" "evidence visual" "scores scores"; }
+.theater-board.class-packetinjection { grid-template-areas:"visual evidence" "scores scores" "outcome outcome"; }
+.theater-board.class-benign { grid-template-areas:"outcome outcome" "visual evidence" "scores scores"; }
+.theater-board .theater-visual { grid-area:visual; margin:0; }.theater-board .theater-evidence { grid-area:evidence; grid-template-columns:1fr; margin:0; }.theater-board .theater-evidence-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.theater-outcome { grid-area:outcome; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; border:1px solid #533139; border-radius:6px; background:#533139; overflow:hidden; }
+.theater-outcome > div { min-width:0; padding:1rem; background:#1b1518; }
+.theater-outcome small,.theater-outcome strong { display:block; overflow-wrap:anywhere; }.theater-outcome small { color:#e1757e; font:.58rem var(--font-mono); }.theater-outcome strong { margin:.5rem 0; font-size:.92rem; }.theater-outcome p { margin:0; color:#ada2a7; font-size:.71rem; line-height:1.5; }
+.theater-scores { grid-area:scores; display:grid; gap:.55rem; padding:1rem; border:1px solid #3e2a30; border-radius:6px; background:#141114; }
+.theater-scores > div { display:grid; grid-template-columns:130px minmax(0,1fr) 48px; gap:.7rem; align-items:center; font:.65rem var(--font-mono); }.theater-scores > div > div { height:7px; overflow:hidden; border-radius:5px; background:#34272c; }.theater-scores i { display:block; height:100%; background:#e85260; }.theater-scores strong { text-align:right; }
+@media (max-width:1000px) { .theater-workspace .theater-console { grid-template-columns:repeat(2,minmax(0,1fr)); }.theater-board,.theater-board.class-portscan,.theater-board.class-synflood,.theater-board.class-bruteforce,.theater-board.class-packetinjection,.theater-board.class-benign { grid-template-columns:1fr; grid-template-areas:"visual" "evidence" "outcome" "scores"; }.theater-board .theater-visual { grid-template-columns:1fr; } }
+@media (max-width:700px) { .theater-workspace .theater-console { grid-template-columns:1fr; }.theater-board { margin:0 .8rem .8rem; }.theater-outcome { grid-template-columns:1fr; }.theater-board .theater-evidence-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }.theater-scores > div { grid-template-columns:95px minmax(0,1fr) 40px; gap:.4rem; font-size:.55rem; } }
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

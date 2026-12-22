@@ -7,7 +7,7 @@ export function Footer() {
         <div>
           <h3>NeuroShield AI</h3>
           <p className="muted">
-            Neural-Net Intrusion Detection Sandbox for Cyber Warfare Training.
+            Browser-native neural intrusion detection and cybersecurity training.
           </p>
           <p className="muted">Built with free, open-source tools only.</p>
         </div>
@@ -24,14 +24,16 @@ export function Footer() {
           <nav aria-label="Footer">
             <Link href="/">Home</Link>
             <Link href="/about">About</Link>
-            <Link href="/dashboard">Dashboard</Link>
-            <Link href="/login">Sign in</Link>
+            <Link href="/lab">Cyber Lab</Link>
+            <Link href="/docs">Documentation</Link>
+            <Link href="/dashboard">Legacy dashboard</Link>
+            <Link href="https://github.com/beingtahiraziz/neuroshield-ai">GitHub</Link>
           </nav>
         </div>
       </div>
       <div className="footer-bottom">
         <span>Security Operations Center · Free &amp; open source</span>
-        <span>No demo data — the dashboard says when the backend is down</span>
+        <span>Local analysis · Synthetic scenarios clearly labeled</span>
       </div>
     </footer>
   );

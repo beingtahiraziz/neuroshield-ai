@@ -1,9 +1,7 @@
 import "../src/styles/tokens.css";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { AuthProvider } from "@/store/auth";
-import { LiveFeedProvider } from "@/store/live";
-import { AppChrome } from "@/components/layout/AppChrome";
+import { AppProviders } from "@/components/layout/AppProviders";
 
 // Typography: Space Grotesk for headings, Inter for body, JetBrains Mono
 // ONLY for technical strings (IPs, logs, IDs, metrics). All three fonts
@@ -35,15 +33,15 @@ const jetBrainsMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "NeuroShield AI — Neural-Net Intrusion Detection Sandbox",
+  title: "NeuroShield AI — Browser Cyber Lab",
   description:
-    "Neural-net intrusion detection sandbox for cyber warfare training: launch an attack inside an isolated network, watch a neural network classify the traffic, and triage the alerts.",
+    "Explore safe virtual network scenarios, run local neural intrusion detection and investigate security findings in your browser.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#080A13",
+  themeColor: "#080808",
 };
 
 export default function RootLayout({
@@ -57,11 +55,7 @@ export default function RootLayout({
       className={`${spaceGrotesk.variable} ${inter.variable} ${jetBrainsMono.variable}`}
     >
       <body>
-        <AuthProvider>
-          <LiveFeedProvider>
-            <AppChrome>{children}</AppChrome>
-          </LiveFeedProvider>
-        </AuthProvider>
+        <AppProviders>{children}</AppProviders>
       </body>
     </html>
   );

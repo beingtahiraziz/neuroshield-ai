@@ -7,7 +7,10 @@ import { useAuth } from "@/store/auth";
 
 const LINKS = [
   { href: "/", label: "Home" },
-  { href: "/dashboard", label: "Dashboard" },
+  { href: "/#platform", label: "Platform" },
+  { href: "/#capabilities", label: "Capabilities" },
+  { href: "/lab", label: "Cyber Lab" },
+  { href: "/docs", label: "Docs" },
   { href: "/about", label: "About" },
 ] as const;
 
@@ -43,9 +46,6 @@ export function Header() {
         </svg>
         NeuroShield AI
       </Link>
-      <span className="env-chip" aria-label="Project phase">
-        PHASE 5
-      </span>
       <button
         type="button"
         className="nav-toggle"
@@ -74,6 +74,7 @@ export function Header() {
         ))}
       </nav>
       <span className="spacer" />
+      <Link href="/lab" className="header-launch">Launch platform</Link>
       {loading ? null : user ? (
         <>
           <span className="who">

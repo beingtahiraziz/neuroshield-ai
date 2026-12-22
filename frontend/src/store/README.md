@@ -1,4 +1,6 @@
-# Store — Phase 5
+# Store
 
-Global state (auth, live feed, filters) lives here. No store is wired
-in Phase 4, so no component can read fake state.
+`auth.tsx` provides authenticated user and token state. `live.tsx` manages
+the live verdict feed, using the WebSocket where supported and the REST
+polling fallback otherwise. Filters that are specific to one page remain
+local to that page.

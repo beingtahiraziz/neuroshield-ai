@@ -1,16 +1,19 @@
 # NeuroShield AI — Neural-Net Intrusion Detection Sandbox for Cyber Warfare Training
 
-> **Status (2026-12-21, local HEAD `1dc150d`):** Phase 5 backend, ML pipeline,
-> Vercel serverless backend and the dark-navy SOC redesign are implemented
-> and verified locally — backend **118** tests, ML **33**, attack-generator
-> **29**, frontend Vitest **109**, `next build` clean (18 routes), tsc/ESLint
-> clean. See `docs/testing.md` and `docs/verification/QA_REPORT_2026-12-21.md`.
+> **Source ZIP verification (2026-12-22):** this extracted copy has no Git
+> metadata and intentionally omits pickle/Keras model binaries. Its bundled
+> pure-Python weights export serves the existing scikit-learn MLP locally.
+> Verified in this environment: backend **116 passed / 3 skipped**, ML
+> **30 / 3 skipped**, attack-generator **29 passed**, frontend Vitest
+> **109 passed**, TypeScript, ESLint, production build and online npm audit
+> (0 vulnerabilities). The frontend now uses Next.js 16.5.3, React 19 and
+> Recharts 3. See `DEVELOPMENT_STATUS.md` for current evidence and caveats.
 >
-> **Deployment state — read this first:** the live site
-> (https://neuroshield-ai-tahir-1da1.vercel.app) still serves the old
-> black/red build and its login API answers 404. The Vercel deploy fix
-> (`1dc150d`: root `package.json` + `/api` rewrite) and the redesign are
-> **local-only** until Tahir authorizes a GitHub push.
+> **Deployment state:** the last recorded check (2026-12-21) said the live
+> site served the old black/red build and its login API answered 404. This
+> ZIP does not include deployment credentials, and that live state was not
+> rechecked during this work. Local fixes and upgrades await a reviewed Git
+> checkout and an explicitly authorized push.
 > **Push rule (Tahir, 2026-12-21): do NOT push to GitHub or overwrite the
 > main branch without Tahir's explicit authorization.**
 
@@ -32,8 +35,7 @@ and the verdict appears live on a Security Operations Center (SOC) dashboard.
 
 ## Design system — dark-navy SOC (current)
 
-The live build still shows the old black/red design; the redesign (in
-progress locally) replaces it everywhere with the dark-navy SOC system
+The application uses the dark-navy SOC system in
 (`frontend/src/styles/tokens.css`):
 
 - Backgrounds `#080A13` / `#0D1020`, surfaces `#111426` / `#171A2E`,
@@ -65,8 +67,7 @@ progress locally) replaces it everywhere with the dark-navy SOC system
 | `/dashboard/settings` | Settings, incl. "External services & API keys" (none configured) |
 | `/dashboard/users` | Users (admin: list, add, remove) |
 
-`next build` generates 18 static pages (the 15 routes above plus
-`/_not-found` and framework pages). The dashboard polls the API every
+The 15 routes above are prerendered by the production build. The dashboard polls the API every
 2 seconds (`POLL_INTERVAL_MS = 2000`); on the serverless deployment there
 is no WebSocket streaming — see "Backend" below.
 
@@ -177,7 +178,7 @@ re-saving artefacts with the current sklearn would silence it.
 | Attacks | Python 3.11+, Nmap, Scapy, hping3, tcpreplay |
 | ML | Scikit-Learn MLP (built model; TensorFlow/Keras path exists but never ran), CICFlowMeter, Google Colab (optional, training only) |
 | Backend | FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic, PostgreSQL 16 (SQLite fallback; `/tmp` SQLite on Vercel serverless) |
-| Frontend | Next.js 14, React, TypeScript, Recharts (Vercel-hosted) |
+| Frontend | Next.js 16.5.3, React 19, TypeScript, Recharts 3 (Vercel-hosted) |
 | Quality | Ruff, Black, mypy, pytest, ESLint, Prettier, GitHub Actions, Gitleaks |
 
 ## Architecture
@@ -206,7 +207,7 @@ neuroshield-ai/
   ml/                 schema, preprocessing, training, inference, tests
   backend/            FastAPI app (app/), Alembic, tests
   api/                Vercel serverless entry (re-exports FastAPI app)
-  frontend/           Next.js 14 app, src/ features + components
+  frontend/           Next.js app, src/ features + components
   database/           migrations, seeds, ERD
   docs/               architecture, API, DB, deployment, testing, Vercel
                       + verification/ (independent QA report + screenshots)
@@ -214,7 +215,7 @@ neuroshield-ai/
   scripts/            setup / run / reset / train / export helpers
   .github/workflows/  CI + secret scanning
   vercel.json         rewrites /api/:path* → /api/index
-  package.json        root package (next 14.2.5) so Vercel detects Next.js
+  package.json        root package (next 16.5.3) so Vercel detects Next.js
 ```
 
 ## Prerequisites
@@ -269,10 +270,10 @@ creates the tables and seeds the admin on every cold start.
 ## Testing
 
 ```bash
-make test-backend   # backend pytest — 118 passed
-# Full numbers (verified 2026-12-21, this VM): backend 118, ML 33,
-# attack-generator 29, frontend Vitest 109, next build clean (18 routes)
-# — see docs/testing.md for the exact commands (ML needs PYTHONPATH=.)
+make test-backend   # backend pytest — see DEVELOPMENT_STATUS.md for the latest run
+# Local run (2026-12-22, extracted ZIP): backend 116 passed / 3 skipped;
+# ML 30 / 3 skipped; attack-generator 29; frontend Vitest 109.
+# TypeScript, ESLint, build and npm audit passed; see DEVELOPMENT_STATUS.md.
 ```
 
 ## Deployment

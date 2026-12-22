@@ -30,7 +30,7 @@ export function Footer() {
         </div>
       </div>
       <div className="footer-bottom">
-        <span>Phase 5 · Free &amp; open source</span>
+        <span>Security Operations Center · Free &amp; open source</span>
         <span>No demo data — the dashboard says when the backend is down</span>
       </div>
     </footer>

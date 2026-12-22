@@ -1,4 +1,4 @@
-"""Structured logging setup (Phase 4: stdlib logging, JSON-ready in Phase 5)."""
+"""Structured logging setup using Python's standard logging framework."""
 
 import logging
 

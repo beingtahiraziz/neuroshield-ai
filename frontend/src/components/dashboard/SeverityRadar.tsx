@@ -53,8 +53,8 @@ export function SeverityRadar({ alerts }: { alerts: Alert[] }) {
             allowDecimals={false}
           />
           <Tooltip
-            formatter={(value: number | string, name: string | number) => [
-              formatInt(Number(value)),
+            formatter={(value, name) => [
+              formatInt(Number(value ?? 0)),
               name,
             ]}
             contentStyle={{

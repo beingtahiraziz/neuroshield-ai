@@ -1,8 +1,8 @@
 """Tests for POST /api/v1/flows/score, GET /flows, and detection alerts.
 
-The model under test is the real one trained on SYNTHETIC data
-(ml/models/neuroshield_dnn.pkl); verdicts asserted here are the model's
-actual outputs, not fixtures. Alert-threshold tests use a monkeypatched
+The model under test is the real sklearn MLP trained on SYNTHETIC data.
+When its pickle is not bundled, the exact exported weights JSON is used by
+the pure-Python inference engine. Alert-threshold tests use a monkeypatched
 threshold so they do not depend on one row's measured confidence.
 """
 

@@ -225,7 +225,7 @@ export function Sidebar({
             </span>
           </div>
         ) : null}
-        <span className="who">Phase 5 · Free &amp; open source</span>
+        <span className="who">SOC platform · Free &amp; open source</span>
       </div>
     </aside>
   );

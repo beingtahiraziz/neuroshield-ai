@@ -1,4 +1,5 @@
-# Layout components — Phase 5
+# Layout components
 
-Reusable components live here. Phase 4 keeps the folder structure real
-and empty of fake components; add one focused component per file in Phase 5.
+`AppChrome`, `Header`, and `Footer` provide the public site layout and
+navigation chrome. Dashboard navigation and dashboard shell components live
+in `../dashboard`.

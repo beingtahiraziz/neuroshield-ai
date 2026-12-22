@@ -1,4 +1,5 @@
-# Feature: attacks — Phase 5
+# Attack scenarios feature
 
-Feature logic, hooks, and components for attacks. API calls go through
-`src/services/` only; no fetch calls inside components.
+`AttackPanel` presents the available scenarios and run state. Scenario
+availability and run outcomes come from the backend; unsupported generators
+are labelled unavailable instead of reporting fabricated success.

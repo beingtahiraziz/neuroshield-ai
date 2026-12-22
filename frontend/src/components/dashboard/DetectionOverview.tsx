@@ -48,8 +48,8 @@ export function DetectionOverview({
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Tooltip
-                  formatter={(value: number | string, name: string | number) => [
-                    formatInt(Number(value)),
+                  formatter={(value, name) => [
+                    formatInt(Number(value ?? 0)),
                     name,
                   ]}
                   contentStyle={{

@@ -3,19 +3,9 @@
 // Wire format: snake_case JSON, matching the FastAPI/Pydantic backend
 // (docs/database.md field names; docs/api.md routes).
 //
-// ASSUMPTIONS (backend schemas are skeleton-only in Phase 4 — see
-// backend/app/schemas/*.py, which contain no fields yet):
-//  - Login follows the FastAPI OAuth2-password convention:
-//    POST /api/v1/auth/login returns { access_token, token_type: "bearer" }.
-//  - GET /api/v1/flows returns a paginated envelope
-//    { items: Flow[], total: number }; listFlows() also accepts a bare
-//    array response, in case the backend returns one.
-//  - GET /api/v1/scenarios returns a bare array of Scenario.
-//  - GET /api/v1/sandbox/status returns { status: "running" | "stopped", ... }.
-//  - GET /api/v1/score is NOT listed in docs/api.md; it is included as an
-//    assumed endpoint for model metrics and the dashboard never depends on
-//    it — metrics are computed from real flows instead.
-//  - WS /ws/live broadcasts { type: "verdict", flow: Flow } messages.
+// The API service normalizes backend wire payloads into these frontend
+// records. See docs/api.md for endpoint contracts. Model metrics identify
+// their data source; synthetic scores are not real CICIDS2017 results.
 
 export type TrafficClass =
   | "BENIGN"

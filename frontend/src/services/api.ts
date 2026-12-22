@@ -573,9 +573,9 @@ export async function resetSandbox(): Promise<SandboxStatus> {
   return apiPost<SandboxStatus>("/api/v1/sandbox/reset");
 }
 
-/** GET /api/v1/score — model metrics (detection rate, false positives, latency).
- *  Assumed endpoint: NOT listed in docs/api.md. The dashboard computes its
- *  metrics from real flows and never depends on this call succeeding. */
+/** GET /api/v1/score — recorded model metrics. The response identifies its
+ *  data source so synthetic evaluation is not presented as real-world results.
+ *  Dashboard traffic metrics are still computed from recorded flows. */
 export async function getScore(): Promise<ModelScore> {
   return apiGet<ModelScore>("/api/v1/score");
 }

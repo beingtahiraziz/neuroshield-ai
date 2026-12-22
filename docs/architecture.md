@@ -2,8 +2,8 @@
 
 ## Design system — dark-navy SOC (current)
 
-The redesign (in progress locally, 2026-12-21) replaces the old black/red
-system everywhere. Tokens live in `frontend/src/styles/tokens.css`:
+The application uses a dark-navy SOC design system. Tokens live in
+`frontend/src/styles/tokens.css`:
 
 | Token | Value | Role |
 |---|---|---|
@@ -46,7 +46,7 @@ Live status of each hop (verified 2026-12-21, this VM):
   metrics are synthetic-only.
 - **Backend:** FastAPI, JWT + RBAC, audit log, rate limiting, CORS,
   detection service, WebSocket broadcast (local only) + 2-second polling
-  fallback — implemented and tested (backend 119 tests).
+  fallback — 116 tests passed and 3 skipped in the current source ZIP.
 - **Serverless backend (`api/`):** the FastAPI app re-exported as a Vercel
   Python function; same-origin `/api` via the root `vercel.json` rewrite;
   light-only requirements (no numpy/sklearn/pandas — 250 MB function
@@ -54,16 +54,16 @@ Live status of each hop (verified 2026-12-21, this VM):
   between cold starts; WebSockets do not work here. Simulated locally
   (login/scoring/users/triage 200); NOT live — deploy blocked (see
   `docs/vercel-deployment.md`).
-- **Frontend:** Next.js 14 dashboard, 15 user routes, dark-navy SOC
-  redesign in progress. Vercel hosts the frontend **and** the serverless
+- **Frontend:** Next.js 16 / React 19 dashboard, 15 user routes, dark-navy SOC
+  design system. Vercel is configured to host the frontend **and** the serverless
   backend (same origin).
 
 ## Routes (15 user routes)
 
 `/`, `/about`, `/login`, `/dashboard` and 12 dashboard pages:
 `alerts`, `analytics`, `dataset`, `flows`, `model`, `reports`, `sandbox`,
-`scenarios`, `settings`, `threats`, `users`. `next build` generates 18
-static pages (the 15 routes plus `/_not-found` and framework pages).
+`scenarios`, `settings`, `threats`, `users`. `next build` prerenders these
+application routes plus the framework's not-found route.
 Full API route table: `docs/api.md`.
 
 ## Modules and boundaries
@@ -90,9 +90,10 @@ Full API route table: `docs/api.md`.
 - No demo/simulated verdict mode in the product. Verdicts come only from
   the real model, or the dashboard says so explicitly (including the
   "Backend offline" banner).
-- Model binaries are never committed; only `ml/models/registry.json`
-  (version, backend actually used, metrics actually measured, file hash)
-  is tracked. `train.py` and `baseline_random_forest.py` both update it.
+- Pickle/Keras model binaries are not committed. The DNN's pure-Python weights
+  export is tracked for serverless inference. `ml/models/registry.json`
+  records the trained backend, measured metrics and artifact metadata;
+  `train.py` and `baseline_random_forest.py` update it.
 - **Wire-format boundary:** the backend returns `flow_id`/`scored_at`/
   `"ATTACK"` and numeric ids; the dashboard normalizes to `id`/
   `captured_at`/`"attack"` and string ids in `frontend/src/services/api.ts`

@@ -20,7 +20,7 @@ and empty sections, never invented data.
 
 | Piece | Where it runs on Vercel | Notes |
 |---|---|---|
-| Next.js frontend (`frontend/`) | Static build, served from the repo root project | Root `package.json` (next 14.2.5) exists so Vercel detects Next.js at the repo root; its `build` script runs `cd frontend && npm run build`. |
+| Next.js frontend (`frontend/`) | Static build, served from the repo root project | Root `package.json` (next 16.5.3) exists so Vercel detects Next.js at the repo root; its `build` script runs `cd frontend && npm run build`. |
 | FastAPI backend (`backend/` via `api/index.py`) | Python serverless function | Root `vercel.json` rewrites `/api/:path*` → `/api/index`. Light-only requirements (`api/requirements.txt`): no numpy/sklearn/pandas (250 MB function limit) — inference uses the pure-stdlib light engine. SQLite in `/tmp`, per-invocation: flow history resets between cold starts. WebSockets do NOT work here — the dashboard polls every 2 s instead. No Docker daemon: sandbox control stays honestly unavailable. |
 | PostgreSQL | Not on Vercel | The serverless backend uses SQLite in `/tmp`; the lifespan hook creates tables and seeds the admin on every cold start. |
 | Docker sandbox (`sandbox/`) | Not on Vercel | Needs a Docker daemon and an isolated internal network. Vercel has neither. |
@@ -72,7 +72,7 @@ environment. There are no secrets here — these are public backend URLs
 | `NEXT_PUBLIC_API_URL` | _(unset — same-origin default)_ | Leave unset on Vercel: the frontend makes same-origin relative requests (`/api/v1/...`) to the serverless backend. Set it only if the backend lives on a separate host. |
 | `NEXT_PUBLIC_WS_URL` | _(unset on Vercel)_ | WebSocket base for the `/ws/live` feed. WebSockets do **not** work on Vercel serverless, so leave it unset there — the dashboard polls every 2 s instead. Only relevant for a local/remote backend that serves WebSockets. |
 | `ADMIN_EMAIL` / `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Set by Tahir | Seed the dashboard admin (sign-in accepts email **or** `@username`). Pick them yourself; nothing is hardcoded in the repo. The seed is an upsert, so changing them in the hosting settings + redeploy updates the stored admin. |
-| `SECRET_KEY` | Generate locally | JWT signing key, e.g. `python -c "import secrets; print(secrets.token_hex(32))"`. Never commit a real value. |
+| `SECRET_KEY` | Generate locally | Required JWT signing key, e.g. `python -c "import secrets; print(secrets.token_hex(32))"`. The Vercel function refuses to start if this is unset or still `change-me-in-env`. Never commit a real value. |
 | `FRONTEND_URL` | The Vercel deployment URL | The backend allow-lists dashboard origins from this (comma-separated). On Vercel same-origin calls still pass through CORS as the deployed origin, so set it to the deployment URL. |
 
 Do **not** set `NEXT_PUBLIC_API_URL` to `localhost` on Vercel:
@@ -108,7 +108,7 @@ The three deployments from remote main `f4045fd` are all ERROR:
 1. **`NEXT_NO_VERSION`** — with the project root at the repo root,
    Vercel found no `package.json` at the root and never ran the frontend
    build. Fix (in the repo, unpushed): root `package.json` with
-   next 14.2.5, matching `frontend/`.
+   next 16.5.3, matching `frontend/`.
 2. **No `/api` rewrite** — without a `vercel.json` rewrite, `/api/v1/*`
    would never reach `api/index.py` (only `/api` and `/api/index` map to
    it by default). Fix (in the repo, unpushed): root `vercel.json`

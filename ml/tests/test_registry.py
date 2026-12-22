@@ -33,8 +33,19 @@ def test_registry_entries_have_backend_metrics_and_matching_hash():
         assert entry["backend"] in ("sklearn", "tensorflow")
         assert entry["data_source"] == "synthetic"
         artefact = MODELS_DIR / entry["artefact"]
-        assert artefact.exists(), entry["artefact"]
-        assert entry["sha256"] == _sha256(artefact)
+        # Model pickle/Keras binaries are intentionally not committed. The
+        # DNN's checked-in light weights are an export of the trained MLP.
+        if artefact.exists():
+            assert entry["sha256"] == _sha256(artefact)
+        elif entry["name"] == "neuroshield_dnn":
+            weights = MODELS_DIR / "neuroshield_dnn_weights.json"
+            assert weights.exists()
+            doc = json.loads(weights.read_text(encoding="utf-8"))
+            assert doc["format"] == "neuroshield-light-weights"
+            assert doc["data_source"] == entry["data_source"]
+        else:
+            # The RF baseline is not included in this source-only archive.
+            assert "No model binaries are committed" in reg["note"]
         metrics = entry["metrics"]
         assert 0.0 <= metrics["accuracy"] <= 1.0
         assert metrics["n_samples"] > 0
@@ -47,9 +58,8 @@ def test_registry_entries_have_backend_metrics_and_matching_hash():
             assert entry["backend"] == "tensorflow"
 
 
-def test_dnn_registry_backend_matches_detected_backend():
-    from ml.model_utils import detect_backend
-
+def test_dnn_registry_backend_matches_available_artefact():
     reg = json.loads(REGISTRY.read_text(encoding="utf-8"))
     dnn = next(m for m in reg["models"] if m["name"] == "neuroshield_dnn")
-    assert dnn["backend"] == detect_backend()
+    assert dnn["backend"] == "sklearn"
+    assert dnn["artefact"].endswith(".pkl")

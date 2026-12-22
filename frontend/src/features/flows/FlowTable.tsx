@@ -1,9 +1,8 @@
 // Flow table — search/filter over the flows already loaded in the browser,
 // plus client-side CSV export of those loaded flows only.
 //
-// Filtering is client-side by design: the backend list endpoint is a
-// skeleton and its server-side filter behaviour is unverified, so the UI
-// filters what it actually holds and says so in the export label.
+// Filtering is client-side over the records loaded in this page. The
+// separate full-set export endpoint is available from the reports/API flow.
 // Sorting (time / class / confidence) and pagination (10 rows per page)
 // are client-side over the same filtered set.
 

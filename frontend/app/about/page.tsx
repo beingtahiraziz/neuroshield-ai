@@ -1,5 +1,5 @@
 // About — the project, the stack, the team and the honest status.
-// Every fact here matches the Phase 5 state of the project; nothing is
+// Every fact here matches the implemented project state; nothing is
 // claimed that has not been implemented or verified.
 
 import Link from "next/link";
@@ -13,7 +13,7 @@ const STACK = [
   "FastAPI + 2-second polling feed",
   "PostgreSQL",
   "Scikit-Learn MLP (TensorFlow path ready, never run)",
-  "Next.js 14 + React + TypeScript",
+  "Next.js 16 + React 19 + TypeScript",
 ] as const;
 
 const TEAM = [
@@ -150,9 +150,9 @@ export default function AboutPage() {
           </Reveal>
           <Reveal as="li" delay={90}>
             <span className="timeline-date">13 Dec 2026</span>
-            <h3>Phase 4 — Repository setup</h3>
+            <h3>Repository setup</h3>
             <p>
-              Project repository created with the full skeleton — backend, ML
+              Project repository created for the backend, ML
               pipeline, attack generator, sandbox and frontend — plus CI,
               security scanning and documentation.
             </p>
@@ -162,21 +162,22 @@ export default function AboutPage() {
             <h3>Phase 5 — Implementation complete</h3>
             <p>
               Backend with JWT auth and roles, ML detection, live feed and the
-              full dashboard built, tested end to end and deployed to Vercel.
+              full dashboard built and tested locally; Vercel configuration
+              prepared for the frontend and serverless backend.
             </p>
           </Reveal>
           <Reveal as="li" delay={270}>
             <span className="timeline-date">Dec 2026</span>
             <h3>Design refinements</h3>
             <p>
-              Minimal light theme, fixed-width layout and a plain dashboard —
-              severity breakdown, top threats, critical alerts, AI insights and
-              system health — all driven by real data.
+              Dark-navy SOC design system, responsive dashboard layout,
+              severity breakdown, top threats, critical alerts, AI insights
+              and system health driven by available backend data.
             </p>
           </Reveal>
           <Reveal as="li" className="tone-soon" delay={360}>
             <span className="timeline-date">Next</span>
-            <h3>Backend hosting, CICIDS2017 retrain, Docker verification</h3>
+            <h3>Deployment, CICIDS2017 evaluation, Docker verification</h3>
             <p>
               Retrain the model on CICIDS2017 to replace the synthetic-only
               model, and verify the Docker sandbox on a machine with Docker.
@@ -191,7 +192,7 @@ export default function AboutPage() {
             <p className="section-eyebrow">Status</p>
             <h2 id="status">Where the project stands</h2>
             <p className="muted">
-              Phase 5 integration is complete: JWT auth with roles, flow scoring
+              The current implementation includes JWT auth with roles, flow scoring
               with per-flow explanations, alerts with triage, the scenario
               library, sandbox control, the live feed and the dashboard are all
               implemented against the real FastAPI backend. The dashboard shows

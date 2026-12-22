@@ -39,6 +39,7 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 from ml.inference.light_engine import (
+    DEFAULT_WEIGHTS_PATH,
     LightDetectionEngine,
     LightModelNotLoadedError,
 )
@@ -127,8 +128,25 @@ def get_engine() -> DetectionEngine:
             try:
                 engine.load(model="dnn")
             except FileNotFoundError as exc:
-                raise ModelNotAvailableError(str(exc)) from exc
-            logger.info("detection engine: sklearn")
+                # Source archives omit pickle/joblib model binaries by design.
+                # The light weights are an export of the trained sklearn MLP,
+                # so they preserve that model without a fake retrain.
+                if (
+                    engine.model_dir.resolve() != DEFAULT_WEIGHTS_PATH.parent.resolve()
+                    or not DEFAULT_WEIGHTS_PATH.is_file()
+                ):
+                    raise ModelNotAvailableError(str(exc)) from exc
+                engine = LightDetectionEngine()
+                try:
+                    engine.load()
+                except (FileNotFoundError, ValueError) as light_exc:
+                    raise ModelNotAvailableError(str(light_exc)) from light_exc
+                logger.info(
+                    "detection engine: light (sklearn MLP weights export; "
+                    "pickle artefact not bundled)"
+                )
+            else:
+                logger.info("detection engine: sklearn")
         _engine = engine
     return _engine
 

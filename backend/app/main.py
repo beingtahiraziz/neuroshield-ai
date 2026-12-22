@@ -1,11 +1,10 @@
-"""FastAPI entry point — Phase 4: /health only, plus versioned v1 routers.
+"""FastAPI entry point — health and versioned v1 API routers.
 
-Phase 5 adds a lifespan hook: on startup, with the SQLite dev fallback
-only, tables are created from the models (``create_all``) so local dev
-works without running migrations; PostgreSQL deployments MUST use
-Alembic migrations (``alembic upgrade head``) — see docs/database.md.
-The admin seed runs on every startup (no-op unless ADMIN_EMAIL /
-ADMIN_PASSWORD are set and the admin does not exist yet).
+The lifespan hook creates SQLite development tables from the models;
+PostgreSQL deployments MUST use Alembic migrations
+(``alembic upgrade head``) — see docs/database.md. The admin seed runs
+on every startup (no-op unless ADMIN_EMAIL / ADMIN_PASSWORD are set and
+the admin does not exist yet).
 
 CORS: the dashboard is a browser app that may be hosted on a different
 origin (e.g. Vercel) from this API. Allowed origins come from the
@@ -40,7 +39,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="NeuroShield AI",
     version="0.1.0",
-    description="Neural-Net Intrusion Detection Sandbox — Phase 4 skeleton",
+    description="Neural-Net Intrusion Detection Sandbox for cybersecurity training",
     lifespan=lifespan,
 )
 

@@ -1,4 +1,5 @@
-# UI components — Phase 5
+# UI components
 
-Reusable components live here. Phase 4 keeps the folder structure real
-and empty of fake components; add one focused component per file in Phase 5.
+Shared primitives in this folder are `Button`, `Card`, `EmptyState`,
+`ErrorBanner`, and `Reveal`. Keep these components presentational and put
+feature-specific data access in the service layer.

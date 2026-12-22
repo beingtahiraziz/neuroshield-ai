@@ -22,6 +22,7 @@ Honest limits on Vercel serverless (do not paper over):
   imports no ML libs.
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -34,6 +35,17 @@ for _p in (str(_REPO_ROOT), str(_BACKEND_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from app.main import app  # noqa: E402  (sys.path fix-up must come first)
+# Vercel functions can write only to /tmp. Preserve an explicitly configured
+# database URL (including a durable external database) when one is supplied.
+os.environ.setdefault("DATABASE_URL", "sqlite:////tmp/neuroshield.db")
+
+# A public deployment must never issue JWTs with the development fallback key.
+if os.environ.get("VERCEL") and (
+    not os.environ.get("SECRET_KEY")
+    or os.environ["SECRET_KEY"] == "change-me-in-env"
+):
+    raise RuntimeError("SECRET_KEY must be configured for Vercel deployment")
+
+from app.main import app  # sys.path and serverless defaults must be set first
 
 __all__ = ["app"]

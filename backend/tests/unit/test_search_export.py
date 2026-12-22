@@ -96,7 +96,7 @@ def test_score_response_includes_explanation(client, scored):
     expl = scored["syn"]["explanation"]
     assert expl is not None
     assert expl["method"] is not None
-    assert "sklearn MLP" in expl["method"]
+    assert "MLP" in expl["method"] or "light engine" in expl["method"]
     top = expl["top_features"]
     assert len(top) == 5
     for feat in top:
@@ -120,9 +120,11 @@ def test_score_still_succeeds_with_honest_empty_explanation(
 ):
     """If explainability itself fails, scoring still returns 200 with an
     explicitly empty explanation — never invented features."""
+    from ml.inference.light_engine import LightDetectionEngine
+
     monkeypatch.setattr(
-        detection_service,
-        "_explain_flow",
+        LightDetectionEngine,
+        "explain",
         lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")),
     )
     r = client.post(

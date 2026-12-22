@@ -154,7 +154,7 @@ export function getSimulationSteps(input: SimulationInput): SimulationStep[] {
     id: 4,
     title: "The neural network scores each flow — watch it live",
     action:
-      "Stay on the Flows page and watch the Live verdict feed (sign in to connect it — if the WebSocket is unavailable, the feed polls the API every 2 seconds).",
+      "Stay on the Flows page and watch the Live verdict feed (sign in to connect it — on serverless hosting, the feed polls the API every 2 seconds).",
     see:
       flows.length > 0
         ? "Verdicts are already in — each flow shows attack or benign with a confidence score."

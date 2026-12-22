@@ -57,9 +57,12 @@ def _db_status() -> dict:
 def _model_status() -> dict:
     dnn_pkl = _MODELS_DIR / "neuroshield_dnn.pkl"
     dnn_keras = _MODELS_DIR / "neuroshield_dnn.keras"
+    dnn_light = _MODELS_DIR / "neuroshield_dnn_weights.json"
     rf_pkl = _MODELS_DIR / "neuroshield_rf.pkl"
     scaler = _MODELS_DIR / "scaler.joblib"
-    artefacts = [p.name for p in (dnn_pkl, dnn_keras, rf_pkl, scaler) if p.exists()]
+    artefacts = [
+        p.name for p in (dnn_pkl, dnn_keras, dnn_light, rf_pkl, scaler) if p.exists()
+    ]
     registry = _MODELS_DIR / "registry.json"
     backend = version = data_source = None
     if registry.exists():
@@ -98,8 +101,8 @@ def _model_status() -> dict:
     except Exception:  # noqa: BLE001 - health must never raise
         loaded_in_process = False
     return {
-        "artefacts_present": bool(dnn_pkl.exists() or dnn_keras.exists())
-        and scaler.exists(),
+        "artefacts_present": bool(dnn_pkl.exists() or dnn_keras.exists() or dnn_light.exists())
+        and (scaler.exists() or dnn_light.exists()),
         "artefacts": artefacts,
         "backend": backend,
         "version": version,

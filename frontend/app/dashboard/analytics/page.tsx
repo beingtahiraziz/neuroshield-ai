@@ -340,7 +340,7 @@ export default function AnalyticsPage() {
                         <Tooltip contentStyle={TOOLTIP_STYLE} />
                         <Bar
                           dataKey="count"
-                          fill="#4268D5"
+                          fill="#E50924"
                           name="Flows"
                           radius={[4, 4, 0, 0]}
                         />

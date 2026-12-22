@@ -51,9 +51,9 @@ export default function LoginPage() {
           >
             <path
               d="M12 2 20 5v6c0 5-3.5 9.3-8 11-4.5-1.7-8-6-8-11V5l8-3Z"
-              stroke="#4268D5"
+              stroke="#E50924"
               strokeWidth="1.6"
-              fill="#4268D5"
+              fill="#E50924"
               fillOpacity="0.25"
             />
             <path

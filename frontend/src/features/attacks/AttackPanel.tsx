@@ -14,6 +14,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { ArrowUpRight, LockKeyhole } from "lucide-react";
 import {
   ApiError,
   getSandboxStatus,
@@ -105,12 +106,13 @@ export function AttackPanel({
 
   if (!user) {
     return (
-      <div>
-        <p className="muted">
-          Launching attacks requires sign-in — the backend enforces auth, RBAC,
-          and the sandbox safety gate.
-        </p>
-        <Link href="/login">Sign in to use attack controls</Link>
+      <div className="scenario-access">
+        <div className="scenario-access-icon"><LockKeyhole size={22} aria-hidden="true" /></div>
+        <div>
+          <h3>Operator sign-in required</h3>
+          <p>Sign in to load available scenarios and control the isolated sandbox. The API checks your role and sandbox ownership before a run starts.</p>
+        </div>
+        <Link href="/login" className="btn btn-secondary">Sign in <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </div>
     );
   }

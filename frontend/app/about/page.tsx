@@ -170,7 +170,7 @@ export default function AboutPage() {
             <span className="timeline-date">Dec 2026</span>
             <h3>Design refinements</h3>
             <p>
-              Dark-navy SOC design system, responsive dashboard layout,
+              Dark SOC design system, responsive dashboard layout,
               severity breakdown, top threats, critical alerts, AI insights
               and system health driven by available backend data.
             </p>

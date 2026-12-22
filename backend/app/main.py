@@ -17,7 +17,16 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import alerts, auth, flows, health, sandbox, scenarios, score
+from app.api.v1 import (
+    alerts,
+    auth,
+    flows,
+    health,
+    integrations,
+    sandbox,
+    scenarios,
+    score,
+)
 from app.api.v1.health import get_health_status
 from app.config import settings
 from app.db.base import Base
@@ -71,5 +80,6 @@ for router in (
     scenarios.router,
     sandbox.router,
     score.router,
+    integrations.router,
 ):
     app.include_router(router, prefix="/api/v1")

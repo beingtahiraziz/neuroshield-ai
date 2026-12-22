@@ -36,12 +36,10 @@ export function SimulationWalkthrough() {
   );
 
   return (
-    <div>
-      <p className="muted" style={{ marginTop: 0 }}>
-        One training run, end to end — five things you do, in order. No theory:
-        every step names the button to press and what appears when it works.
-        While the backend is offline every step is blocked and says so; nothing
-        here runs without it.
+    <div className="scenario-guide">
+      <p className="scenario-guide-intro">
+        Follow the pipeline from sandbox start to alert resolution. Each step
+        updates from live platform state.
       </p>
       <ol className="sim-steps">
         {steps.map((step) => (
@@ -56,11 +54,11 @@ export function SimulationWalkthrough() {
                   {step.statusLabel}
                 </span>
               </div>
-              <p>
-                <strong>Do:</strong> {step.action}
+              <p className="sim-instruction">
+                <strong>Action</strong> {step.action}
               </p>
-              <p>
-                <strong>You will see:</strong> {step.see}
+              <p className="sim-outcome">
+                <strong>Expected result</strong> {step.see}
               </p>
               <Link href={step.href} className="sim-link">
                 {step.hrefLabel} →
@@ -70,15 +68,14 @@ export function SimulationWalkthrough() {
         ))}
       </ol>
       <p className="muted sim-note">
-        What runs today: the port scan scenario and benign traffic. What does
-        not: SYN flood, brute force and packet injection — their generators were
-        never implemented
+        <strong>Scenario availability.</strong> Port scan and benign traffic are
+        implemented. SYN flood, brute force and packet injection generators
+        remain unavailable
         {unavailable.length > 0
           ? ` (${unavailable.map((s) => s.name).join(", ")} report as unavailable)`
           : ""}{" "}
-        and they generate no traffic. Everything above needs the backend hosted
-        — while it is offline, the steps stay blocked instead of pretending to
-        run.
+        and generate no traffic.
+        {backendOffline ? " The backend is offline, so all steps are blocked." : ""}
       </p>
     </div>
   );

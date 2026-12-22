@@ -1,4 +1,4 @@
-// Landing page — dark-navy SOC product page for NeuroShield AI.
+// Landing page — dark SOC product page for NeuroShield AI.
 //
 // Everything stated here is verifiable from the project itself:
 // no accuracy numbers, no demo data, no invented results. The live

@@ -9,21 +9,29 @@ import { Card } from "@/components/ui/Card";
 import { Reveal } from "@/components/ui/Reveal";
 import { AttackPanel } from "@/features/attacks/AttackPanel";
 import { SimulationWalkthrough } from "@/components/dashboard/SimulationWalkthrough";
+import { useAuth } from "@/store/auth";
+import { Activity, LockKeyhole, ScanLine } from "lucide-react";
 
 export default function ScenariosPage() {
-  const { scenarios, loading, sandbox, refreshSandbox, onRunStarted } =
+  const { scenarios, loading, sandbox, backendOffline, refreshSandbox, onRunStarted } =
     useDashboard();
+  const { user } = useAuth();
 
   return (
     <>
-      <div className="dash-page-head">
-        <div>
+      <div className="scenario-hero">
+        <div className="scenario-hero-copy">
+          <span className="scenario-eyebrow"><ScanLine size={14} aria-hidden="true" /> TRAINING RANGE / SCENARIOS</span>
           <h1>Scenarios</h1>
           <p>
-            Pick an attack, launch it inside the isolated sandbox, and watch the
-            model score the traffic — then follow the walkthrough below for the
-            full run, step by step.
+            Run controlled traffic in the isolated range, then follow each
+            classified flow from detection through alert triage.
           </p>
+        </div>
+        <div className="scenario-hero-status" aria-label="Scenario readiness">
+          <div><Activity size={17} aria-hidden="true" /><span>Backend</span><strong>{backendOffline ? "Offline" : loading ? "Checking" : "Online"}</strong></div>
+          <div><LockKeyhole size={17} aria-hidden="true" /><span>Sandbox</span><strong>{sandbox?.status ?? (user ? "Unavailable" : "Sign in required")}</strong></div>
+          <div><ScanLine size={17} aria-hidden="true" /><span>Scenarios</span><strong>{user ? loading ? "Loading" : `${scenarios.filter((s) => s.available !== false).length} available` : "Sign in to load"}</strong></div>
         </div>
       </div>
 
@@ -32,7 +40,7 @@ export default function ScenariosPage() {
           <Card
             title="Attack control"
             subtitle="Scenarios run only inside the isolated sandbox"
-            action={`${scenarios.length} scenarios`}
+            action={user ? `${scenarios.length} loaded` : "Operator access"}
           >
             <AttackPanel
               scenarios={scenarios}

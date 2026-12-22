@@ -16,6 +16,7 @@ import {
   Bell,
   Boxes,
   BrainCircuit,
+  Cable,
   Database,
   FileText,
   Home,
@@ -39,6 +40,7 @@ export type DashboardSection =
   | "sandbox"
   | "model"
   | "dataset"
+  | "connections"
   | "users"
   | "reports"
   | "settings";
@@ -63,6 +65,7 @@ const CONTROL: NavItem[] = [
   { id: "sandbox", label: "Sandbox", href: "/dashboard/sandbox", icon: Boxes },
   { id: "model", label: "AI Model", href: "/dashboard/model", icon: BrainCircuit },
   { id: "dataset", label: "Dataset", href: "/dashboard/dataset", icon: Database },
+  { id: "connections", label: "Connections", href: "/dashboard/connections", icon: Cable },
 ];
 
 const MANAGE: NavItem[] = [
@@ -148,9 +151,9 @@ export function Sidebar({
         >
           <path
             d="M12 2 20 5v6c0 5-3.5 9.3-8 11-4.5-1.7-8-6-8-11V5l8-3Z"
-            stroke="#4268D5"
+            stroke="#E50924"
             strokeWidth="1.8"
-            fill="#4268D5"
+            fill="#E50924"
             fillOpacity="0.25"
           />
           <path

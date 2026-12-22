@@ -69,8 +69,8 @@ export function SeverityRadar({ alerts }: { alerts: Alert[] }) {
           <Radar
             name="Alerts"
             dataKey="count"
-            stroke="#668BFF"
-            fill="#4268D5"
+            stroke="#FF5268"
+            fill="#E50924"
             fillOpacity={0.3}
           />
         </RadarChart>

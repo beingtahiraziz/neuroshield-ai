@@ -394,6 +394,23 @@ export async function getHealth(): Promise<HealthDoc> {
   return apiGet<HealthDoc>("/api/v1/health");
 }
 
+export type ReputationResult = {
+  ip_address: string;
+  abuse_confidence_score: number | null;
+  total_reports: number | null;
+  country_code: string | null;
+  last_reported_at: string | null;
+  source: string;
+};
+
+export async function getIntegrationStatus(): Promise<{ abuseipdb: { configured: boolean } }> {
+  return apiGet("/api/v1/integrations/status");
+}
+
+export async function checkPublicIp(ipAddress: string): Promise<ReputationResult> {
+  return apiPost("/api/v1/integrations/abuseipdb/check", { ip_address: ipAddress });
+}
+
 /** Full /api/v1/health document (backend/app/api/v1/health.py). Every field
  *  except `status` is optional: older or partial backends may omit
  *  sections, and the dashboard renders what is present. */

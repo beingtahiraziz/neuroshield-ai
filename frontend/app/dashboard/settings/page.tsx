@@ -1,12 +1,9 @@
 // Settings — read-only display of how this dashboard is configured.
 // Nothing here is persisted anywhere: there is no settings store, no
 // saved preferences, and this page changes nothing. The "re-check
-// backend" button re-probes /health through the dashboard provider.
+// backend" button re-probes /api/v1/health through the dashboard provider.
 //
-// NOTE on section highlighting: the shell (DashboardShell, owned by the
-// parallel worker) derives the active sidebar section from the pathname
-// and its DashboardSection type does not yet include "settings", so this
-// page highlights as Overview until the shell is extended.
+// Connections and optional provider configuration are explained separately.
 
 "use client";
 
@@ -133,7 +130,7 @@ export default function SettingsPage() {
                 {checking ? "Re-checking…" : "Re-check backend"}
               </Button>
               <span className="muted">
-                Re-probes /health and reloads flows, alerts, scenarios and
+                Re-probes /api/v1/health and reloads flows, alerts, scenarios and
                 sandbox status.
               </span>
             </div>
@@ -200,7 +197,7 @@ export default function SettingsPage() {
                         <td>{service.purpose}</td>
                         <td>
                           {service.keyRequired
-                            ? "Required — entered in this browser, stored in localStorage only"
+                            ? "Required — configured on the backend only"
                             : "Not required"}
                         </td>
                         <td>{service.freeTier}</td>
@@ -222,9 +219,7 @@ export default function SettingsPage() {
                 No geolocation service is used — recorded flows carry no
                 public IPs, so the map shows the sandbox topology instead
                 of invented attack origins. If a future integration ever
-                needs a key, it will be added here, entered in this
-                browser, and stored in localStorage only — never in the
-                backend, the repo, or env files.
+                needs a key, configure it in the backend environment.
               </p>
             )}
           </Card>

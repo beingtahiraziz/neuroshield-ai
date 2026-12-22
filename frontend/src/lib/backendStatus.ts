@@ -30,5 +30,5 @@ export function isBackendOfflineError(
 export function backendTargetDescription(apiBaseUrl: string): string {
   const base = apiBaseUrl.trim();
   if (base.length > 0) return `the API at ${base}`;
-  return "the API at same-origin /api (the backend runs as serverless functions under /api on this deployment)";
+  return "the API at same-origin /api";
 }

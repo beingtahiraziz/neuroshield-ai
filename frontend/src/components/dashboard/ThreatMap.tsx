@@ -55,7 +55,7 @@ interface SandboxNode {
 
 const SANDBOX_NODES: SandboxNode[] = [
   { id: "attacker", label: "Attacker", ip: "172.30.0.20", x: 130, y: 180, tone: "#EF4444" },
-  { id: "dvwa", label: "DVWA", ip: "172.30.0.10", x: 480, y: 110, tone: "#668BFF" },
+  { id: "dvwa", label: "DVWA", ip: "172.30.0.10", x: 480, y: 110, tone: "#FF5268" },
   { id: "ftp-ssh", label: "FTP / SSH", ip: "172.30.0.11", x: 480, y: 260, tone: "#38BDF8" },
   { id: "capture", label: "Capture", ip: "shares DVWA network", x: 610, y: 110, tone: "#9299B0" },
 ];

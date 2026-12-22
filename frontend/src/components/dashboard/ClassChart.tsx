@@ -47,7 +47,7 @@ export function ClassChart({ distribution }: { distribution: ClassCount[] }) {
             tick={{ fontFamily: "JetBrains Mono, monospace", fontSize: 11 }}
           />
           <Tooltip
-            cursor={{ fill: "rgba(66, 104, 213, 0.08)" }}
+            cursor={{ fill: "rgba(229, 9, 36, 0.08)" }}
             contentStyle={{
               background: "#111426",
               border: "1px solid #252B45",

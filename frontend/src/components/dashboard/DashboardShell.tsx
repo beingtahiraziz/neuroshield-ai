@@ -34,6 +34,7 @@ function sectionFromPathname(pathname: string): DashboardSection {
   if (pathname.startsWith("/dashboard/sandbox")) return "sandbox";
   if (pathname.startsWith("/dashboard/model")) return "model";
   if (pathname.startsWith("/dashboard/dataset")) return "dataset";
+  if (pathname.startsWith("/dashboard/connections")) return "connections";
   if (pathname.startsWith("/dashboard/users")) return "users";
   if (pathname.startsWith("/dashboard/reports")) return "reports";
   if (pathname.startsWith("/dashboard/settings")) return "settings";
@@ -259,10 +260,8 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             <div className="banner offline-banner" role="alert">
               <strong>Backend offline</strong> —{" "}
               {backendTargetDescription(getApiBaseUrl())} is not reachable.
-              Flows, alerts, scenarios and the sandbox are all unavailable until
-              it answers — none of them is individually missing, which is why
-              there is only this one banner instead of an error per section.
-              Check the deployment, then press Refresh.
+              Live data and controls need a running backend. Check the API
+              configuration, then press Refresh.
             </div>
           ) : null}
 

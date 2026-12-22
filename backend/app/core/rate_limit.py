@@ -28,6 +28,7 @@ from fastapi import HTTPException, Request
 RATE_LIMITS: dict[str, tuple[int, int]] = {
     "auth_login": (30, 60),
     "attack_control": (10, 60),
+    "reputation_check": (10, 60),
 }
 
 # Backwards-compatible string view used by earlier docs/tests.

@@ -1,11 +1,6 @@
 // External services inventory tests (see lib/externalServices).
 //
-// The honest outcome of the audit: this app calls NO external service
-// and requires NO API key. These tests pin that down so a future
-// dependency can never sneak an external call in unnoticed — adding a
-// service means adding an entry here first, and the empty-inventory
-// tests below will fail until the Settings card's "none configured"
-// state is revisited on purpose.
+// Optional integrations must be registered here and expose their purpose.
 //
 // The Settings page renders its "External services & API keys" card
 // from this same module, so asserting on EXTERNAL_SERVICES /
@@ -20,13 +15,13 @@ import type { ExternalService } from "@/lib/externalServices";
 import { resolveApiBaseUrl } from "@/services/api";
 
 describe("external services inventory", () => {
-  it("is empty — no external service is configured", () => {
-    expect(EXTERNAL_SERVICES).toEqual([]);
-    expect(EXTERNAL_SERVICES.length).toBe(0);
+  it("lists the implemented AbuseIPDB lookup", () => {
+    expect(EXTERNAL_SERVICES.map((service) => service.id)).toEqual(["abuseipdb"]);
+    expect(EXTERNAL_SERVICES[0].keyRequired).toBe(true);
   });
 
-  it("hasExternalServices() is false while the inventory is empty", () => {
-    expect(hasExternalServices()).toBe(false);
+  it("hasExternalServices() reflects the configured inventory", () => {
+    expect(hasExternalServices()).toBe(true);
   });
 
   it("derives hasExternalServices() from the inventory, not a hardcoded flag", () => {
@@ -43,8 +38,7 @@ describe("external services inventory", () => {
       expect(entry.purpose.length).toBeGreaterThan(0);
       expect(typeof entry.keyRequired).toBe("boolean");
       if (entry.keyRequired) {
-        // A keyed service must be free and must say where to sign up;
-        // the key itself lives in the browser's localStorage only.
+        // A keyed service must be free and must say where to sign up.
         expect(entry.freeTier.length).toBeGreaterThan(0);
         expect(entry.signupUrl).toMatch(/^https:\/\//);
       }

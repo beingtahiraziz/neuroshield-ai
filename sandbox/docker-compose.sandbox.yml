@@ -37,7 +37,7 @@ services:
     container_name: neuroshield-capture
     cap_add:
       - NET_RAW
-    network_mode: service:dvwa
+    network_mode: service:attacker
     volumes:
       - capture-data:/captures
 networks:

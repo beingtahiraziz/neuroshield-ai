@@ -6,7 +6,7 @@ name="neuroshield-attacks"
 version="0.1.0"
 description="Attack generator for the NeuroShield AI sandbox (training only)"
 requires-python=">=3.11"
-dependencies=["scapy>=2.5"]
+dependencies=["scapy>=2.5", "paramiko>=3.4"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

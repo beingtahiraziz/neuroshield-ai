@@ -5,7 +5,7 @@ inside the isolated sandbox. `safety.py` refuses to run unless the target
 is inside `172.30.0.0/24` and the operator explicitly confirms it with
 `I OWN THIS SANDBOX`.
 
-## Status — Phase 5 Module B part A
+## Status
 
 Implemented (with tests):
 
@@ -14,8 +14,7 @@ Implemented (with tests):
 - `_util.py` — run records, validation (intensity 1-10, duration 1-300 s),
   structured JSON logging
 - `controller.py` — validates the safety gate, then dispatches to the
-  implemented generators; the three skeleton attacks below are reported
-  as `unavailable` instead of faking a run
+  implemented generators
 - `port_scan.py` — Nmap SYN scan (implemented in Module B; fails
   gracefully with a clear error when Nmap is not installed)
 - `benign_traffic.py` — HTTP `GET /` + DNS-style UDP queries against
@@ -23,11 +22,15 @@ Implemented (with tests):
 - `replay.py` — `tcpreplay` wrapper for a local PCAP file, sandbox only;
   fails gracefully when tcpreplay or the file is missing
 
-Still Phase 4 skeletons (NOT implemented in this phase — do not use):
+Bounded sandbox generators:
 
-- `syn_flood.py`, `brute_force.py`, `packet_injection.py` — dispatching
-  one via the controller returns a run record with status `unavailable`
-  and a clear error; no traffic is generated.
+- `syn_flood.py` sends at most 200 SYN probes through hping3.
+- `brute_force.py` makes at most 20 intentionally failed SSH logins to the fixed training service.
+- `packet_injection.py` sends at most 50 packets with a fixed lab marker.
+
+The backend API keeps these three scenarios unavailable until it has a verified
+execution bridge into the isolated attacker container. Direct generator calls
+require the sandbox and its tools. No live attack execution was verified here.
 
 ## Environment limitations (this VM)
 

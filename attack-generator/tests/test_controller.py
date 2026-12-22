@@ -1,4 +1,5 @@
 """Controller dispatch tests — Phase 5 Module B part A."""
+
 import pytest
 from neuroshield_attacks import controller
 from neuroshield_attacks.safety import UnsafeTargetError
@@ -22,7 +23,9 @@ def test_dispatch_port_scan(monkeypatch):
 
 def test_dispatch_benign_traffic(monkeypatch):
     monkeypatch.setattr("neuroshield_attacks.benign_traffic.run", _stub_run)
-    rec = controller.run_attack("benign_traffic", TARGET, CONFIRM, intensity=1, duration_s=1)
+    rec = controller.run_attack(
+        "benign_traffic", TARGET, CONFIRM, intensity=1, duration_s=1
+    )
     assert rec["status"] == "completed"
 
 
@@ -39,12 +42,11 @@ def test_dispatch_replay(monkeypatch):
 
 
 @pytest.mark.parametrize("attack", ["syn_flood", "brute_force", "packet_injection"])
-def test_unimplemented_attacks_report_unavailable(attack):
+def test_sandbox_generators_dispatch(monkeypatch, attack):
+    monkeypatch.setattr(f"neuroshield_attacks.{attack}.run", _stub_run)
     rec = controller.run_attack(attack, TARGET, CONFIRM, intensity=1, duration_s=1)
-    assert rec["status"] == "unavailable"
-    assert "not implemented" in rec["error"]
-    assert rec["attack"] == attack
-    assert rec["target"] == TARGET
+    assert rec["status"] == "completed"
+    assert rec["kwargs"]["target"] == TARGET
 
 
 def test_unknown_attack_rejected():

@@ -85,10 +85,10 @@ is no WebSocket streaming — see "Backend" below.
 - Isolated Docker sandbox (`172.30.0.0/24`, internal only): DVWA + FTP/SSH targets
   (Docker not installed in the build VM — sandbox status returns an honest
   200 error state; start/stop/reset return 503 there, never a faked answer)
-- Attack generator: port scan (Nmap), benign traffic, PCAP replay — plus a
-  seeded scenario library. **SYN flood, brute force and packet injection are
-  blocked**: the generators were never implemented and report `unavailable`
-  instead of generating traffic.
+- Attack generator: port scan (Nmap), benign traffic, PCAP replay, plus bounded
+  SYN, failed SSH login and fixed marker packet generators. The latter three
+  remain unavailable in the web API until isolated container execution is
+  connected and verified; the API generates no traffic for those scenarios.
 - CICFlowMeter feature extraction, exact 78-feature CICIDS2017 schema (`ml/features/schema_78.json`)
 - DNN: 78 → 256 → 128 → 64 → 5 classes, with a Random Forest baseline.
   The built model is the **scikit-learn MLP** (TensorFlow could not be

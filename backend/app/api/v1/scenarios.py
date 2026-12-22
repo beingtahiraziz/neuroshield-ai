@@ -3,10 +3,9 @@
 * ``GET /scenarios`` — seeded library (PortScan, SYNFlood-demo,
   BruteForce-demo, Benign-baseline). The library is seeded lazily on
   first list when the table is empty; each entry reports ``available``
-  and an ``availability_note``. The three blocked attack types
-  (SYNFlood, BruteForce, PacketInjection) are marked unavailable and
-  never generate traffic — running one returns an honest ``unavailable``
-  dispatch record.
+  and an ``availability_note``. SYNFlood, BruteForce and PacketInjection
+  have bounded generators, but remain unavailable through the API until
+  isolated container execution is connected and verified.
 * ``POST /scenarios`` — staff (admin/instructor) creates a scenario.
 * ``GET /scenarios/{id}`` — one scenario.
 * ``GET /scenarios/{id}/runs`` — runs of a scenario.

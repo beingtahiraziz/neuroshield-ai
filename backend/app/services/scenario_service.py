@@ -76,9 +76,9 @@ def is_available(attack_type: str) -> bool:
 def availability_note(attack_type: str) -> str:
     if attack_type in BLOCKED_ATTACK_TYPES:
         return (
-            f"{attack_type} is blocked by the safety flag: the generator "
-            "was never implemented, so no traffic is ever generated for it. "
-            "Runs report status 'unavailable'."
+            f"{attack_type} has a bounded sandbox generator, but API container "
+            "execution is not connected. Runs report status 'unavailable' "
+            "and generate no traffic."
         )
     return "Available: dispatches through the attack controller (sandbox-gated)."
 
@@ -205,6 +205,35 @@ def dispatch_run(
             RunStatus.FAILED,
             error=(f"unknown attack_type {scenario.attack_type!r}"),
             code=422,
+        )
+
+    # These generators now have bounded implementations, but an API run must
+    # execute inside the isolated attacker container. The backend currently
+    # runs on the host (and on Vercel, where Docker is absent), so keep this
+    # dispatch closed until the container execution bridge is available.
+    if scenario.attack_type in BLOCKED_ATTACK_TYPES:
+        from neuroshield_attacks._util import (
+            finish_record,
+            new_run_record,
+            start_record,
+            validate_run_params,
+        )
+        from neuroshield_attacks.safety import assert_sandbox_target
+
+        try:
+            assert_sandbox_target(target)
+            duration = validate_run_params(run_intensity, duration_s)
+        except ValueError as exc:
+            return _finish(RunStatus.FAILED, error=str(exc), code=422)
+        record = new_run_record(attack, target, run_intensity, duration)
+        start_record(record)
+        record = finish_record(
+            record,
+            "unavailable",
+            "no traffic was generated: isolated container execution is not connected to the API",
+        )
+        return _finish(
+            RunStatus.FAILED, dispatch=record, error=record["error"], code=200
         )
 
     try:

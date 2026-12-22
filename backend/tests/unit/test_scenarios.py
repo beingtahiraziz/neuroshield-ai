@@ -42,7 +42,10 @@ def test_list_seeds_library_with_availability(client, admin_headers):
     assert by_type["Benign"]["available"] is True
     assert by_type["SYNFlood"]["available"] is False
     assert by_type["BruteForce"]["available"] is False
-    assert "blocked" in by_type["SYNFlood"]["availability_note"].lower()
+    assert (
+        "container execution is not connected"
+        in by_type["SYNFlood"]["availability_note"].lower()
+    )
     # Seeding is idempotent — a second list does not duplicate rows.
     assert len(
         client.get("/api/v1/scenarios", headers=admin_headers).json()["scenarios"]

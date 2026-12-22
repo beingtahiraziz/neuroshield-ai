@@ -1,5 +1,5 @@
 FROM python:3.11-slim
 RUN apt-get update && apt-get install -y --no-install-recommends nmap hping3 tcpreplay iproute2 && rm -rf /var/lib/apt/lists/*
-RUN pip install --no-cache-dir scapy
+RUN pip install --no-cache-dir scapy paramiko
 WORKDIR /opt/attacks
 CMD ["sleep", "infinity"]

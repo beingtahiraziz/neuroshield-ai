@@ -5,6 +5,9 @@ Format follows Keep a Changelog; versioning is SemVer once Phase 5 lands.
 
 ## [Unreleased]
 
+### Sandbox generators
+- Added bounded SYN, failed SSH login, and fixed marker packet generators behind the sandbox target gate. The API keeps these scenarios unavailable until a Docker execution bridge is verified. Added generator limit tests and captured attacker namespace traffic in the sandbox Compose file.
+
 ### Browser Cyber Lab
 - Grouped each theater replay's path, attack graphic, nine measured flow factors and local model inference time, model probabilities, target profile and virtual outcome into one workspace. Added eight virtual service profiles and replay speed/volume controls to that view.
 - Expanded the theater to fourteen selectable training scenarios: twelve distinct attack narratives across the four trained classes, normal traffic and mixed activity. The evidence panel now displays actual feature values from each synthetic replay.
